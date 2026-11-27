@@ -1,0 +1,313 @@
+package com.steroidos.cinema.engine
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.File
+import java.util.concurrent.TimeUnit
+
+/** A generator as a tool pack describes it. */
+data class VendorTool(
+    val id: String,
+    val name: String,
+    val vendor: String,
+    val endpoint: String?,
+    val method: String = "POST",
+    val headers: Map<String, String> = emptyMap(),
+    val body: Map<String, String> = emptyMap(),
+    val jobProtocol: JobProtocol? = null,
+    val keyRef: String? = null,
+    val maxShotSeconds: Double? = null,
+    val maxConcurrency: Int = 1,
+    val ratePerSecond: Double = 0.0,
+    val quality: Double = 0.8,
+) {
+    val canCallLive: Boolean get() = !endpoint.isNullOrEmpty()
+    val requiresKey: Boolean get() = !keyRef.isNullOrEmpty()
+    fun estimatedCost(seconds: Double): Double = seconds * ratePerSecond
+}
+
+/** Where generated footage lands. The Android app passes its own filesDir. */
+class MediaStore(private val root: File) {
+
+    init { root.mkdirs() }
+
+    fun fileFor(shotId: String, take: Int, extension: String): File {
+        val safe = shotId.replace(Regex("[/\\\\:*?\"<>|# ]"), "_")
+        val ext = extension.ifEmpty { "mp4" }
+        return File(root, "$safe-take$take.$ext")
+    }
+
+    fun inventory(): Pair<Int, Long> {
+        val files = root.listFiles()?.filter { it.isFile } ?: emptyList()
+        return Pair(files.size, files.sumOf { it.length() })
+    }
+
+    companion object {
+        /** Best guess at a file extension from the URL or the content type. */
+        fun extensionFor(url: String?, contentType: String?): String {
+            val fromUrl = url?.substringAfterLast('.', "")?.substringBefore('?') ?: ""
+            if (fromUrl.isNotEmpty() && fromUrl.length <= 5) return fromUrl
+            val ct = contentType?.lowercase() ?: return "mp4"
+            return when {
+                ct.contains("mp4") -> "mp4"
+                ct.contains("quicktime") -> "mov"
+                ct.contains("webm") -> "webm"
+                ct.contains("mpeg") -> "mp3"
+                ct.contains("wav") -> "wav"
+                ct.contains("png") -> "png"
+                ct.contains("jpeg") || ct.contains("jpg") -> "jpg"
+                else -> "mp4"
+            }
+        }
+    }
+}
+
+/**
+ * Drives an asynchronous video generator all the way to a file.
+ *
+ * Real generators do not return media from the POST: they return a job id, run
+ * for a minute or ten, and only then is there something to fetch. So this
+ * submits, polls until the vendor says it is done, reads the result URL out of
+ * the reply using the pack's paths, and downloads it into the media store.
+ *
+ * A tool with no job protocol is treated as synchronous, which is right for
+ * speech APIs that return audio inline.
+ */
+class RenderClient(
+    private val mediaStore: MediaStore,
+    private val client: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(120, TimeUnit.SECONDS)
+        .build(),
+    /** Scales every poll interval. Tests set it small; the app leaves it at 1. */
+    private val pollScale: Double = 1.0,
+) {
+
+    private val json = Json { ignoreUnknownKeys = true }
+
+    suspend fun render(
+        tool: VendorTool,
+        target: RenderTarget,
+        apiKey: String?,
+    ): RenderOutput = withContext(Dispatchers.IO) {
+        if (!tool.canCallLive) throw RenderError.NotCallable(tool.id)
+        if (tool.requiresKey && apiKey.isNullOrEmpty()) {
+            throw RenderError.MissingKey(tool.keyRef ?: tool.vendor)
+        }
+
+        val headers = tool.headers.mapValues { fillFor(it.value, tool, target, apiKey) }
+        val submitted = submit(tool, target, apiKey, headers)
+
+        val job = tool.jobProtocol
+            ?: return@withContext storeInline(submitted, tool, target)
+
+        val jobId = JsonPath.string(job.jobIdPath, submitted.tree)
+            ?.takeIf { it.isNotEmpty() }
+            ?: throw RenderError.BadJobResponse("no job id at \"${job.jobIdPath}\"")
+
+        val resultUrl = poll(job, jobId, tool, target, apiKey, headers)
+        download(resultUrl, tool, target, headers)
+    }
+
+    // ── submit ─────────────────────────────────────────────────────────────
+
+    private class Submitted(val bytes: ByteArray, val contentType: String?, val tree: Any?)
+
+    private fun submit(
+        tool: VendorTool,
+        target: RenderTarget,
+        apiKey: String?,
+        headers: Map<String, String>,
+    ): Submitted {
+        val url = fillFor(tool.endpoint!!, tool, target, apiKey)
+        val builder = Request.Builder().url(url)
+        headers.forEach { (k, v) -> builder.header(k, v) }
+
+        if (tool.method.uppercase() != "GET") {
+            val raw = (if (tool.body.isEmpty()) {
+                mapOf("prompt" to "{{prompt}}", "duration_seconds" to "{{units}}")
+            } else tool.body).mapValues { fillFor(it.value, tool, target, apiKey) }
+            val payload = encode(TemplateFiller.typedBody(raw))
+            builder.header("Content-Type", "application/json")
+            builder.method(tool.method.uppercase(), payload.toRequestBody("application/json".toMediaType()))
+        }
+
+        val (bytes, contentType) = execute(builder.build(), apiKey)
+        val text = bytes.decodeToString()
+        val tree = runCatching { toAny(json.parseToJsonElement(text)) }.getOrNull()
+        return Submitted(bytes, contentType, tree)
+    }
+
+    // ── poll ───────────────────────────────────────────────────────────────
+
+    private suspend fun poll(
+        job: JobProtocol,
+        jobId: String,
+        tool: VendorTool,
+        target: RenderTarget,
+        apiKey: String?,
+        headers: Map<String, String>,
+    ): String {
+        val deadlineMs = System.currentTimeMillis() + (job.timeoutSeconds * 1000).toLong()
+        val intervalMs = (job.pollSeconds * pollScale * 1000).toLong().coerceAtLeast(10)
+
+        while (System.currentTimeMillis() < deadlineMs) {
+            delay(intervalMs)
+
+            val url = fillFor(job.statusEndpoint, tool, target, apiKey, jobId)
+            val builder = Request.Builder().url(url).method(job.statusMethod.uppercase(), null)
+            headers.forEach { (k, v) -> builder.header(k, v) }
+
+            val (bytes, _) = execute(builder.build(), apiKey)
+            val tree = runCatching { toAny(json.parseToJsonElement(bytes.decodeToString())) }
+                .getOrNull() ?: throw RenderError.BadJobResponse("status reply was not JSON")
+
+            val state = JsonPath.string(job.statusPath, tree)
+                ?: throw RenderError.BadJobResponse("no status at \"${job.statusPath}\"")
+
+            if (job.isFailed(state)) {
+                val detail = job.failureMessagePath?.let { JsonPath.string(it, tree) } ?: state
+                throw RenderError.JobFailed(redact(detail, apiKey))
+            }
+            if (!job.isSucceeded(state)) continue   // still running
+
+            return JsonPath.string(job.resultUrlPath, tree)
+                ?: throw RenderError.BadJobResponse(
+                    "job finished but no file at \"${job.resultUrlPath}\"")
+        }
+        throw RenderError.JobTimedOut(job.timeoutSeconds)
+    }
+
+    // ── download ───────────────────────────────────────────────────────────
+
+    private fun download(
+        url: String,
+        tool: VendorTool,
+        target: RenderTarget,
+        headers: Map<String, String>,
+    ): RenderOutput {
+        val builder = Request.Builder().url(url)
+        // Result URLs are usually pre-signed and reject an auth header, so only
+        // send one when the vendor serves the file from its own API host.
+        val sameHost = runCatching {
+            url.toHttpUrlOrNull()?.host == tool.endpoint?.toHttpUrlOrNull()?.host
+        }.getOrDefault(false)
+        if (sameHost) headers.forEach { (k, v) -> builder.header(k, v) }
+
+        val response = runCatching { client.newCall(builder.build()).execute() }
+            .getOrElse { throw RenderError.Transport(it.message ?: "download failed") }
+
+        response.use {
+            if (!it.isSuccessful) {
+                throw RenderError.Http(it.code, "downloading ${url.substringAfterLast('/')}")
+            }
+            val extension = MediaStore.extensionFor(url, it.header("Content-Type"))
+            val destination = mediaStore.fileFor(target.id, target.take, extension)
+            val bytes = it.body?.bytes() ?: ByteArray(0)
+            destination.writeBytes(bytes)
+            return RenderOutput(
+                targetId = target.id,
+                remoteUrl = url,
+                localUrl = destination.toURI().toString(),
+                bytes = bytes.size.toLong(),
+                simulated = false,
+            )
+        }
+    }
+
+    /** A synchronous vendor handed the bytes back directly. */
+    private fun storeInline(
+        submitted: Submitted,
+        tool: VendorTool,
+        target: RenderTarget,
+    ): RenderOutput {
+        // A JSON reply from a synchronous tool is an answer, not media — a
+        // script pass or a QC verdict. Only keep something that is a file.
+        val looksLikeMedia = submitted.contentType?.contains("json", ignoreCase = true) != true
+        var local: String? = null
+        if (looksLikeMedia && submitted.bytes.isNotEmpty()) {
+            val extension = MediaStore.extensionFor(null, submitted.contentType)
+            val destination = mediaStore.fileFor(target.id, target.take, extension)
+            destination.writeBytes(submitted.bytes)
+            local = destination.toURI().toString()
+        }
+        return RenderOutput(
+            targetId = target.id,
+            localUrl = local,
+            bytes = submitted.bytes.size.toLong(),
+            simulated = false,
+        )
+    }
+
+    // ── plumbing ───────────────────────────────────────────────────────────
+
+    private fun execute(request: Request, apiKey: String?): Pair<ByteArray, String?> {
+        val response = runCatching { client.newCall(request).execute() }
+            .getOrElse { throw RenderError.Transport(redact(it.message ?: "transport failed", apiKey)) }
+        response.use {
+            val bytes = it.body?.bytes() ?: ByteArray(0)
+            if (!it.isSuccessful) {
+                val preview = bytes.decodeToString().take(400)
+                throw RenderError.Http(it.code, redact(preview, apiKey))
+            }
+            return Pair(bytes, it.header("Content-Type"))
+        }
+    }
+
+    private fun fillFor(
+        template: String,
+        tool: VendorTool,
+        target: RenderTarget,
+        apiKey: String?,
+        jobId: String? = null,
+    ) = TemplateFiller.fill(
+        template = template,
+        prompt = target.prompt,
+        seconds = target.seconds,
+        shotId = target.id,
+        take = target.take,
+        apiKey = apiKey,
+        jobId = jobId,
+    )
+
+    private fun encode(body: Map<String, Any>): String =
+        body.entries.joinToString(",", "{", "}") { (k, v) ->
+            val value = when (v) {
+                is Number -> v.toString()
+                is Boolean -> v.toString()
+                else -> "\"" + v.toString()
+                    .replace("\\", "\\\\").replace("\"", "\\\"")
+                    .replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t") + "\""
+            }
+            "\"$k\":$value"
+        }
+
+    private fun redact(text: String, apiKey: String?): String {
+        if (apiKey == null || apiKey.length < 8) return text
+        return text.replace(apiKey, apiKey.take(4) + "…" + apiKey.takeLast(2))
+    }
+
+    private fun toAny(element: JsonElement): Any? = when (element) {
+        is JsonNull -> null
+        is JsonPrimitive ->
+            if (element.isString) element.content
+            else element.content.toLongOrNull()
+                ?: element.content.toDoubleOrNull()
+                ?: element.content.toBooleanStrictOrNull()
+                ?: element.content
+        is JsonObject -> element.mapValues { toAny(it.value) }
+        is JsonArray -> element.map { toAny(it) }
+    }
+}
