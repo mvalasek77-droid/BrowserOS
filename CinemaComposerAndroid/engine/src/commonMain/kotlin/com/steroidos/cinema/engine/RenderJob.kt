@@ -25,7 +25,7 @@ data class RenderTarget(
         if (count <= 1) return listOf(this)
         val each = seconds / count
         return (1..count).map {
-            copy(id = "$id#$it", seconds = Math.round(each * 100) / 100.0)
+            copy(id = "$id#$it", seconds = roundHalfUp(each * 100) / 100.0)
         }
     }
 }
@@ -161,9 +161,9 @@ object TemplateFiller {
     }
 
     private fun formatSeconds(value: Double): String {
-        val scaled = Math.round(value * 100).toDouble() / 100
+        val scaled = roundHalfUp(value * 100).toDouble() / 100
         val whole = scaled.toLong()
-        val hundredths = Math.round((scaled - whole) * 100).toInt()
+        val hundredths = roundHalfUp((scaled - whole) * 100).toInt()
         return "$whole." + hundredths.toString().padStart(2, '0')
     }
 

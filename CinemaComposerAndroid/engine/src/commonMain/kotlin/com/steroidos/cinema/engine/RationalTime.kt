@@ -1,5 +1,23 @@
 package com.steroidos.cinema.engine
 
+import kotlin.math.roundToLong
+
+/**
+ * `java.lang.Math.round` for Kotlin common code.
+ *
+ * This engine has to compile for the JVM *and* for Kotlin/Native so the iOS app
+ * can link the same timeline code, which rules out `java.lang.Math`. Kotlin's
+ * own `roundToLong` is almost a drop-in but throws on NaN, where `Math.round`
+ * returns 0 — and NaN does reach here: a zero frame duration makes
+ * `seconds / frameDuration.seconds` an honest 0.0/0.0. The guards downstream
+ * were written against the returns-0 behaviour, so it is kept deliberately.
+ *
+ * Ties round towards positive infinity, and infinities saturate, both matching
+ * `Math.round`.
+ */
+internal fun roundHalfUp(value: Double): Long =
+    if (value.isNaN()) 0L else value.roundToLong()
+
 /**
  * Exact rational time, the way Final Cut Pro stores it.
  *
@@ -55,7 +73,7 @@ class RationalTime private constructor(
         /** Nearest exact frame to a wall-clock value. */
         fun ofSeconds(seconds: Double, rate: FrameRate): RationalTime {
             if (!seconds.isFinite()) return ZERO
-            val frames = Math.round(seconds / rate.frameDuration.seconds).toDouble()
+            val frames = roundHalfUp(seconds / rate.frameDuration.seconds).toDouble()
             if (!frames.isFinite() || kotlin.math.abs(frames) >= 9.0e18) return ZERO
             return rate.frameDuration * frames.toLong()
         }
@@ -162,7 +180,7 @@ class RationalTime private constructor(
             val nominal = kotlin.math.max(1L, rate.nominalRate)
             var frameNumber = ((hours * 60 + minutes) * 60 + seconds) * nominal + frames
             if (rate.isDropFrame) {
-                val dropped = Math.round(nominal.toDouble() * 0.066666)
+                val dropped = roundHalfUp(nominal.toDouble() * 0.066666)
                 val totalMinutes = hours * 60 + minutes
                 frameNumber -= dropped * (totalMinutes - totalMinutes / 10)
             }
@@ -315,7 +333,7 @@ class RationalTime private constructor(
         if (rate.isDropFrame) {
             // Two frame numbers are skipped each minute except every tenth, so
             // a ten-minute block holds 17982 numbers at 29.97 rather than 18000.
-            val dropped = Math.round(nominal.toDouble() * 0.066666)
+            val dropped = roundHalfUp(nominal.toDouble() * 0.066666)
             val framesPerMinute = nominal * 60 - dropped
             val framesPerTenMinutes = nominal * 60 * 10 - dropped * 9
             if (framesPerTenMinutes > 0 && framesPerMinute > 0 && dropped > 0) {
@@ -384,17 +402,17 @@ class FrameRate(frameDuration: RationalTime, val isDropFrame: Boolean = false) {
         get() {
             val exact = 1.0 / frameDuration.seconds
             if (!exact.isFinite() || exact <= 0) return 24
-            return kotlin.math.max(1L, Math.round(exact))
+            return kotlin.math.max(1L, roundHalfUp(exact))
         }
 
     val label: String
         get() {
             val exact = 1.0 / frameDuration.seconds
-            val rounded = Math.round(exact).toDouble()
+            val rounded = roundHalfUp(exact).toDouble()
             val text = if (kotlin.math.abs(exact - rounded) < 0.001) {
                 rounded.toLong().toString()
             } else {
-                ((Math.round(exact * 100).toDouble()) / 100).toString()
+                ((roundHalfUp(exact * 100).toDouble()) / 100).toString()
             }
             return if (isDropFrame) "$text DF" else text
         }
