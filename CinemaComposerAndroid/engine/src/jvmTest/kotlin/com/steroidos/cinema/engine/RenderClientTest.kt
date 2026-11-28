@@ -47,7 +47,7 @@ class RenderClientTest {
         mediaRoot = Files.createTempDirectory("ccp-media").toFile()
         store = MediaStore(mediaRoot.absolutePath.toPath())
         // pollScale keeps the test fast without changing the state machine.
-        client = RenderClient(store, pollScale = 0.002)
+        client = RenderClient.forTesting(store, pollScale = 0.002)
 
         server = MockWebServer()
         server.dispatcher = object : Dispatcher() {

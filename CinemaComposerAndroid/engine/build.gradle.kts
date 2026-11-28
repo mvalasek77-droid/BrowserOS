@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
+
 plugins {
     kotlin("multiplatform")
 }
@@ -20,12 +22,18 @@ kotlin {
     jvm()
 
     if (appleTargets) {
-        // Device, Apple-silicon simulator, Intel simulator. XCFramework so one
-        // artifact covers all three for the Xcode project to drop in.
+        // Device, Apple-silicon simulator, Intel simulator — bundled into one
+        // XCFramework so the Xcode project links a single artifact instead of
+        // choosing per architecture. Build it with:
+        //     ./gradlew :engine:assembleCinemaEngineXCFramework
+        val xcframework = XCFramework("CinemaEngine")
         listOf(iosArm64(), iosSimulatorArm64(), iosX64()).forEach { target ->
             target.binaries.framework {
                 baseName = "CinemaEngine"
+                // Static: nothing to embed or code-sign at app build time, and
+                // the linker drops what the app never calls.
                 isStatic = true
+                xcframework.add(this)
             }
         }
     }

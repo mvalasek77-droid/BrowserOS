@@ -24,6 +24,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import okio.FileSystem
 import okio.Path
+import okio.Path.Companion.toPath
 import kotlin.math.ceil
 import kotlin.math.max
 
@@ -55,20 +56,32 @@ data class VendorTool(
  * `filesDir` and on iOS's Application Support directory. Each platform passes
  * its own root; nothing here assumes one.
  */
-class MediaStore(
+class MediaStore internal constructor(
     private val root: Path,
     private val fileSystem: FileSystem = FileSystem.SYSTEM,
 ) {
 
+    /**
+     * The constructor the apps use. Both platforms have a directory path to
+     * hand — Android's `filesDir`, iOS's Application Support — and neither can
+     * build an okio Path conveniently, Swift least of all.
+     *
+     * The Path constructor is internal deliberately. okio is an implementation
+     * detail, and anything in the public API would have to be exported into the
+     * iOS framework's headers, putting a filesystem library in front of Swift
+     * for no gain.
+     */
+    constructor(rootPath: String) : this(rootPath.toPath(), FileSystem.SYSTEM)
+
     init { fileSystem.createDirectories(root) }
 
-    fun fileFor(shotId: String, take: Int, extension: String): Path {
+    internal fun fileFor(shotId: String, take: Int, extension: String): Path {
         val safe = shotId.replace(Regex("[/\\\\:*?\"<>|# ]"), "_")
         val ext = extension.ifEmpty { "mp4" }
         return root / "$safe-take$take.$ext"
     }
 
-    fun write(path: Path, bytes: ByteArray) {
+    internal fun write(path: Path, bytes: ByteArray) {
         fileSystem.write(path) { write(bytes) }
     }
 
@@ -78,9 +91,9 @@ class MediaStore(
         return Pair(files.size, files.sumOf { fileSystem.metadataOrNull(it)?.size ?: 0L })
     }
 
-    companion object {
+    internal companion object {
         /** Best guess at a file extension from the URL or the content type. */
-        fun extensionFor(url: String?, contentType: String?): String {
+        internal fun extensionFor(url: String?, contentType: String?): String {
             val fromUrl = url?.substringAfterLast('.', "")?.substringBefore('?') ?: ""
             if (fromUrl.isNotEmpty() && fromUrl.length <= 5) return fromUrl
             val ct = contentType?.lowercase() ?: return "mp4"
@@ -101,7 +114,7 @@ class MediaStore(
          * `AVAsset` on iOS and `MediaItem` on Android both take a URL and both
          * choke on a raw space in one.
          */
-        fun fileUrl(path: Path): String {
+        internal fun fileUrl(path: Path): String {
             val encoded = buildString {
                 for (byte in path.toString().encodeToByteArray()) {
                     val c = byte.toInt().toChar()
@@ -143,15 +156,36 @@ internal fun defaultHttpClient(): HttpClient = HttpClient {
  * Shared code: Ktor supplies HTTP and okio the filesystem, so iOS and Android
  * run this same state machine rather than two that drift apart.
  */
-class RenderClient(
+class RenderClient private constructor(
     private val mediaStore: MediaStore,
-    private val http: HttpClient = defaultHttpClient(),
+    private val http: HttpClient,
     /** Scales every poll interval. Tests set it small; the app leaves it at 1. */
-    private val pollScale: Double = 1.0,
+    private val pollScale: Double,
 ) {
+
+    /** The constructor the apps use. */
+    constructor(mediaStore: MediaStore) : this(mediaStore, defaultHttpClient(), 1.0)
+
+    internal companion object {
+        /**
+         * Test seam. Both parameters are kept out of the public API on purpose:
+         * the Ktor engine because exporting it would put an HTTP library in the
+         * iOS framework's headers, and pollScale because an app that set it to
+         * zero would poll a vendor as fast as the network allowed.
+         */
+        internal fun forTesting(
+            mediaStore: MediaStore,
+            pollScale: Double,
+            http: HttpClient = defaultHttpClient(),
+        ) = RenderClient(mediaStore, http, pollScale)
+    }
 
     private val json = Json { ignoreUnknownKeys = true }
 
+    // CancellationException is listed alongside RenderError because this is a
+    // suspend function: Swift sees it as `async throws`, and cancelling that
+    // task raises the Kotlin cancellation through the same bridge.
+    @Throws(RenderError::class, CancellationException::class)
     suspend fun render(
         tool: VendorTool,
         target: RenderTarget,
