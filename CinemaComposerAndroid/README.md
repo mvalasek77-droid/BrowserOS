@@ -1,65 +1,83 @@
-# Cinema Composer — Android
+# Cinema Composer — shared engine + Android app
 
-The Android counterpart of the iOS app in `../CinemaComposerPro`.
+A Kotlin Multiplatform build holding the engine both apps run on, and the
+Android app. The iOS app is in `../CinemaComposerPro`.
+
+> The directory is still called `CinemaComposerAndroid` for continuity. It is a
+> misnomer now that the engine is shared rather than Android-specific — say the
+> word and it gets renamed.
 
 ## Status
 
 | Part | State |
 |---|---|
-| `engine/` — timeline, exact time, render path | **Built and tested: 68 tests, 0 failures** |
+| `engine/` — timeline, exact time, render path | **Built and tested: 78 tests, 0 failures** on the JVM target |
+| `engine/` on iOS targets | Configures correctly; **never linked** — needs a Mac |
 | `app/` — Compose UI, Play Billing, key store | Scaffolded; not yet buildable here |
-
-The engine is real, compiled Kotlin with a passing suite. Run it:
+| iOS app consuming the engine | Not started; see `docs/ios-integration.md` |
 
 ```bash
 cd CinemaComposerAndroid
-gradle :engine:test
+gradle :engine:jvmTest          # the suite
+gradle :engine:assembleCinemaEngineReleaseXCFramework   # macOS only
 ```
 
-Worth saying plainly: **this is the first code in the whole project that has
+Worth saying plainly: **the engine is the only code in this project that has
 actually been compiled.** The iOS app has never been built — there is no Swift
-toolchain in the environment it was written in — so the Kotlin port is better
+toolchain in the environment it was written in — so the Kotlin engine is better
 verified than the Swift it was ported from. If the two disagree, trust this one.
 
 ## What the engine covers
 
+All of it is in `commonMain`, so iOS and Android run the same code rather than
+two implementations that drift.
+
 - **`RationalTime` / `FrameRate`** — exact rational time the way FCPXML stores
   it (`1001/30000s`), overflow-hardened, with real SMPTE drop-frame timecode and
-  a parser. Overflow checks are hand-written rather than using `Math.*Exact` so
-  the file stays valid Kotlin *common* code if this becomes multiplatform.
+  a parser. A naive cross-multiply in the comparison overflows once denominators
+  grow and silently *inverts* the result, which in an editor means clips sorting
+  backwards and hit-testing picking the wrong one; every product is checked, and
+  on overflow the value falls back to a bounded rational approximation.
 - **`MagneticTimeline`** — primary storyline, connected clips on lanes, blade,
   ripple delete vs lift, all four trims (ripple, roll, slip, slide), auditions
-  that carry footage, and linking rendered files onto the cut.
-  Immutable: every edit returns a new timeline, which is what Compose wants and
+  that carry footage, and linking rendered files onto the cut. Immutable: every
+  edit returns a new timeline, which is what Compose and SwiftUI both want and
   makes undo a matter of keeping the previous value.
 - **`RenderClient`** — drives an asynchronous video generator to a file:
   submit, poll to a terminal state, read the result URL by the pack's own JSON
-  paths, download into the media store. Tested against a mock server that
-  replies in all three real shapes — Runway's flat `output.0`, Luma's
-  `assets.video` under `state`, Kling's `data.task_result.videos.0.url`.
+  paths, download into the media store. Ktor supplies HTTP and okio the
+  filesystem, so the state machine is shared and each platform contributes only
+  an engine — OkHttp on the JVM and Android, NSURLSession on iOS. Tested against
+  a mock server replying in all three real shapes: Runway's flat `output.0`,
+  Luma's `assets.video` under `state`, Kling's `data.task_result.videos.0.url`.
 
-Not yet ported: `Planner`, `BudgetEngine`, `BreakdownEngine`, `Advisor`,
-the exporters (FCPXML/EDL/OTIO), effects and colour.
+Not yet ported from Swift: `Planner`, `BudgetEngine`, `BreakdownEngine`,
+`Advisor`, the exporters (FCPXML/EDL/OTIO), effects and colour. The Swift engine
+is still ahead, which is why the iOS migration is staged rather than a switch.
 
-## The one decision that is yours
+## How the targets are arranged
 
-Two ways to carry this forward, and it is worth choosing deliberately because it
-decides months of work:
+```
+engine/src/commonMain   RationalTime, MagneticTimeline, RenderJob, RenderClient
+engine/src/commonTest   64 tests — run on every target
+engine/src/jvmMain      the Ktor OkHttp engine
+engine/src/jvmTest      14 RenderClient tests against MockWebServer
+```
 
-**A — Two codebases.** Keep the Swift engine for iOS and this Kotlin engine for
-Android. Fastest to ship Android; every engine change has to be made twice, and
-the two will drift. The test suites are deliberately ported one-to-one so drift
-shows up as a failure rather than as a bug in the field.
+Apple targets are **host-gated**. Kotlin/Native can only link them on macOS, so
+declaring them unconditionally would break `:engine:jvmTest` on Linux and in CI.
+A Mac gets `iosArm64`, `iosSimulatorArm64`, `iosX64` and a static `CinemaEngine`
+XCFramework; everywhere else gets the JVM target and identical shared code.
+Override with `-Pccp.appleTargets=true`.
 
-**B — Kotlin Multiplatform.** This engine becomes the shared module and the iOS
-app consumes it instead of its Swift engine. One implementation, one suite.
-Costs a rewiring of the iOS app, and SwiftUI then talks to Kotlin types.
+The HTTP tests stay on the JVM deliberately. A real socket and a real engine
+test this logic harder than Ktor's `MockEngine` would, and the logic they cover
+is the shared copy either way.
 
-Recommendation: **B**, and this module is already shaped for it — the engine has
-no Android or JVM-only dependency in its core files, and the overflow arithmetic
-avoids `java.lang.Math` precisely so it can move into `commonMain` unchanged.
-The pieces that cannot be shared (`RenderClient`'s OkHttp calls, the key store,
-billing) are already separate.
+Ktor and okio are **not** exported into the iOS framework's headers. Anything in
+the public API would have to be, and an HTTP client and a filesystem library in
+front of Swift buy nothing — so `MediaStore` is constructed from a path string
+and `RenderClient` from the store alone.
 
 ## Platform mapping
 
@@ -68,7 +86,7 @@ billing) are already separate.
 | SwiftUI | Compose |
 | Keychain + access group | `EncryptedSharedPreferences` over Keystore (`SecureKeyStore`) |
 | StoreKit 2 | Play Billing (`billing-ktx`) |
-| `URLSession` | OkHttp (`RenderClient`) |
+| Ktor Darwin (NSURLSession) | Ktor OkHttp |
 | Application Support, excluded from backup | `filesDir` + `allowBackup="false"` |
 | `PrivacyInfo.xcprivacy` | Play Data safety form |
 | FCPXML / EDL / OTIO export | unchanged — the formats are platform-neutral |
@@ -77,10 +95,18 @@ billing) are already separate.
 
 `app/` is deliberately **not** in `settings.gradle.kts`. The Android SDK is not
 installed in the environment this was written in, and an unbuildable module
-would break `:engine:test` for everyone. To switch it on:
+would break `:engine:jvmTest` for everyone. To switch it on:
 
 1. Install the Android SDK and point `local.properties` at it.
 2. Add `include(":app")` to `settings.gradle.kts`.
 3. Add the AGP and Compose compiler plugins to the root `build.gradle.kts`.
 
 Then `gradle :app:assembleDebug`.
+
+## A note on Maven rate limiting
+
+Fetching dependencies here intermittently fails with `429 Too Many Requests`
+from `repo1.maven.org`. It is transient, not a block — Gradle caches partial
+progress, so retrying with a short backoff accumulates and eventually succeeds.
+A failed resolve leaves **stale** results in `build/test-results`, so delete
+that directory before trusting a run that followed a 429.
