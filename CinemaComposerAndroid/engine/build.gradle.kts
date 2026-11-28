@@ -2,6 +2,8 @@ plugins {
     kotlin("multiplatform")
 }
 
+val ktor = "3.0.3"
+
 // Kotlin/Native can only link Apple targets on macOS, so declaring iOS here
 // unconditionally would break `:engine:jvmTest` on Linux and in CI. The targets
 // are therefore host-gated: a Mac gets the framework, everything else gets the
@@ -29,19 +31,30 @@ kotlin {
     }
 
     sourceSets {
-        // Deliberately empty. The timeline, exact time and render-job logic
-        // depend on nothing but the Kotlin standard library, which is what lets
-        // them compile for the JVM and for Kotlin/Native unchanged.
-        commonMain.dependencies {}
+        commonMain.dependencies {
+            // All three are multiplatform, which is what lets the render path
+            // itself be shared rather than reimplemented per platform: Ktor for
+            // HTTP, okio for the filesystem, kotlinx for JSON and coroutines.
+            implementation("io.ktor:ktor-client-core:$ktor")
+            implementation("com.squareup.okio:okio:3.9.1")
+            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+        }
 
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
 
         jvmMain.dependencies {
-            implementation("com.squareup.okhttp3:okhttp:4.12.0")
-            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
-            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+            // Ktor needs a platform engine. OkHttp on the JVM and Android,
+            // NSURLSession on iOS — the shared code never names either.
+            implementation("io.ktor:ktor-client-okhttp:$ktor")
+        }
+
+        if (appleTargets) {
+            iosMain.dependencies {
+                implementation("io.ktor:ktor-client-darwin:$ktor")
+            }
         }
 
         jvmTest.dependencies {
