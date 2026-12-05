@@ -8,6 +8,8 @@ struct SettingsView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
     @EnvironmentObject private var ai: AISettings
+    @EnvironmentObject private var subscriptions: SubscriptionManager
+    @State private var showingUltra = false
 
     var body: some View {
         NavigationStack {
@@ -28,8 +30,29 @@ struct SettingsView: View {
                             }
                         }
                     }
+                    NavigationLink {
+                        GuideView()
+                    } label: {
+                        Label("How AI Shield Works", systemImage: "book.pages")
+                    }
+                    if subscriptions.isUltra {
+                        Link(destination: AppLinks.manageSubscriptions) {
+                            LabeledContent {
+                                Text(subscriptions.renewalDate.map { (subscriptions.willRenew ? "Renews " : "Ends ") + $0.formatted(date: .abbreviated, time: .omitted) } ?? "Active")
+                            } label: {
+                                Label("Manage Ultra Subscription", systemImage: "sparkles")
+                            }
+                        }
+                    } else {
+                        Button {
+                            showingUltra = true
+                        } label: {
+                            Label("Get AI Shield Ultra", systemImage: "sparkles")
+                        }
+                        Button("Restore Purchases") { Task { await subscriptions.restore() } }
+                    }
                 } footer: {
-                    Text("Apple Intelligence investigates privately on your iPhone. Add a Claude, Gemini, Grok or Apex AI key for Ultra Protection.")
+                    Text("Free: every scan, the message checker and Apple Intelligence investigations. Ultra (monthly): connect Claude, Gemini, Grok or Apex AI for deeper investigations.")
                 }
 
                 Section {
@@ -78,6 +101,7 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(AmbientBackground(tint: .accentColor))
             .navigationTitle("Settings")
+            .sheet(isPresented: $showingUltra) { UltraPaywallView() }
             .sensoryFeedback(.selection, trigger: [alertsEnabled, monitorNetworkChanges, backgroundScans])
         }
     }

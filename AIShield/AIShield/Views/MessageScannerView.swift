@@ -9,6 +9,7 @@ struct MessageScannerView: View {
     @StateObject private var investigator = Investigator()
     @EnvironmentObject private var ai: AISettings
     @EnvironmentObject private var history: HistoryStore
+    @EnvironmentObject private var router: AppRouter
     @FocusState private var editorFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -61,6 +62,8 @@ struct MessageScannerView: View {
             case nil: return nil
             }
         }
+        .onAppear(perform: consumePendingMessage)
+        .onChange(of: router.pendingMessage) { _, _ in consumePendingMessage() }
         .onChange(of: text) { _, new in
             if new.count > Self.maxLength { text = String(new.prefix(Self.maxLength)) }
             if analysis != nil {
@@ -68,6 +71,12 @@ struct MessageScannerView: View {
                 withAnimation(.smooth) { analysis = nil }
             }
         }
+    }
+
+    private func consumePendingMessage() {
+        guard let pending = router.pendingMessage else { return }
+        router.pendingMessage = nil
+        text = pending
     }
 
     private var editor: some View {

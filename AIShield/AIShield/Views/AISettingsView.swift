@@ -4,20 +4,33 @@ import SwiftUI
 /// ("Ultra Protection") need the customer's own key and explicit consent.
 struct AISettingsView: View {
     @EnvironmentObject private var ai: AISettings
+    @EnvironmentObject private var subscriptions: SubscriptionManager
     @State private var editing: AIProviderKind?
+    @State private var showingUltra = false
 
     var body: some View {
         Form {
+            if ai.ultraLapsed {
+                Section {
+                    Label("Your Ultra subscription has ended, so investigations are using free Apple Intelligence. Resubscribe to switch back automatically.",
+                          systemImage: "exclamationmark.circle")
+                        .font(.footnote)
+                    Button("Resubscribe") { showingUltra = true }
+                }
+            }
             Section {
                 ForEach(AIProviderKind.allCases) { provider in
                     Button {
                         if provider.isOnDevice || ai.isReady(provider) {
                             ai.active = provider
+                        } else if !subscriptions.isUltra {
+                            showingUltra = true
                         } else {
                             editing = provider
                         }
                     } label: {
-                        ProviderRow(provider: provider, isActive: ai.active == provider, isReady: ai.isReady(provider))
+                        ProviderRow(provider: provider, isActive: ai.active == provider, isReady: ai.isReady(provider),
+                                    isUltra: subscriptions.isUltra)
                     }
                     .buttonStyle(.plain)
                     .swipeActions {
@@ -40,7 +53,7 @@ struct AISettingsView: View {
             } header: {
                 Text("Investigator")
             } footer: {
-                Text("Apple Intelligence is the default and keeps everything on your iPhone. Add your own Claude, Gemini, Grok or Apex AI key for Ultra Protection: larger models and, with Claude, live web search for known scams. Swipe a provider to edit or remove it.")
+                Text("Apple Intelligence is free and keeps everything on your iPhone. With an Ultra subscription, add your own Claude, Gemini, Grok or Apex AI key for Ultra Protection: larger models and, with Claude, live web search for known scams. Swipe a provider to edit or remove it.")
             }
 
             Section {
@@ -61,6 +74,7 @@ struct AISettingsView: View {
         .background(AmbientBackground(tint: ai.active.tint))
         .navigationTitle("AI Investigator")
         .sheet(item: $editing) { ProviderSetupView(provider: $0) }
+        .sheet(isPresented: $showingUltra) { UltraPaywallView() }
         .sensoryFeedback(.selection, trigger: ai.active)
         .id(ai.revision)
     }
@@ -70,6 +84,7 @@ private struct ProviderRow: View {
     let provider: AIProviderKind
     let isActive: Bool
     let isReady: Bool
+    let isUltra: Bool
 
     var body: some View {
         HStack(spacing: 12) {
@@ -81,12 +96,10 @@ private struct ProviderRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(provider.displayName).font(.body.weight(.medium))
-                    if !provider.isOnDevice {
-                        Text("ULTRA")
-                            .font(.caption2.weight(.heavy))
-                            .padding(.horizontal, 5).padding(.vertical, 1)
-                            .background(provider.tint.opacity(0.2), in: Capsule())
-                    }
+                    Text(provider.isOnDevice ? "FREE" : "ULTRA")
+                        .font(.caption2.weight(.heavy))
+                        .padding(.horizontal, 5).padding(.vertical, 1)
+                        .background((provider.isOnDevice ? Color.green : Color.orange).opacity(0.2), in: Capsule())
                 }
                 Text(statusLine).font(.caption).foregroundStyle(.secondary)
             }
@@ -94,7 +107,7 @@ private struct ProviderRow: View {
             if isActive {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint).font(.title3)
             } else if !isReady && provider.requiresKey {
-                Text("Set Up").font(.subheadline).foregroundStyle(.tint)
+                Text(isUltra ? "Set Up" : "Ultra").font(.subheadline).foregroundStyle(.tint)
             }
         }
         .contentShape(Rectangle())
@@ -107,6 +120,7 @@ private struct ProviderRow: View {
             let a = AppleIntelligence.availability
             return a == .available ? provider.tagline : a.explanation
         }
+        if !isUltra { return provider.tagline }
         return isReady ? provider.tagline : "Add your API key"
     }
 }

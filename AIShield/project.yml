@@ -73,3 +73,4 @@ schemes:
     run:
       config: Debug
       executable: AIShield
+      storeKitConfiguration: AIShield.storekit

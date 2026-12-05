@@ -21,7 +21,7 @@ struct OnboardingView: View {
              body: "AI Shield checks the network you're on for intercepted HTTPS, spoofed DNS and injected content, and checks your iPhone for signs of tampering."),
         Page(symbol: "text.bubble.fill", tint: .purple,
              title: "Catch AI-made scams",
-             body: "Paste a text, email or what a caller said. Apple Intelligence investigates it on your iPhone: every link, domain and red flag. Add Claude, Gemini, Grok or Apex AI later for Ultra Protection."),
+             body: "Paste a text, email or what a caller said. Apple Intelligence investigates every link and red flag on your iPhone, free. Ultra (monthly) adds Claude, Gemini, Grok or Apex AI."),
         Page(symbol: "bell.badge.fill", tint: .orange,
              title: "Get warned automatically",
              body: "AI Shield rescans when you join a new network and alerts you if something changes. Nothing you scan ever leaves your phone."),

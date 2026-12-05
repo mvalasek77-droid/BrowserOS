@@ -52,3 +52,24 @@ final class InvestigatorTests: XCTestCase {
         }
     }
 }
+
+final class GuideTests: XCTestCase {
+    func testChaptersAreUniqueAndNonEmpty() {
+        let ids = Guide.chapters.map(\.id)
+        XCTAssertEqual(ids.count, Set(ids).count)
+        XCTAssertTrue(Guide.chapters.allSatisfy { !$0.blocks.isEmpty && $0.minutes > 0 })
+    }
+
+    /// The guide's "Try it" sample must actually demonstrate a scam verdict.
+    func testSampleScamIsFlagged() {
+        let a = MessageThreatAnalyzer.analyze(Guide.sampleScam)
+        XCTAssertEqual(a.verdict, .likelyScam)
+        XCTAssertTrue(a.links.contains { $0.isSuspicious })
+    }
+
+    func testGuideExplainsPricing() {
+        let plans = Guide.chapters.first { $0.id == "plans" }
+        XCTAssertNotNil(plans)
+        XCTAssertTrue(plans!.blocks.contains(.planComparison))
+    }
+}

@@ -45,6 +45,29 @@ Cloud providers are labeled **Ultra Protection**. Model IDs can be edited in Set
 - Keys are stored in the Keychain (this device only, not synced) and never logged.
 - The message being investigated is fenced as untrusted, so instructions hidden inside a scam message can't steer the AI.
 
+### Pricing: Free and Ultra
+
+| | Free | **Ultra** (auto-renewing monthly, 1-week free trial) |
+|---|---|---|
+| All scans, monitoring, alerts, message & link checker | ✓ | ✓ |
+| AI investigations with Apple Intelligence (on-device) | ✓ | ✓ |
+| Claude, Gemini, Grok or Apex AI investigators | | ✓ |
+| Live web search during investigations (Claude) | | ✓ |
+
+- Ultra is the StoreKit 2 subscription `com.aishield.ultra.monthly`. The local test config `AIShield.storekit` sets $4.99/month as a placeholder; set the real price in App Store Connect.
+- Ultra unlocks connecting a cloud AI. The customer's own provider account bills the AI usage. This is stated on the paywall, in the guide and in the FAQ, so nobody is surprised by two bills.
+- If Ultra lapses, the app falls back to Apple Intelligence and restores the customer's provider on resubscribe.
+- The paywall is Apple's `SubscriptionStoreView`, with Restore Purchases, Terms and Privacy links, which App Review guideline 3.1.2 requires. **Before release, set `AppLinks.privacy` to your real privacy policy URL.**
+
+**App Store Connect setup:** create a subscription group "AI Shield Ultra", add an auto-renewable subscription with product ID `com.aishield.ultra.monthly`, a 1-month duration and a 1-week free introductory offer, add its localized name and description, and attach it to the first app version you submit for review.
+
+**DEBUG testing:** run the AIShield scheme. It uses `AIShield.storekit`, so you can buy, cancel and expire Ultra in Xcode (Debug › StoreKit › Manage Transactions). `defaults write com.aishield.app debug.forceUltra -bool YES` also forces Ultra on in debug builds only.
+
+### User guide & tutorial
+
+- **In the app:** Settings › How AI Shield Works, and a "New to AI Shield?" card on the dashboard. The guide has 11 short chapters with reading progress. "Try it" buttons run a scan, load a sample scam into Check Message, open AI settings, or show the Ultra plans.
+- **Written version:** [`USER_GUIDE.md`](USER_GUIDE.md), generated from the same chapter content (`Views/GuideContent.swift`). Host it as your App Store support URL.
+
 The scan results add up to an overall verdict: **No attack detected**, **Elevated risk**, or **Possible active attack**.
 
 **Monitoring:** the network checks run again automatically when the connection changes (new Wi-Fi, VPN toggled) and periodically in the background. You get a local notification when a new warning or critical finding appears. History keeps the last 50 scans.

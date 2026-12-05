@@ -8,6 +8,7 @@ struct DashboardView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var ringSize: CGFloat = 168
     @EnvironmentObject private var ai: AISettings
     @State private var investigating: ScanReport?
+    @AppStorage("tip.guideDismissed") private var guideTipDismissed = false
     @StateObject private var investigator = Investigator()
 
     private var level: ThreatLevel? { engine.latest?.assessment.level }
@@ -27,6 +28,9 @@ struct DashboardView: View {
                                 investigateCard(report)
                                     .transition(.opacity.combined(with: .move(edge: .top)))
                             }
+                        }
+                        if !guideTipDismissed {
+                            guideTip.transition(.opacity.combined(with: .scale(scale: 0.95)))
                         }
                         messageCard
                         if let report = engine.latest {
@@ -130,6 +134,39 @@ struct DashboardView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
             .glassCapsule()
+    }
+
+    private var guideTip: some View {
+        HStack(spacing: 14) {
+            NavigationLink {
+                GuideView()
+            } label: {
+                HStack(spacing: 14) {
+                    Image(systemName: "book.pages.fill")
+                        .font(.title2)
+                        .foregroundStyle(.blue)
+                        .frame(width: 44, height: 44)
+                        .glassSurface(cornerRadius: 14, tint: .blue.opacity(0.2))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("New to AI Shield?").font(.subheadline.weight(.semibold))
+                        Text("Take the tour: scores, scam checks, the AI investigator and Ultra")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableStyle())
+            Button {
+                withAnimation(.smooth) { guideTipDismissed = true }
+            } label: {
+                Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    .frame(width: 32, height: 32)
+            }
+            .accessibilityLabel("Dismiss tour suggestion")
+        }
+        .padding(14)
+        .glassSurface(cornerRadius: Metrics.rowRadius, tint: .blue.opacity(0.08))
     }
 
     private func investigateCard(_ report: ScanReport) -> some View {

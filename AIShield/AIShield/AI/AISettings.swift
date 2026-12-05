@@ -8,8 +8,14 @@ final class AISettings: ObservableObject {
     @AppStorage("ai.autoInvestigate") var autoInvestigate = true
     @Published private(set) var revision = 0 // bumps when keys/consent change so views refresh
 
+    /// The provider investigations use. A cloud choice is remembered but only honoured while
+    /// Ultra is active, so a lapsed subscription quietly falls back to free Apple Intelligence
+    /// and resubscribing restores the customer's choice.
     var active: AIProviderKind {
-        get { AIProviderKind(rawValue: activeRaw) ?? .apple }
+        get {
+            let chosen = AIProviderKind(rawValue: activeRaw) ?? .apple
+            return chosen.isOnDevice || SubscriptionManager.shared.isUltra ? chosen : .apple
+        }
         set {
             activeRaw = newValue.rawValue
             objectWillChange.send()
@@ -46,17 +52,23 @@ final class AISettings: ObservableObject {
         revision += 1
     }
 
+    /// True when the customer picked a cloud provider but Ultra isn't active.
+    var ultraLapsed: Bool {
+        let chosen = AIProviderKind(rawValue: activeRaw) ?? .apple
+        return !chosen.isOnDevice && !SubscriptionManager.shared.isUltra
+    }
+
     func remove(_ p: AIProviderKind) {
         KeychainStore.delete(keyAccount(p))
         UserDefaults.standard.removeObject(forKey: "ai.consent.\(p.rawValue)")
-        if active == p { active = .apple }
+        if activeRaw == p.rawValue { active = .apple }
         revision += 1
     }
 
     /// A cloud provider can run only with a key and the customer's consent.
     func isReady(_ p: AIProviderKind) -> Bool {
         if p.isOnDevice { return AppleIntelligence.availability == .available }
-        guard hasKey(p), hasConsent(p) else { return false }
+        guard SubscriptionManager.shared.isUltra, hasKey(p), hasConsent(p) else { return false }
         if p.requiresBaseURL { return URL(string: baseURL(p))?.scheme == "https" && !model(p).isEmpty }
         return true
     }

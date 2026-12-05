@@ -1,0 +1,265 @@
+import SwiftUI
+
+/// The in-app user guide. Plain language for non-technical customers; each chapter can end
+/// with a "Try it" action that drops the reader into the real feature.
+struct GuideChapter: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let symbol: String
+    let tint: Color
+    let summary: String
+    let minutes: Int
+    let blocks: [GuideBlock]
+}
+
+enum GuideBlock: Hashable {
+    case text(String)
+    case heading(String)
+    case steps([String])
+    case bullets([String])
+    case tip(String)
+    case warning(String)
+    case term(String, String)
+    case planComparison
+    case action(GuideAction)
+}
+
+enum GuideAction: Hashable {
+    case runScan
+    case trySampleMessage
+    case openAISettings
+    case showUltra
+
+    var title: String {
+        switch self {
+        case .runScan: return "Run a Scan Now"
+        case .trySampleMessage: return "Try It With a Sample Scam"
+        case .openAISettings: return "Open AI Investigator Settings"
+        case .showUltra: return "See Ultra Plans"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .runScan: return "dot.radiowaves.left.and.right"
+        case .trySampleMessage: return "text.bubble.fill"
+        case .openAISettings: return "gearshape.fill"
+        case .showUltra: return "sparkles"
+        }
+    }
+}
+
+enum Guide {
+    static let sampleScam = "Hi mom, it's me. I dropped my phone and this is my new number. I'm in trouble and need $400 in Apple gift cards urgently to pay a fine — please don't tell dad. Send the codes here: https://apple-giftcard-verify.top/redeem"
+
+    static let chapters: [GuideChapter] = [
+        GuideChapter(
+            id: "welcome", title: "Welcome to AI Shield", symbol: "hand.wave.fill", tint: .blue,
+            summary: "What the app protects you from, and what it can't do.", minutes: 2,
+            blocks: [
+                .text("Criminals now use AI to write perfect phishing texts, clone the voices of people you love, and set up fake Wi-Fi networks that quietly read your traffic. AI Shield watches for the traces those attacks leave and explains them in plain language."),
+                .heading("Three layers of protection"),
+                .bullets([
+                    "**Network:** checks whether the Wi-Fi or cellular network you're on is intercepting, redirecting or tampering with your connection.",
+                    "**Device:** checks whether your iPhone shows signs of being jailbroken, injected with spy tools, or left unprotected.",
+                    "**Messages:** checks texts, emails and DMs you paste in for scam tactics and fake links, and an AI investigator digs deeper.",
+                ]),
+                .heading("What it can't do"),
+                .text("Apple doesn't let any app read your other apps, listen to calls or see all your traffic. That protects your privacy, and it means AI Shield detects the visible signs of an attack rather than every possible one. A green result is good news, not a guarantee, so keep using common sense."),
+                .tip("Everything in this guide is also available any time from Settings > How AI Shield Works."),
+            ]),
+        GuideChapter(
+            id: "score", title: "Reading Your Protection Score", symbol: "gauge.with.dots.needle.67percent", tint: .green,
+            summary: "What the ring, the colors and each result level mean.", minutes: 3,
+            blocks: [
+                .text("The ring on the Scan tab is your **protection score** from 0 to 100. 100 means every check passed. Each problem lowers it: a warning by 12 points, a critical finding by 40."),
+                .heading("The three overall results"),
+                .term("No attack detected (green)", "Every check passed. Nothing to do."),
+                .term("Elevated risk (orange)", "Something makes an attack easier or looks unusual, like a proxy you may not have set up or an out-of-date iOS. Read the warnings and fix what you can."),
+                .term("Possible active attack (red)", "At least one check found strong evidence, such as a fake security certificate or DNS answers being rewritten. Follow the steps in the \"If You're Under Attack\" chapter."),
+                .heading("Each finding has a level"),
+                .bullets([
+                    "**Critical:** strong sign of an attack or compromise. Act now.",
+                    "**Warning:** risky or unusual. Check it.",
+                    "**Info:** context or a manual check, like reviewing installed profiles. Never lowers your score.",
+                    "**OK:** the check passed.",
+                ]),
+                .text("Tap any finding to see what it means, exactly what to do, and why it matters for AI-driven attacks."),
+                .action(.runScan),
+            ]),
+        GuideChapter(
+            id: "scans", title: "Scans & Automatic Monitoring", symbol: "waveform.path.ecg", tint: .teal,
+            summary: "When AI Shield checks, and how it alerts you.", minutes: 2,
+            blocks: [
+                .heading("Run a scan yourself"),
+                .steps([
+                    "Open the **Scan** tab.",
+                    "Tap **Scan Now**, or pull down on the screen.",
+                    "Wait about ten seconds while the ring sweeps. You'll feel a tap when it's done.",
+                ]),
+                .heading("Automatic checks"),
+                .bullets([
+                    "**When your network changes:** joining a new Wi-Fi, switching to cellular or toggling a VPN triggers a fresh network scan, because that's when a hostile network shows up.",
+                    "**In the background:** iOS lets AI Shield run network checks every few hours.",
+                    "**When you open the app:** if the last scan is over six hours old, it scans again.",
+                ]),
+                .text("If a new warning or critical problem appears, you get a notification. Turn any of this on or off in **Settings > Monitoring**."),
+                .tip("Always scan right after joining Wi-Fi in a hotel, airport or café. Those are the most common places for fake hotspots."),
+            ]),
+        GuideChapter(
+            id: "checks", title: "What Each Check Means", symbol: "list.bullet.clipboard.fill", tint: .indigo,
+            summary: "Plain-language explanations of every detector.", minutes: 4,
+            blocks: [
+                .term("HTTPS interception", "When you visit a site, it proves who it is with a certificate. AI Shield connects to Google, Apple, Microsoft and GitHub and checks that their certificates come from the real issuers. If something on the network swaps in its own certificate, it can read your passwords, so this is critical."),
+                .term("DNS hijacking", "DNS is the internet's phone book. AI Shield looks up addresses that never change (Google's 8.8.8.8, for example) and compares the network's answers with an encrypted lookup. Wrong answers mean someone is sending you to look-alike sites."),
+                .term("Traffic redirection", "A proxy or proxy script routes all your browsing through another computer. Workplaces use them, and so do attackers who trick people into installing a profile."),
+                .term("Content injection", "AI Shield downloads a page from Apple whose content never changes. If it arrives altered, the network is editing what you see. That's usually a Wi-Fi sign-in page, but scripts added to it are a red flag."),
+                .term("Device integrity", "Looks for jailbreak files, hacking tools like Frida loaded into apps, and a sandbox that's been broken open. Any of these means the iPhone itself can't be trusted."),
+                .term("Device protection", "Checks you have a passcode and a current iOS version, and reminds you to review installed profiles and certificates, which iOS doesn't let apps read."),
+                .warning("Work or school iPhones often show HTTPS interception and a proxy on purpose, for company security. If your device is managed, ask your IT team before worrying."),
+            ]),
+        GuideChapter(
+            id: "messages", title: "Checking a Suspicious Message", symbol: "text.bubble.fill", tint: .purple,
+            summary: "Step by step: from a weird text to a clear answer.", minutes: 3,
+            blocks: [
+                .text("Got a text, email or DM that feels off? Or a call where \"your grandson\" needed money fast? Check it before you reply, pay or tap anything."),
+                .steps([
+                    "In the message, press and hold the text, then tap **Copy**. Don't tap any links.",
+                    "Open AI Shield's **Check Message** tab.",
+                    "Tap the **Paste** button. For a phone call, type what the caller said.",
+                    "Tap **Analyze**.",
+                    "Read the verdict (**Likely safe**, **Suspicious** or **Likely scam**), the red flags with the exact phrases that triggered them, and the link checks.",
+                    "Follow **What to do** at the bottom.",
+                ]),
+                .heading("What it looks for"),
+                .bullets([
+                    "Pressure and urgency (\"within 24 hours\", \"final notice\").",
+                    "Requests for gift cards, crypto, wire transfers or one-time codes.",
+                    "Pretending to be a bank, Apple, the IRS, a delivery company or your boss.",
+                    "\"Family emergency\" scripts used with AI voice clones.",
+                    "Fake links: look-alike names like paypa1.com, hidden characters, brand-new domains.",
+                ]),
+                .tip("Agree on a family code word. A voice clone can sound exactly like your child, but it won't know the word."),
+                .action(.trySampleMessage),
+            ]),
+        GuideChapter(
+            id: "investigator", title: "The AI Investigator", symbol: "sparkle.magnifyingglass", tint: .orange,
+            summary: "How the AI decides what to check, and how to read its report.", minutes: 3,
+            blocks: [
+                .text("When a message or scan looks suspicious, an AI investigator takes over like a detective. You don't tell it what to do. It decides which checks will settle the question and runs them on its own."),
+                .heading("What it can do"),
+                .bullets([
+                    "**Inspect links and domains:** how old the website is (scam sites are often days old), whether its address is being tampered with, and whether its security certificate is real. It never opens the page, because that could tell a scammer you clicked.",
+                    "**Re-scan your network and device** if the case mentions Wi-Fi, a certificate or a \"security profile\".",
+                    "**Compare with past scans** to see whether a problem is new.",
+                    "**Search the web** for reports of the same scam, phone numbers or companies (Ultra with Claude).",
+                ]),
+                .heading("Reading the report"),
+                .steps([
+                    "Watch the steps appear live as the AI works. Tap **Stop** at any time.",
+                    "Read the verdict and how confident the AI is (High, Medium or Low).",
+                    "Check the evidence. Each point says which check found it.",
+                    "Do the one action on the **Do this** line.",
+                ]),
+                .text("Suspicious messages are investigated automatically. You can turn that off in **Settings > AI Investigator**."),
+                .warning("AI can be wrong. When money or accounts are involved, always confirm by contacting the person or company through a number or app you already trust."),
+            ]),
+        GuideChapter(
+            id: "plans", title: "Free vs Ultra", symbol: "sparkles", tint: .orange,
+            summary: "What's free forever, and what Ultra adds each month.", minutes: 2,
+            blocks: [
+                .text("**AI Shield is free**, and so are its investigations with **Apple Intelligence**, which runs privately on your iPhone. **Ultra** is a monthly subscription for people who want the most capable AI models working their cases."),
+                .planComparison,
+                .heading("How Ultra billing works"),
+                .bullets([
+                    "Ultra is an auto-renewing **monthly** subscription through your Apple ID. New subscribers get a **1-week free trial**.",
+                    "Ultra lets you connect your own account with Claude (Anthropic), Gemini (Google), Grok (xAI) or Apex AI. That company bills its AI usage directly to your account, separately from Ultra. A typical investigation costs a few cents.",
+                    "Cancel any time in **Settings > [your name] > Subscriptions**. You keep Ultra until the end of the period you paid for.",
+                    "If Ultra ends, AI Shield switches back to free Apple Intelligence automatically. Your saved keys stay on your iPhone, and your provider comes back if you resubscribe.",
+                ]),
+                .tip("Apple Intelligence needs iOS 26 and a recent iPhone (iPhone 15 Pro or later). On older iPhones, Ultra is how you get AI investigations."),
+                .action(.showUltra),
+            ]),
+        GuideChapter(
+            id: "setup", title: "Setting Up Ultra", symbol: "key.fill", tint: .yellow,
+            summary: "Connect Claude, Gemini, Grok or Apex AI in about five minutes.", minutes: 5,
+            blocks: [
+                .heading("1. Subscribe"),
+                .text("Open **Settings > AI Investigator**, tap any provider marked **ULTRA**, and start your free trial."),
+                .heading("2. Get an API key from your chosen provider"),
+                .term("Claude (Anthropic): recommended", "Go to console.anthropic.com, sign up, add a payment method under Billing, then open **API Keys** and tap **Create Key**. Copy the key; it starts with \"sk-ant-\". Claude can also search the web during investigations."),
+                .term("Gemini (Google)", "Go to aistudio.google.com, sign in with your Google account, tap **Get API key**, then **Create API key**. Copy it."),
+                .term("Grok (xAI)", "Go to console.x.ai, sign up, add credits under Billing, then open **API Keys** and create one. Copy it."),
+                .term("Apex AI", "From your Apex AI account, copy three things: the **API base URL** (starting with https://), the **model name**, and your **API key**."),
+                .heading("3. Connect it in AI Shield"),
+                .steps([
+                    "In **Settings > AI Investigator**, tap your provider.",
+                    "Paste your key into **API Key**. It's stored only in this iPhone's Keychain.",
+                    "Leave **Model** as it is unless your provider tells you otherwise. For Apex AI, also enter the base URL.",
+                    "Read **Your Data** and turn on the agreement toggle. Nothing is sent until you do.",
+                    "Tap **Test Connection** and wait for the green check.",
+                    "Tap **Save**. The provider is now active, and investigations show **Ultra Protection**.",
+                ]),
+                .tip("Set a monthly spending limit in your provider's billing settings for peace of mind."),
+                .warning("Never paste your API key anywhere else, and never share it in a message. Anyone with the key can spend from your provider account."),
+                .action(.openAISettings),
+            ]),
+        GuideChapter(
+            id: "privacy", title: "Privacy & Your Data", symbol: "lock.shield.fill", tint: .mint,
+            summary: "What stays on your iPhone and what, if anything, leaves it.", minutes: 2,
+            blocks: [
+                .heading("Stays on your iPhone"),
+                .bullets([
+                    "Every scan result and your scan history.",
+                    "Every message you check with the rule engine.",
+                    "Everything Apple Intelligence investigates.",
+                    "Your API keys, stored in the Keychain and never synced or backed up.",
+                ]),
+                .heading("Leaves your iPhone only if you choose"),
+                .text("With an Ultra provider turned on, the message you investigate, the links in it and a summary of your scan results go to that company using your key. AI Shield's developer never receives them. Every investigation is labeled **On-device** or **Ultra Protection** so you always know."),
+                .heading("Network traffic the checks make"),
+                .text("Scans contact a handful of well-known sites (Google, Apple, Microsoft, GitHub, Cloudflare) to test your connection, and investigations look up public domain registration records. No personal information is included."),
+                .text("Delete your history any time from the **History** tab."),
+            ]),
+        GuideChapter(
+            id: "emergency", title: "If You're Under Attack", symbol: "exclamationmark.octagon.fill", tint: .red,
+            summary: "A calm checklist for red results and scam messages.", minutes: 2,
+            blocks: [
+                .heading("Red network result"),
+                .steps([
+                    "Stop typing passwords and don't open banking apps.",
+                    "Turn off Wi-Fi and use cellular data, or connect to a VPN you trust.",
+                    "Run a new scan to confirm the problem is gone.",
+                    "Check **Settings > General > VPN & Device Management** and delete any profile you don't recognize.",
+                    "Check **Settings > General > About > Certificate Trust Settings** and turn off roots you didn't add.",
+                    "If you entered a password on that network, change it from a safe connection.",
+                ]),
+                .heading("Red device result"),
+                .steps([
+                    "Back up your photos.",
+                    "Restore the iPhone: connect it to a computer and use Recovery Mode.",
+                    "Change your Apple ID password and review its trusted devices.",
+                ]),
+                .heading("You already replied to a scam"),
+                .bullets([
+                    "**Paid with a card or bank transfer:** call your bank now, using the number on your card.",
+                    "**Shared a code or password:** change the password and sign out of other sessions.",
+                    "**Sent gift cards:** contact the card's company right away. Funds can sometimes be frozen.",
+                    "**Report it:** in the US at reportfraud.ftc.gov, in the UK at actionfraud.police.uk.",
+                ]),
+                .tip("Scammers rely on panic. It's always OK to hang up, wait ten minutes and call back on a number you trust."),
+            ]),
+        GuideChapter(
+            id: "faq", title: "FAQ", symbol: "questionmark.bubble.fill", tint: .gray,
+            summary: "Quick answers to common questions.", minutes: 3,
+            blocks: [
+                .term("Why does my work phone show \"HTTPS is being decrypted\"?", "Many companies inspect traffic for security. It's expected on managed devices. If the phone is personal, treat it as an attack."),
+                .term("I got \"Network is rewriting web pages\" at a hotel.", "That's almost always the Wi-Fi sign-in page. Sign in, then scan again."),
+                .term("The investigator says \"Apple Intelligence is unavailable\".", "It needs iOS 26, a supported iPhone, and Apple Intelligence turned on in Settings > Apple Intelligence & Siri. Otherwise, Ultra providers work on any iPhone."),
+                .term("Why do I pay for Ultra and my AI provider?", "Ultra pays for the app features that connect to and run those AI models. The provider charges for the computing your investigations use. That way you only pay for what you use, at the provider's own rates."),
+                .term("Does AI Shield read my texts automatically?", "No. iOS doesn't allow that, and AI Shield only sees what you paste in."),
+                .term("Can AI Shield stop an attack?", "It detects and explains attacks, and tells you exactly what to do. You stay in control: switching networks, removing profiles and so on."),
+                .term("How do I cancel Ultra?", "Settings > [your name] > Subscriptions > AI Shield Ultra > Cancel Subscription."),
+            ]),
+    ]
+}

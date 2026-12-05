@@ -8,6 +8,8 @@ enum AppTab: Hashable {
 @MainActor
 final class AppRouter: ObservableObject {
     @Published var tab: AppTab = .scan
+    /// Text to load into Check Message (from the guide's "Try it" button).
+    @Published var pendingMessage: String?
 }
 
 struct RootView: View {
