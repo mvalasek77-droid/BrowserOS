@@ -1,0 +1,168 @@
+import XCTest
+#if canImport(AIShieldCore)
+@testable import AIShieldCore
+#else
+@testable import AIShield
+#endif
+
+final class IPClassifierTests: XCTestCase {
+    func testIPv4() {
+        XCTAssertEqual(IPClassifier.classify("8.8.8.8"), .publicAddress)
+        XCTAssertEqual(IPClassifier.classify("10.1.2.3"), .privateNetwork)
+        XCTAssertEqual(IPClassifier.classify("172.20.0.1"), .privateNetwork)
+        XCTAssertEqual(IPClassifier.classify("172.32.0.1"), .publicAddress)
+        XCTAssertEqual(IPClassifier.classify("192.168.1.1"), .privateNetwork)
+        XCTAssertEqual(IPClassifier.classify("127.0.0.1"), .loopback)
+        XCTAssertEqual(IPClassifier.classify("169.254.10.10"), .linkLocal)
+        XCTAssertEqual(IPClassifier.classify("100.100.1.1"), .carrierGradeNAT)
+        XCTAssertEqual(IPClassifier.classify("0.0.0.0"), .unspecified)
+        XCTAssertEqual(IPClassifier.classify("256.1.1.1"), .invalid)
+    }
+
+    func testIPv6() {
+        XCTAssertEqual(IPClassifier.classify("2606:4700:4700::1111"), .publicAddress)
+        XCTAssertEqual(IPClassifier.classify("::1"), .loopback)
+        XCTAssertEqual(IPClassifier.classify("::"), .unspecified)
+        XCTAssertEqual(IPClassifier.classify("fe80::1%en0"), .linkLocal)
+        XCTAssertEqual(IPClassifier.classify("fd00::5"), .privateNetwork)
+        XCTAssertEqual(IPClassifier.classify("::ffff:192.168.0.1"), .privateNetwork)
+        XCTAssertTrue(IPClassifier.isIPLiteral("[2001:db8::1]"))
+        XCTAssertFalse(IPClassifier.isIPLiteral("apple.com"))
+    }
+}
+
+final class DNSEvaluatorTests: XCTestCase {
+    func testCleanNetworkPasses() {
+        let f = DNSIntegrityEvaluator.evaluate(
+            canaries: ["one.one.one.one": ["1.1.1.1", "2606:4700:4700:0:0:0:0:1111"], "dns.google": ["8.8.8.8"]],
+            observations: [DNSObservation(host: "www.apple.com", systemAnswers: ["17.253.144.10"], dohAnswers: ["17.253.144.10"])],
+            nxProbeHost: "x.com", nxProbeAnswers: [])
+        XCTAssertEqual(f.count, 1)
+        XCTAssertEqual(f[0].severity, .pass)
+    }
+
+    func testSpoofedCanaryIsCritical() {
+        let f = DNSIntegrityEvaluator.evaluate(canaries: ["dns.google": ["203.0.114.5"]], observations: [],
+                                               nxProbeHost: "x.com", nxProbeAnswers: [])
+        XCTAssertEqual(f.first?.severity, .critical)
+    }
+
+    func testPrivateAnswerForPublicSiteIsCritical() {
+        let f = DNSIntegrityEvaluator.evaluate(
+            canaries: [:],
+            observations: [DNSObservation(host: "www.paypal.com", systemAnswers: ["192.168.4.1"], dohAnswers: ["151.101.1.21"])],
+            nxProbeHost: "x.com", nxProbeAnswers: [])
+        XCTAssertTrue(f.contains { $0.severity == .critical && $0.id.contains("bogon") })
+    }
+
+    func testNXDomainRewriteIsWarning() {
+        let f = DNSIntegrityEvaluator.evaluate(canaries: [:], observations: [], nxProbeHost: "zz.com", nxProbeAnswers: ["93.1.1.1"])
+        XCTAssertEqual(f.first?.severity, .warning)
+    }
+}
+
+final class CertificateHeuristicsTests: XCTestCase {
+    func testNormalChainPasses() {
+        let obs = TLSObservation(host: "www.google.com", chainSubjects: ["www.google.com", "WR2", "GTS Root R1"],
+                                 trusted: true, error: nil, certificateFailure: false)
+        XCTAssertEqual(CertificateHeuristics.evaluate([obs]).first?.severity, .pass)
+    }
+
+    func testMitmproxyIsCritical() {
+        let obs = TLSObservation(host: "www.apple.com", chainSubjects: ["www.apple.com", "mitmproxy"],
+                                 trusted: true, error: nil, certificateFailure: false)
+        XCTAssertEqual(CertificateHeuristics.evaluate([obs]).first?.severity, .critical)
+    }
+
+    func testUnknownCAIsWarning() {
+        let obs = TLSObservation(host: "github.com", chainSubjects: ["github.com", "Totally Legit Root CA"],
+                                 trusted: true, error: nil, certificateFailure: false)
+        XCTAssertEqual(CertificateHeuristics.evaluate([obs]).first?.severity, .warning)
+    }
+
+    func testRejectedCertificateIsCritical() {
+        let obs = TLSObservation(host: "github.com", chainSubjects: [], trusted: false,
+                                 error: "untrusted", certificateFailure: true)
+        XCTAssertEqual(CertificateHeuristics.evaluate([obs]).first?.severity, .critical)
+    }
+
+    func testOfflineIsInfo() {
+        let obs = TLSObservation(host: "github.com", chainSubjects: [], trusted: false,
+                                 error: "offline", certificateFailure: false)
+        XCTAssertEqual(CertificateHeuristics.evaluate([obs]).first?.severity, .info)
+    }
+}
+
+final class URLAnalyzerTests: XCTestCase {
+    func testLegitimateDomainsAreClean() {
+        for url in ["https://www.apple.com/iphone", "https://appleid.apple.com", "https://www.icloud.com",
+                    "https://www.paypal.com/signin", "https://outlook.live.com", "https://www.amazon.co.uk"] {
+            XCTAssertFalse(URLThreatAnalyzer.analyze(url).isSuspicious, url)
+        }
+    }
+
+    func testImpersonationIsFlagged() {
+        for url in ["https://paypal.secure-login.net/verify", "http://apple-id-verify.com", "https://paypa1.com",
+                    "https://appleid-support.top/login", "https://arnazon.com", "http://192.168.0.5/login",
+                    "https://xn--pple-43d.com", "https://www.google.com@evil.example"] {
+            XCTAssertTrue(URLThreatAnalyzer.analyze(url).isSuspicious, url)
+        }
+    }
+
+    func testNoFalsePositiveOnContainedWord() {
+        XCTAssertFalse(URLThreatAnalyzer.analyze("https://pineapple.com").isSuspicious)
+    }
+
+    func testRegistrableDomain() {
+        XCTAssertEqual(URLThreatAnalyzer.registrableDomain(of: "a.b.example.co.uk"), "example.co.uk")
+        XCTAssertEqual(URLThreatAnalyzer.registrableDomain(of: "login.paypal.com"), "paypal.com")
+    }
+
+    func testExtraction() {
+        let urls = URLThreatAnalyzer.extractURLs(from: "Go to https://bit.ly/abc, or www.example.com. Email me at bob@example.com")
+        XCTAssertEqual(urls, ["https://bit.ly/abc", "www.example.com"])
+    }
+}
+
+final class MessageAnalyzerTests: XCTestCase {
+    func testVoiceCloneScriptIsScam() {
+        let a = MessageThreatAnalyzer.analyze("Hi mom, it's me. I lost my phone, this is my new number. I'm in trouble and need $500 in gift cards urgently. Please don't tell dad.")
+        XCTAssertEqual(a.verdict, .likelyScam)
+        XCTAssertTrue(a.signals.contains { $0.name.contains("Family emergency") })
+    }
+
+    func testBankPhishIsScam() {
+        let a = MessageThreatAnalyzer.analyze("Chase Fraud Department: unusual activity detected. Your account will be suspended within 24 hours. Verify your account at https://chase-secure-verify.top/login")
+        XCTAssertEqual(a.verdict, .likelyScam)
+        XCTAssertEqual(a.links.count, 1)
+        XCTAssertTrue(a.links[0].isSuspicious)
+    }
+
+    func testCodeTheftIsFlagged() {
+        let a = MessageThreatAnalyzer.analyze("This is Apple Support. Read me the code we just sent so we can secure your Apple ID right now.")
+        XCTAssertEqual(a.verdict, .likelyScam)
+    }
+
+    func testOrdinaryMessageIsSafe() {
+        let a = MessageThreatAnalyzer.analyze("Hey, are we still on for dinner Thursday? I booked a table for 7. The groups chat has the address.")
+        XCTAssertEqual(a.verdict, .likelySafe)
+    }
+
+    func testWordBoundaries() {
+        XCTAssertFalse(MessageThreatAnalyzer.containsPhrase(" i made a purchase ", "chase"))
+        XCTAssertFalse(MessageThreatAnalyzer.containsPhrase(" the groups ", "ups"))
+        XCTAssertTrue(MessageThreatAnalyzer.containsPhrase(" sent via ups today ", "ups"))
+    }
+}
+
+final class AssessmentTests: XCTestCase {
+    func testLevels() {
+        let pass = Finding(id: "a", category: .network, title: "", detail: "", severity: .pass)
+        let warn = Finding(id: "b", category: .network, title: "", detail: "", severity: .warning)
+        let crit = Finding(id: "c", category: .device, title: "", detail: "", severity: .critical)
+        XCTAssertEqual(ThreatAssessment.assess([pass]).level, .secure)
+        XCTAssertEqual(ThreatAssessment.assess([pass, warn]).level, .elevated)
+        XCTAssertEqual(ThreatAssessment.assess([warn, crit]).level, .underAttack)
+        XCTAssertEqual(ScanReport(kind: .full, findings: [pass, crit, warn]).findings.first?.severity, .critical)
+    }
+}
