@@ -84,10 +84,13 @@ struct InvestigationCard: View {
     private var idle: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(isScan
-                 ? "Let the AI re-check your network and device, compare with past scans, and tell you whether this is a real attack."
-                 : "Let the AI inspect every link and domain\(ai.active.supportsWebSearch ? ", search the web for this scam" : ""), and give you a verdict.")
+                 ? "The AI thinks like an attacker: how would someone breach this phone or network? Then it hunts for the traces each attack would leave and tells you whether this is real."
+                 : "The AI thinks like the scammer: how would they try to get you? Then it hunts for the traces of each attack\(ai.active.supportsWebSearch ? ", searches the web" : "") and gives you a verdict.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+            Label("\(ai.active.huntDepth.name): \(huntDescription)", systemImage: "theatermasks")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(ai.active.tint)
             if ai.active.isMaxRigor {
                 Label("Max checks everything twice and can take several minutes. Usually $0.50–$4, billed by Anthropic, capped at \(ai.maxCostCap.formatted(.currency(code: "USD").precision(.fractionLength(0)))).",
                       systemImage: "dollarsign.circle")
@@ -191,6 +194,14 @@ struct InvestigationCard: View {
             Button("Investigate Again") { start() }
                 .font(.subheadline)
                 .secondaryGlassButton()
+        }
+    }
+
+    private var huntDescription: String {
+        switch ai.active.huntDepth {
+        case .focused: return "the \(HuntDepth.focused.minimumPaths) most likely attack paths"
+        case .deep: return "\(HuntDepth.deep.minimumPaths)+ attack paths and the attacker's next moves"
+        case .exhaustive: return "every attack path, the full attack chain and evasion tricks"
         }
     }
 

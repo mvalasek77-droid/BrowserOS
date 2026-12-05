@@ -67,6 +67,15 @@ enum AIProviderKind: String, CaseIterable, Identifiable, Codable {
     }
     /// Maximum-rigor mode: exhaustive verification, bigger budgets.
     var isMaxRigor: Bool { self == .fable }
+
+    /// How deeply this provider hunts: each plan tier is more rigorous than the one below.
+    var huntDepth: HuntDepth {
+        switch requiredTier {
+        case .free: return .focused
+        case .ultra: return .deep
+        case .max: return .exhaustive
+        }
+    }
     var requiresKey: Bool { self != .apple }
     /// Apex AI is reached through any OpenAI-compatible endpoint the customer enters.
     var requiresBaseURL: Bool { self == .apex }

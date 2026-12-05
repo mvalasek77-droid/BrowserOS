@@ -31,7 +31,20 @@ When a message or scan looks suspicious, an AI investigator takes over and **dec
 | `run_security_scan` | Re-runs the network and/or device detectors. |
 | `analyze_text` | The on-device scam rule engine. |
 | `get_scan_history` | Recent scans, to tell whether a problem is new or recurring. |
+| `attacker_playbook` | Red-team briefing from `Core/AttackPlaybook.swift`: the attack paths that fit the case's clues, each with the attacker's goal and moves, the traces left behind, how to hunt them with the other tools, and (by depth) next moves and evasion tricks. |
 | Web search (Claude only) | Looks up scam reports, phone numbers, companies and domains. |
+
+**Think like the attacker, then hunt.** Every investigation starts by calling `attacker_playbook` and asking "if I wanted to breach this person, how would I do it?". The AI then hunts for the traces of each attack path and rules each in or out; the report lists them under **Attack paths hunted**. Each tier hunts harder (`HuntDepth`):
+
+| | Free: focused | Ultra: deep | Max: exhaustive |
+|---|---|---|---|
+| Attack paths hunted | 3 likeliest | 6+, across message, links, network, device, accounts | All 11 in the playbook |
+| Attacker's next moves | | ✓ | ✓ |
+| Full attack chain (recon → delivery → persistence → theft → cash-out), chained attacks, pivoting on indicators | | | ✓ |
+| "How would I evade the checks I just ran?" self-attack | | | ✓ |
+| Tool budget / model turns | 12 / on-device | 24 / 14 | 48 / 30 |
+
+The playbook describes goals, moves and traces at a defender's level; the prompt forbids step-by-step attack instructions. The scan summary also shows the attacker's move behind each check.
 
 You watch each step live, then get a verdict, a confidence level, the evidence, and one "Do this" action. Suspicious messages are investigated automatically; this can be turned off.
 
@@ -57,7 +70,7 @@ Cloud providers are labeled **Ultra Protection** (Fable: **Max**). Model IDs can
 
 Max runs Claude Fable with a dedicated profile (`AnthropicEngine.Profile.maxRigor`, `Investigator.maxRigorPrompt`):
 - The prompt requires two independent checks for every fact the verdict rests on, an active search for disconfirming evidence and innocent explanations, `inspect_link` on every link and sender domain, web searches for every number, company and payment handle, and a rescan when the network is implicated. The report separates **Verified**, **Couldn't verify** and **Innocent explanations considered**.
-- Budgets: 24 model turns (vs 10), 40 tool calls (vs 16), 15 web searches (vs 5), 32k output tokens, effort `high`. Long HTTP timeouts (600 s per request) because a turn may think and search for minutes. The screen stays awake and a background task is requested during a run.
+- Budgets: 30 model turns (vs 14), 48 tool calls (vs 24), 15 web searches (vs 8), 32k output tokens, effort `high`. Long HTTP timeouts (600 s per request) because a turn may think and search for minutes. The screen stays awake and a background task is requested during a run.
 - **Cost control:** `CostMeter` estimates spend from the `usage` the API returns (Fable $8/M input, $40/M output, $0.20/M cache reads, ~$0.01 per web search; prompt caching is on). The customer picks a per-investigation cap ($2/5/10/20, default $5). At 85% of the cap the engine tells the model to stop investigating and sends `tool_choice: none`, so it writes its report with what it has. The live estimate shows during the run and the total on the report.
 - Optionally (on by default for Max), a critical result from a scan the customer starts opens a Max investigation automatically. Background scans never spend money.
 - Typical cost: $0.50–$4 per investigation, disclosed on the paywall, in AI settings, on the investigation card, and in the "AI Shield Max" guide chapter.

@@ -26,8 +26,8 @@ struct AnthropicEngine: InvestigationEngine {
 
     private let endpoint = URL(string: "https://api.anthropic.com/v1/messages")!
 
-    private var maxTurns: Int { if case .maxRigor = profile { return 24 } else { return EngineLimits.maxTurns } }
-    private var webSearchUses: Int { if case .maxRigor = profile { return 15 } else { return 5 } }
+    private var maxTurns: Int { if case .maxRigor = profile { return 30 } else { return EngineLimits.maxTurns } }
+    private var webSearchUses: Int { if case .maxRigor = profile { return 15 } else { return 8 } }
     private var maxTokens: Int { if case .maxRigor = profile { return 32_000 } else { return 16_000 } }
     private var costCap: Double? { if case .maxRigor(let cap) = profile { return cap } else { return nil } }
 

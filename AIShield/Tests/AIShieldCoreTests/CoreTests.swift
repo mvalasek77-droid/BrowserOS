@@ -273,3 +273,56 @@ final class ScanSummaryTests: XCTestCase {
         XCTAssertFalse(s.explanation.contains("tampering"))
     }
 }
+
+final class AttackPlaybookTests: XCTestCase {
+    func testTechniquesAreCompleteAndUnique() {
+        let ids = AttackPlaybook.techniques.map(\.id)
+        XCTAssertEqual(ids.count, Set(ids).count)
+        for t in AttackPlaybook.techniques {
+            XCTAssertFalse(t.moves.isEmpty || t.traces.isEmpty || t.hunt.isEmpty || t.nextMoves.isEmpty || t.evasion.isEmpty, t.id)
+        }
+        for surface in AttackTechnique.Surface.allCases {
+            XCTAssertTrue(AttackPlaybook.techniques.contains { $0.surface == surface }, "\(surface)")
+        }
+    }
+
+    func testDeeperHuntsCoverMorePaths() {
+        let clues = "gift card urgent new number"
+        let sizes = HuntDepth.allCases.map { AttackPlaybook.relevant(focus: .message, clues: clues, depth: $0).count }
+        XCTAssertEqual(sizes, sizes.sorted())
+        XCTAssertLessThan(sizes[0], sizes[2])
+        XCTAssertEqual(sizes[2], AttackPlaybook.techniques.count)
+    }
+
+    func testCluesRankTheMatchingTechniqueFirst() {
+        let top = AttackPlaybook.relevant(focus: .message, clues: "Hi mom new number, need gift card, don't tell dad", depth: .focused)
+        XCTAssertEqual(top.first?.id, "voice-clone-emergency")
+        let net = AttackPlaybook.relevant(focus: .network, clues: "network.tls certificate", depth: .focused)
+        XCTAssertEqual(net.first?.id, "tls-interception")
+    }
+
+    /// A message-focused hunt that also mentions a profile must still look at the device.
+    func testEveryCluedSurfaceStaysRepresented() {
+        let picked = AttackPlaybook.relevant(focus: .message, clues: "verify your account login, install this vpn profile", depth: .focused)
+        XCTAssertTrue(picked.contains { $0.surface == .message })
+        XCTAssertTrue(picked.contains { $0.surface == .device })
+        XCTAssertEqual(picked.count, HuntDepth.focused.playbookSize)
+    }
+
+    func testShortCluesMatchWholeWordsOnly() {
+        let picked = AttackPlaybook.relevant(focus: nil, clues: "similar groups shopping", depth: .focused)
+        XCTAssertFalse(picked.prefix(1).contains { $0.id == "sim-swap-takeover" || $0.id == "impersonation-support" })
+        let ups = AttackPlaybook.relevant(focus: nil, clues: "UPS parcel refund", depth: .focused)
+        XCTAssertEqual(ups.first?.id, "impersonation-support")
+    }
+
+    func testBriefingDetailGrowsWithDepth() {
+        let focused = AttackPlaybook.briefing(focus: nil, clues: "", depth: .focused)
+        let deep = AttackPlaybook.briefing(focus: nil, clues: "", depth: .deep)
+        let max = AttackPlaybook.briefing(focus: nil, clues: "", depth: .exhaustive)
+        XCTAssertFalse(focused.contains("they next:"))
+        XCTAssertTrue(deep.contains("they next:"))
+        XCTAssertFalse(deep.contains("evade"))
+        XCTAssertTrue(max.contains("evade"))
+    }
+}

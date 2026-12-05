@@ -11,6 +11,8 @@ struct ScanSummary: Hashable {
         let name: String
         /// What this check looked for, in one plain sentence.
         let lookedFor: String
+        /// The attacker's move this check hunts for, told from their side.
+        let attackerMove: String
         /// nil when the check didn't run in this scan (e.g. network-only rescans).
         let outcome: Severity?
         /// The finding titles that decided the outcome.
@@ -35,33 +37,42 @@ enum ScanSummaryBuilder {
     private struct Check {
         let name: String
         let lookedFor: String
+        let attackerMove: String
         let idPrefixes: [String]
     }
 
     private static let catalog: [Check] = [
         Check(name: "HTTPS interception",
               lookedFor: "Whether anyone on this network is decrypting your secure connections with a fake certificate.",
+              attackerMove: "Set up a fake hotspot or plant a certificate, then quietly decrypt your logins.",
               idPrefixes: ["network.tls"]),
         Check(name: "DNS hijacking",
               lookedFor: "Whether website addresses are being secretly redirected to look-alike servers.",
+              attackerMove: "Answer your website lookups with their own servers, so a typed bank address opens their copy.",
               idPrefixes: ["network.dns"]),
         Check(name: "Traffic redirection",
               lookedFor: "Whether a proxy, proxy script or unknown VPN is routing your traffic elsewhere.",
+              attackerMove: "Trick you into a profile or VPN that sends all your traffic through their machine.",
               idPrefixes: ["network.proxy", "network.vpn"]),
         Check(name: "Content injection",
               lookedFor: "Whether the network is altering web pages or inserting code into them.",
+              attackerMove: "Rewrite pages on an open network to add fake sign-in forms or malicious code.",
               idPrefixes: ["network.http"]),
         Check(name: "Connection type",
               lookedFor: "How you're connected, and whether that connection is easy to spy on.",
+              attackerMove: "Wait for you on open Wi-Fi, where your traffic is easiest to watch.",
               idPrefixes: ["network.path"]),
         Check(name: "Jailbreak & spy tools",
               lookedFor: "Signs your iPhone was jailbroken or has hacking or instrumentation tools running.",
+              attackerMove: "Tamper with the phone itself and run surveillance tools on it.",
               idPrefixes: ["device.integrity", "device.jailbreak", "device.injection", "device.frida", "device.debugger", "device.simulator"]),
         Check(name: "Passcode",
               lookedFor: "Whether your iPhone is locked and its data encrypted.",
+              attackerMove: "Grab an unlocked or unprotected phone and read everything on it.",
               idPrefixes: ["device.passcode"]),
         Check(name: "iOS updates",
               lookedFor: "Whether your iOS version is current enough to block known exploits.",
+              attackerMove: "Use a known flaw in an old iOS version to break in.",
               idPrefixes: ["device.os"]),
     ]
 
@@ -71,10 +82,10 @@ enum ScanSummaryBuilder {
         let checked: [ScanSummary.CheckedItem] = catalog.map { check in
             let matches = findings.filter { f in check.idPrefixes.contains { f.id.hasPrefix($0) } }
             guard let worst = matches.map(\.severity).max() else {
-                return .init(name: check.name, lookedFor: check.lookedFor, outcome: nil, result: "Not checked in this scan")
+                return .init(name: check.name, lookedFor: check.lookedFor, attackerMove: check.attackerMove, outcome: nil, result: "Not checked in this scan")
             }
             let deciding = matches.filter { $0.severity == worst }.map(\.title)
-            return .init(name: check.name, lookedFor: check.lookedFor, outcome: worst,
+            return .init(name: check.name, lookedFor: check.lookedFor, attackerMove: check.attackerMove, outcome: worst,
                          result: deciding.joined(separator: "; "))
         }
 

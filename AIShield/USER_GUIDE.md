@@ -124,9 +124,26 @@ Got a text, email or DM that feels off? Or a call where "your grandson" needed m
 
 
 ## 6. The AI Investigator
-*How the AI decides what to check, and how to read its report. (3 min)*
+*How the AI decides what to check, and how to read its report. (5 min)*
 
 When a message or scan looks suspicious, an AI investigator takes over like a detective. You don't tell it what to do. It decides which checks will settle the question and runs them on its own.
+
+### It thinks like the attacker
+
+The best way to catch a criminal is to think like one. Before checking anything, the AI asks: **"If I wanted to breach this person, how would I do it?"** It lists the attack paths that fit, such as a fake login link, a cloned voice, a fake Wi-Fi hotspot or a planted security profile, then **goes hunting** for the traces each one would leave. Every path is ruled in or out by evidence, and the report lists them under **Attack paths hunted**.
+
+### Each plan hunts harder
+
+**Free: Focused hunt**  
+Apple Intelligence picks the 3 most likely attack paths and runs one strong check for each. Private and on your iPhone.
+
+**Ultra: Deep hunt**  
+At least 6 attack paths across the message, its links, your network, your device and your accounts. For each, the AI also asks "what would the attacker do next if you'd already taken the bait?" and looks for early signs, like password-reset texts or a planted profile.
+
+**Max: Exhaustive hunt**  
+Every attack path in the playbook, followed through the full attack chain: how they found you, how they got in, how they'd stay hidden, what they'd steal. It then attacks its own conclusion ("how would I slip past the checks I just ran?") and hunts for that too, double-checking everything.
+
+> 💡 **Tip:** The scan summary shows the attacker's move behind each check too. Open **What we checked** on the Scan tab.
 
 ### What it can do
 
@@ -159,10 +176,13 @@ Suspicious messages are investigated automatically. You can turn that off in **S
 | Automatic rescans & alerts | ✓ | ✓ | ✓ |
 | Scam message & link checker | ✓ | ✓ | ✓ |
 | AI investigations with Apple Intelligence | ✓ | ✓ | ✓ |
+| AI thinks like an attacker: 3 likeliest attack paths | ✓ | ✓ | ✓ |
 | Claude, Gemini, Grok or Apex AI investigators | – | ✓ | ✓ |
 | Live web search for known scams (Claude) | – | ✓ | ✓ |
 | Longer messages & deeper reports | – | ✓ | ✓ |
+| Deep hunt: 6+ attack paths & attacker's next moves | – | ✓ | ✓ |
 | Claude Fable, obsessively rigorous mode | – | – | ✓ |
+| Exhaustive hunt: full attack chain & evasion tricks | – | – | ✓ |
 | Every claim double-checked, up to 15 web searches | – | – | ✓ |
 | Auto-investigate detected attacks | – | – | ✓ |
 | Per-investigation spending cap & live cost | – | – | ✓ |
@@ -224,7 +244,8 @@ From your Apex AI account, copy three things: the **API base URL** (starting wit
 - **Tries to prove itself wrong:** it looks for evidence against its own theory and weighs the innocent explanations before deciding.
 - **Inspects every link and sender**, and searches the web (up to 15 times) for every phone number, company and payment handle.
 - **Re-runs your scans** when a network attack is possible, and compares them with your history.
-- **Shows its work:** the report lists what it verified, what it couldn't, and which innocent explanations it ruled out.
+- **Hunts exhaustively, like an attacker:** it walks every attack path through the full chain, from how they'd find you to how they'd cash out, then asks how an attacker would slip past its own checks and hunts for that too.
+- **Shows its work:** the report lists every attack path hunted, what it verified, what it couldn't, and which innocent explanations it ruled out.
 - **Investigates attacks for you:** when a scan you start finds a critical problem, Max can start investigating straight away (turn this off in **Settings > AI Investigator**).
 
 ### What it costs: two separate charges

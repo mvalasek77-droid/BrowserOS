@@ -26,6 +26,8 @@ final class InvestigatorToolbox: @unchecked Sendable {
     private let historySummary: @Sendable () async -> String
     private let report: StepReporter
     private let costReporter: @Sendable (Double) -> Void
+    /// How deep the attacker playbook goes; set from the plan tier.
+    let huntDepth: HuntDepth
     /// Hard cap so a looping model can't run unbounded scans or lookups.
     private let maxCalls: Int
     private let lock = NSLock()
@@ -35,7 +37,9 @@ final class InvestigatorToolbox: @unchecked Sendable {
     init(historySummary: @escaping @Sendable () async -> String,
          report: @escaping StepReporter,
          costReporter: @escaping @Sendable (Double) -> Void = { _ in },
-         maxCalls: Int = 16) {
+         maxCalls: Int = 16,
+         huntDepth: HuntDepth = .focused) {
+        self.huntDepth = huntDepth
         self.historySummary = historySummary
         self.report = report
         self.costReporter = costReporter
@@ -53,6 +57,17 @@ final class InvestigatorToolbox: @unchecked Sendable {
     var reportedCost: Double? { lock.withLock { lastCost } }
 
     static let specs: [ToolSpec] = [
+        ToolSpec(
+            name: "attacker_playbook",
+            description: "Think like the attacker. Returns the attack paths a criminal would most likely use against this person given the clues: the attacker's goal and moves, the traces each leaves, how to hunt for them with your other tools, and (in deeper hunts) their next moves and how they'd evade detection. Call this first.",
+            parameters: [
+                "type": "object",
+                "properties": [
+                    "focus": ["type": "string", "enum": ["message", "network", "device", "account", "all"], "description": "Where the attack most likely is"],
+                    "clues": ["type": "string", "description": "Key words from the case: brands, payment methods, requests, finding names"],
+                ],
+                "required": ["focus", "clues"],
+            ]),
         ToolSpec(
             name: "inspect_link",
             description: "Investigate a link or domain without opening it: phishing heuristics, domain registration age (RDAP), DNS answers compared with encrypted DNS, and who issued its HTTPS certificate. Use for every link, domain or email sender domain in the case.",
@@ -108,6 +123,9 @@ final class InvestigatorToolbox: @unchecked Sendable {
             output = analyzeText((arguments["text"] as? String) ?? "")
         case "get_scan_history":
             output = await historySummary()
+        case "attacker_playbook":
+            let focus = AttackTechnique.Surface(rawValue: (arguments["focus"] as? String) ?? "")
+            output = AttackPlaybook.briefing(focus: focus, clues: (arguments["clues"] as? String) ?? "", depth: huntDepth)
         default:
             output = "Unknown tool \(name)."
         }
@@ -129,6 +147,7 @@ final class InvestigatorToolbox: @unchecked Sendable {
         case "run_security_scan": return "waveform.path.ecg"
         case "analyze_text": return "text.magnifyingglass"
         case "get_scan_history": return "clock.arrow.circlepath"
+        case "attacker_playbook": return "theatermasks"
         default: return "wrench.and.screwdriver"
         }
     }
@@ -141,6 +160,7 @@ final class InvestigatorToolbox: @unchecked Sendable {
         case "run_security_scan": return "Running \((args["scope"] as? String) ?? "full") scan"
         case "analyze_text": return "Scoring text for scam patterns"
         case "get_scan_history": return "Reviewing scan history"
+        case "attacker_playbook": return "Thinking like an attacker (\(huntDepth.name.lowercased()))"
         default: return tool
         }
     }

@@ -56,5 +56,5 @@ enum HTTPJSON {
 
 enum EngineLimits {
     /// Model turns per investigation; each may contain several tool calls.
-    static let maxTurns = 10
+    static let maxTurns = 14
 }

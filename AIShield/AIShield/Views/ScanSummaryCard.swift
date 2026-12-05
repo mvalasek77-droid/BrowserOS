@@ -71,6 +71,13 @@ struct ScanSummaryCard: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.name).font(.subheadline.weight(.semibold))
                                 Text(item.lookedFor).font(.caption).foregroundStyle(.secondary)
+                                Label {
+                                    Text("Attacker's move we hunted for: \(item.attackerMove)")
+                                } icon: {
+                                    Image(systemName: "theatermasks")
+                                }
+                                .font(.caption2)
+                                .foregroundStyle(.tertiary)
                                 Text(item.outcome == nil ? item.result : "Result: \(item.result)")
                                     .font(.caption.weight(.medium))
                                     .foregroundStyle(item.outcome.map { $0 >= .warning ? $0.color : Color.secondary } ?? .secondary)

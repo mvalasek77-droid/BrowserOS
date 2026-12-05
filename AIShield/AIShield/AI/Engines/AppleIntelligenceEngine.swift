@@ -64,7 +64,8 @@ struct AppleIntelligenceEngine: InvestigationEngine {
 
     func investigate(system: String, prompt: String, toolbox: InvestigatorToolbox) async throws -> String {
         let session = LanguageModelSession(
-            tools: [InspectLinkTool(toolbox: toolbox), SecurityScanTool(toolbox: toolbox),
+            tools: [AttackerPlaybookTool(toolbox: toolbox),
+                    InspectLinkTool(toolbox: toolbox), SecurityScanTool(toolbox: toolbox),
                     AnalyzeTextTool(toolbox: toolbox), ScanHistoryTool(toolbox: toolbox)],
             instructions: system)
         do {
@@ -135,6 +136,30 @@ private struct AnalyzeTextTool: Tool {
 
     func call(arguments: Arguments) async throws -> String {
         await toolbox.execute(name: name, arguments: ["text": arguments.text])
+    }
+}
+
+@available(iOS 26.0, *)
+private struct AttackerPlaybookTool: Tool {
+    let toolbox: InvestigatorToolbox
+    let name = "attacker_playbook"
+    let description = "Think like the attacker: the attack paths a criminal would likely use here, the traces each leaves and how to hunt for them. Call this first."
+
+    @Generable
+    enum Focus {
+        case message, network, device, account, all
+    }
+
+    @Generable
+    struct Arguments {
+        @Guide(description: "Where the attack most likely is")
+        var focus: Focus
+        @Guide(description: "Key words from the case: brands, payment methods, requests, finding names")
+        var clues: String
+    }
+
+    func call(arguments: Arguments) async throws -> String {
+        await toolbox.execute(name: name, arguments: ["focus": "\(arguments.focus)", "clues": arguments.clues])
     }
 }
 
