@@ -81,15 +81,19 @@ struct SettingsView: View {
 
                 Section("What AI Shield checks") {
                     explainer("HTTPS interception", "lock.trianglebadge.exclamationmark",
-                              "Connects to Google, Apple, Microsoft and GitHub and verifies their certificates come from the real authorities, not a proxy decrypting your traffic.")
+                              "Checks certificates for Google, Apple, Microsoft, GitHub and six randomly chosen banking, email and payment sites: real authority, public transparency logs, legitimate lifetime, and no single authority signing everyone.")
+                    explainer("Connection relay", "arrow.left.arrow.right.circle",
+                              "Compares both ends of a secure test connection to catch a middleman that decrypts and relays traffic, even with a trusted certificate.")
                     explainer("DNS hijacking", "point.3.connected.trianglepath.dotted",
-                              "Compares your network's DNS answers with fixed known addresses and with encrypted DNS, and checks that made-up domains aren't answered.")
+                              "Compares your network's DNS answers with fixed addresses and encrypted DNS, checks made-up domains aren't answered, and detects DNS requests being intercepted on the way.")
                     explainer("Traffic redirection", "arrow.triangle.branch",
                               "Looks for proxies, proxy scripts and VPN tunnels set on the device.")
                     explainer("Content injection", "chevron.left.forwardslash.chevron.right",
-                              "Fetches a page with fixed content to see if the network rewrites it.")
+                              "Fetches fixed test pages from Apple and Google to see if the network rewrites them.")
                     explainer("Device compromise", "iphone.gen3.radiowaves.left.and.right",
-                              "Jailbreak artifacts, injected hooking libraries (Frida, Substrate), passcode and iOS version.")
+                              "Rootful and rootless jailbreaks, broken sandbox, injected hooking libraries, SSH and Frida servers, a tampered copy of this app, passcode, iOS version and Lockdown Mode.")
+                    explainer("Confirmation", "checkmark.seal",
+                              "Critical network results are re-tested automatically; only problems that repeat are reported as critical.")
                     explainer("Scam messages", "text.bubble",
                               "On-device scoring of pasted messages and links for AI-written phishing, voice-clone and deepfake scam scripts.")
                 }

@@ -77,25 +77,32 @@ If a new warning or critical problem appears, you get a notification. Turn any o
 
 
 ## 4. What Each Check Means
-*Plain-language explanations of every detector. (4 min)*
+*Plain-language explanations of every detector. (6 min)*
 
 **HTTPS interception**  
-When you visit a site, it proves who it is with a certificate. AI Shield connects to Google, Apple, Microsoft and GitHub and checks that their certificates come from the real issuers. If something on the network swaps in its own certificate, it can read your passwords, so this is critical.
+When you visit a site, it proves who it is with a certificate. Every scan, AI Shield connects to Google, Apple, Microsoft and GitHub plus six banking, email and payment sites picked at random (so an attacker can't hide by leaving only the usual test sites alone). For each certificate it checks four things: that it comes from the site's real kind of authority, that it's published in the public Certificate Transparency logs every real certificate must be in, that its lifetime is one a public authority is allowed to issue, and that unrelated companies aren't all signed by the same authority. Failing any of these means someone can read your passwords.
+
+**Connection relay**  
+AI Shield opens a secure test connection and compares what your iPhone negotiated with what the server says it received. If they differ, something in between is decrypting the connection and passing it on, even if it uses a certificate your phone trusts.
 
 **DNS hijacking**  
-DNS is the internet's phone book. AI Shield looks up addresses that never change (Google's 8.8.8.8, for example) and compares the network's answers with an encrypted lookup. Wrong answers mean someone is sending you to look-alike sites.
+DNS is the internet's phone book. AI Shield looks up addresses that never change (Google's 8.8.8.8, for example), compares the network's answers with an encrypted lookup, checks that made-up names aren't answered, and sends a lookup straight to Cloudflare's resolver to see whether someone else intercepts and answers it.
 
 **Traffic redirection**  
 A proxy or proxy script routes all your browsing through another computer. Workplaces use them, and so do attackers who trick people into installing a profile.
 
 **Content injection**  
-AI Shield downloads a page from Apple whose content never changes. If it arrives altered, the network is editing what you see. That's usually a Wi-Fi sign-in page, but scripts added to it are a red flag.
+AI Shield downloads two pages whose content never changes, one from Apple and one from Google. If either arrives altered, the network is editing what you see. That's usually a Wi-Fi sign-in page, but scripts added to it are a red flag.
 
 **Device integrity**  
-Looks for jailbreak files, hacking tools like Frida loaded into apps, and a sandbox that's been broken open. Any of these means the iPhone itself can't be trusted.
+Looks for jailbreak files (including newer "rootless" jailbreaks), system folders replaced with links, a sandbox that lets apps write anywhere or start programs, jailbreak app stores, hacking tools like Frida loaded into apps, SSH or Frida servers running on the phone, and whether this copy of AI Shield has been cracked or re-signed.
 
 **Device protection**  
-Checks you have a passcode and a current iOS version, and reminds you to review installed profiles and certificates, which iOS doesn't let apps read.
+Checks you have a passcode, a current iOS version and whether Lockdown Mode is on, and reminds you to review installed profiles and certificates, which iOS doesn't let apps read.
+
+### How we avoid false alarms
+
+When a network check finds something critical, AI Shield runs that check again a moment later. Only problems that show up both times stay critical. A one-off result is shown as **Possible** with a suggestion to scan again.
 
 > ⚠️ **Important:** Work or school iPhones often show HTTPS interception and a proxy on purpose, for company security. If your device is managed, ask your IT team before worrying.
 
@@ -342,6 +349,9 @@ Ultra pays for the app features that connect to and run those AI models. The pro
 
 **Does AI Shield read my texts automatically?**  
 No. iOS doesn't allow that, and AI Shield only sees what you paste in.
+
+**Can AI Shield detect government-grade spyware like Pegasus?**  
+Honestly, no app can reliably. iOS walls every app off from the rest of the system, and the most advanced spyware hides below that wall. AI Shield catches the attacks most people actually face: hostile networks, interception, jailbreaks and scams. If you could be personally targeted, turn on **Lockdown Mode**, keep iOS updated, take Apple's threat notifications seriously, and ask a digital-security organization to run a forensic check (such as Amnesty's Mobile Verification Toolkit) from a computer.
 
 **Can AI Shield stop an attack?**  
 It detects and explains attacks, and tells you exactly what to do. You stay in control: switching networks, removing profiles and so on.

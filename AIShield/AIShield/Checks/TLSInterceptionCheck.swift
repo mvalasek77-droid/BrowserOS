@@ -1,16 +1,18 @@
 import Foundation
 import Security
 
-/// Connects to well-known HTTPS sites and inspects the certificate chain iOS actually
-/// receives. On a clean network it comes from the site's real CA; behind an interception
-/// proxy (with or without a user-installed root) it doesn't.
+/// Connects to well-known HTTPS sites, plus a random sample of banking, email and payment
+/// sites, and inspects the certificate chain iOS actually receives. For each it records the
+/// issuer chain, whether iOS found the certificate in public Certificate Transparency logs,
+/// and the certificate's lifetime. Interception roots installed on a phone produce
+/// certificates that are unlogged, too long-lived, or all signed by one authority.
 struct TLSInterceptionCheck: SecurityCheck {
     let name = "HTTPS interception"
     let category = FindingCategory.network
 
     func run() async -> [Finding] {
         let observations = await withTaskGroup(of: TLSObservation.self) { group in
-            for host in CertificateHeuristics.probeHosts {
+            for host in CertificateHeuristics.probeHosts() {
                 group.addTask { await Self.probe(host) }
             }
             var out: [TLSObservation] = []
@@ -35,7 +37,9 @@ struct TLSInterceptionCheck: SecurityCheck {
         do {
             _ = try await session.data(for: request, delegate: capture)
             return TLSObservation(host: host, chainSubjects: capture.subjects, trusted: capture.trusted,
-                                  error: nil, certificateFailure: false)
+                                  error: nil, certificateFailure: false,
+                                  certificateTransparency: capture.certificateTransparency,
+                                  leafValidityDays: capture.leafValidityDays)
         } catch let error as URLError {
             let certCodes: Set<URLError.Code> = [.serverCertificateUntrusted, .serverCertificateHasBadDate,
                                                  .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid,
@@ -58,10 +62,14 @@ private final class ChainCapture: NSObject, URLSessionTaskDelegate, @unchecked S
     private var _subjects: [String] = []
     private var _trusted = false
     private var _evaluated = false
+    private var _ct: Bool?
+    private var _validityDays: Int?
 
     var subjects: [String] { lock.lock(); defer { lock.unlock() }; return _subjects }
     var trusted: Bool { lock.lock(); defer { lock.unlock() }; return _trusted }
     var evaluated: Bool { lock.lock(); defer { lock.unlock() }; return _evaluated }
+    var certificateTransparency: Bool? { lock.lock(); defer { lock.unlock() }; return _ct }
+    var leafValidityDays: Int? { lock.lock(); defer { lock.unlock() }; return _validityDays }
 
     func urlSession(_ session: URLSession, task: URLSessionTask,
                     didReceive challenge: URLAuthenticationChallenge) async
@@ -75,10 +83,26 @@ private final class ChainCapture: NSObject, URLSessionTaskDelegate, @unchecked S
         let chain = (SecTrustCopyCertificateChain(trust) as? [SecCertificate]) ?? []
         let names = chain.map { (SecCertificateCopySubjectSummary($0) as String?) ?? "?" }
 
+        // After evaluation, the result dictionary says whether the leaf satisfied iOS's
+        // Certificate Transparency policy (true only for publicly logged certificates).
+        var ct: Bool?
+        if ok, let result = SecTrustCopyResult(trust) as? [String: Any] {
+            ct = (result[kSecTrustCertificateTransparency as String] as? Bool) ?? false
+        }
+
+        var validityDays: Int?
+        if #available(iOS 18.0, *), let leaf = chain.first,
+           let start = SecCertificateCopyNotValidBeforeDate(leaf) as Date?,
+           let end = SecCertificateCopyNotValidAfterDate(leaf) as Date? {
+            validityDays = Int((end.timeIntervalSince(start) / 86_400).rounded(.down))
+        }
+
         lock.lock()
         _subjects = names
         _trusted = ok
         _evaluated = true
+        _ct = ct
+        _validityDays = validityDays
         lock.unlock()
 
         return (.performDefaultHandling, nil)

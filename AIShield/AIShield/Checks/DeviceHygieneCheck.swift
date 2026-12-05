@@ -56,6 +56,28 @@ struct DeviceHygieneCheck: SecurityCheck {
                                     severity: .pass))
         }
 
+        // Lockdown Mode is Apple's defense against mercenary spyware. iOS doesn't offer an API
+        // for it; this global preference is how apps commonly read it, so treat "off" softly.
+        if UserDefaults.standard.bool(forKey: "LDMGlobalEnabled") {
+            findings.append(Finding(id: "device.lockdown", category: .device, title: "Lockdown Mode is on",
+                                    detail: "Apple's strongest protection against targeted spyware is active.", severity: .pass))
+        } else {
+            findings.append(Finding(
+                id: "device.lockdown", category: .device, title: "Lockdown Mode is off",
+                detail: "Most people don't need it. If you could be personally targeted (journalist, activist, executive, public figure or someone being stalked), Lockdown Mode blocks the techniques most advanced spyware relies on.",
+                severity: .info,
+                recommendation: "Settings > Privacy & Security > Lockdown Mode.",
+                aiContext: "No app can detect the most advanced spyware from inside iOS's sandbox; Lockdown Mode prevents much of it instead."))
+        }
+
+        if UserDefaults.standard.dictionary(forKey: "com.apple.configuration.managed") != nil {
+            findings.append(Finding(
+                id: "device.managed", category: .device, title: "Managed by an organization",
+                detail: "An organization manages this app on your iPhone through device management. Organizations can also route or inspect traffic.",
+                severity: .info,
+                recommendation: "Expected on a work or school phone. On a personal phone, check Settings > General > VPN & Device Management."))
+        }
+
         // iOS gives apps no API to list installed profiles or trusted root certificates,
         // so this is a guided manual check rather than a detection.
         findings.append(Finding(

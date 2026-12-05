@@ -6,12 +6,15 @@ An iPhone app that checks whether **your phone or the network it's on** shows si
 
 | Check | How it works | Signals |
 |---|---|---|
-| **HTTPS interception** | Opens fresh TLS connections to Google, Apple, Microsoft and GitHub and reads the certificate chain iOS actually received. | Chain issued by mitmproxy / Charles / Burp / SSL-inspection appliances → **critical**. Certificate rejected → **critical**. Trusted but unexpected CA (custom root installed) → warning. |
-| **DNS hijacking** | Resolves names through the network's resolver and compares them with fixed anycast addresses (`one.one.one.one`, `dns.google`) and with DNS-over-HTTPS addressed by IP. | Canary resolves to the wrong IP → **critical**. Public site resolves to a private/LAN IP → **critical**. Made-up domains get answered (NXDOMAIN rewriting) or sites blocked → warning. |
+| **HTTPS interception** | Fresh TLS connections to Google, Apple, Microsoft and GitHub, plus 6 banking, email and payment sites sampled at random from 20 each scan (defeats interception that spares the usual test hosts). For each chain it records the issuers, iOS's Certificate Transparency verdict (`SecTrustCopyResult` → `kSecTrustCertificateTransparency`) and the leaf lifetime (iOS 18+). | Rejected certificate, interception-vendor issuer, **leaf valid > 398 days** (no public CA may issue that, so it chains to a private root), **unlogged leaf while other hosts are logged** (CT is compared across hosts so an unavailable flag can't false-alarm), or **one non-public issuer for ≥ 3 unrelated companies** → **critical**. Unexpected but trusted CA on a baseline host → warning. |
+| **Connection relay** | HTTPS to Cloudflare's `/cdn-cgi/trace` by IP and by name; compares the TLS version and ALPN protocol from `URLSessionTaskMetrics` with what the server reports receiving. | Mismatch (a TLS-terminating middlebox, even with a trusted root) → **critical**. Downgrade below TLS 1.3 → warning. Cloudflare Gateway → info. |
+| **DNS hijacking** | Resolves names through the network's resolver and compares them with fixed anycast addresses and DNS-over-HTTPS addressed by IP; plus a raw UDP `id.server` CHAOS TXT query to 1.1.1.1/1.0.0.1 (own wire-format codec, `Core/DNSWire.swift`). | Canary resolves to the wrong IP, or a public site to a private IP → **critical**. Someone other than Cloudflare answers the direct query (transparent DNS interception), NXDOMAIN rewriting, or blocking → warning. |
 | **Traffic redirection** | Reads the system proxy configuration. | Global HTTP proxy or PAC script → warning. VPN tunnel active → info. |
-| **Content injection** | Fetches Apple's fixed plain-HTTP test page. | Page rewritten with scripts/iframes → **critical**. Otherwise changed → warning (usually a Wi-Fi sign-in page). |
-| **Device compromise** | Jailbreak files, a sandbox-escape write test, hooking libraries loaded into the app (Frida, Substrate, ElleKit…), a Frida server on port 27042, an attached debugger. | Any → **critical**. |
-| **Device protection** | Passcode/biometrics, iOS version, guided check of profiles & root certificates. | No passcode → **critical**. Outdated iOS → warning. |
+| **Content injection** | Two independent fixed plain-HTTP oracles: Apple's captive page and Google's empty `generate_204`. | Scripts/iframes injected → **critical**. Otherwise changed → warning (usually a Wi-Fi sign-in page). |
+| **Device compromise** | Rootful and rootless jailbreak paths (checked with both `FileManager` and `access()`), system folders turned into symlinks, sandbox write and `fork()` tests, jailbreak URL schemes, hooking libraries loaded into the app (Frida, Substrate, ElleKit…), `DYLD_INSERT_LIBRARIES`, SSH/Frida listeners on 22/2222/27042/27043, an attached debugger, and app tampering (decrypted binary, or a provisioning profile from another team). | Any compromise signal → **critical**; tampered app copy → warning. |
+| **Device protection** | Passcode/biometrics, iOS version, Lockdown Mode, organization management, guided check of profiles & root certificates. | No passcode → **critical**. Outdated iOS → warning. |
+
+**Two-pass confirmation.** Any network check that reports something critical is re-run two seconds later (`ScanEngine.execute`, `Core/FindingConfirmation.swift`). Reproduced results stay critical and say so; one-off results are downgraded to a "Possible…" warning. This keeps the app trustworthy on flaky Wi-Fi without hiding real attacks.
 | **Scam message check** | Paste a text, email, DM or call transcript. Scored on-device for pressure, impersonation, payment/code requests, secrecy, voice-clone "family emergency" scripts, deepfake meeting lures, remote-access requests, and deceptive links (look-alike domains, punycode, `@` tricks, raw IPs, shorteners). | Score 0–100 with an explanation for each red flag and what to do next. |
 
 ### Scan summary
@@ -121,6 +124,10 @@ The scan results add up to an overall verdict: **No attack detected**, **Elevate
 ## Limits (be honest with users)
 
 iOS sandboxing means **no App Store app can** capture other apps' traffic, read call audio, list installed configuration profiles or trusted roots, or see other processes. AI Shield detects the *observable traces* an attack leaves: forged certificates, rewritten DNS, proxies, injected content, jailbreak/instrumentation artifacts. A clean result is reassurance, not a guarantee. Corporate devices with SSL inspection will (correctly) be flagged as intercepted.
+
+Out of reach for any sandboxed app: kernel-level / zero-click mercenary spyware (Pegasus-class), ARP spoofing on the local segment (iOS redacts MAC addresses), and listing profiles or roots directly. The app says so in its FAQ and points high-risk users to Lockdown Mode (whose state it reads), Apple threat notifications and offline forensics such as Amnesty's Mobile Verification Toolkit.
+
+**Verify on a device before release:** the Certificate Transparency flag and certificate-date APIs are read from iOS at runtime; test them against a real interception proxy (for example mitmproxy with its root trusted) to confirm the critical findings fire, and on a clean network to confirm none do. The `id.server` CHAOS check assumes Cloudflare keeps answering with three-letter data-center codes.
 
 ## Build
 

@@ -11,6 +11,12 @@ struct TLSObservation: Hashable {
     var error: String?
     /// True when the failure was a certificate / trust failure rather than a network failure.
     var certificateFailure: Bool
+    /// Whether iOS found the leaf in public Certificate Transparency logs. Public CAs must log
+    /// every certificate; interception roots installed on the phone are exempt, so their
+    /// certificates aren't logged. nil when unknown.
+    var certificateTransparency: Bool? = nil
+    /// Days between the leaf's notBefore and notAfter. nil when unknown.
+    var leafValidityDays: Int? = nil
 }
 
 /// Pure decision logic for detecting TLS interception (man-in-the-middle).
@@ -37,11 +43,41 @@ enum CertificateHeuristics {
         "github.com": ["Sectigo", "USERTrust", "DigiCert", "COMODO"],
     ]
 
-    static var probeHosts: [String] { expectedIssuers.keys.sorted() }
+    /// High-value sites an attacker would rather intercept than the usual test sites. A random
+    /// sample is probed every scan, so selective interception (only banks, only email) can't
+    /// hide behind clean results for the well-known test hosts.
+    static let highValueHosts: [String] = [
+        "accounts.google.com", "appleid.apple.com", "www.icloud.com", "login.microsoftonline.com",
+        "outlook.live.com", "login.yahoo.com", "www.paypal.com", "www.chase.com",
+        "www.bankofamerica.com", "www.wellsfargo.com", "www.coinbase.com", "www.binance.com",
+        "www.amazon.com", "www.facebook.com", "www.instagram.com", "web.whatsapp.com",
+        "signal.org", "www.venmo.com", "www.citi.com", "www.capitalone.com",
+    ]
+
+    /// Public CAs may not issue TLS certificates valid for more than 398 days (Apple and the
+    /// CA/Browser Forum rules, with limits shrinking further from 2026). iOS rejects longer
+    /// public certificates, so a trusted one this long must chain to a privately installed root.
+    static let maxPublicValidityDays = 398
+
+    static var baselineHosts: [String] { expectedIssuers.keys.sorted() }
+
+    /// The baseline hosts plus `sample` randomly chosen high-value hosts.
+    static func probeHosts<G: RandomNumberGenerator>(sample: Int = 6, using rng: inout G) -> [String] {
+        baselineHosts + Array(highValueHosts.shuffled(using: &rng).prefix(sample))
+    }
+
+    static func probeHosts(sample: Int = 6) -> [String] {
+        var rng = SystemRandomNumberGenerator()
+        return probeHosts(sample: sample, using: &rng)
+    }
 
     static func evaluate(_ observations: [TLSObservation]) -> [Finding] {
         var findings: [Finding] = []
         var reachable = 0
+        // Hosts whose certificates iOS confirmed in Certificate Transparency logs. Comparing
+        // hosts with each other (rather than trusting the flag on its own) keeps an
+        // unavailable CT signal from ever raising a false alarm.
+        let logged = observations.filter { $0.certificateTransparency == true && $0.error == nil }.count
 
         for obs in observations {
             if obs.certificateFailure {
@@ -70,8 +106,34 @@ enum CertificateHeuristics {
                     title: "HTTPS traffic is being decrypted",
                     detail: "The certificate for \(obs.host) was issued by \"\(issuer)\", an interception proxy, not the site's real certificate authority. Whoever runs it can read and change everything you send over HTTPS, passwords included.",
                     severity: .critical,
-                    recommendation: "If this is not a work-managed device, open Settings > General > VPN & Device Management and remove unknown profiles, then Settings > General > About > Certificate Trust Settings and turn off roots you don't recognize.",
+                    recommendation: interceptionRecommendation,
                     aiContext: "A trusted interception root lets an attacker feed your traffic to automated tools that harvest credentials and session tokens at scale."
+                ))
+                continue
+            }
+
+            if let days = obs.leafValidityDays, days > maxPublicValidityDays {
+                findings.append(Finding(
+                    id: "\(checkID).validity.\(obs.host)",
+                    category: .network,
+                    title: "Forged certificate for \(obs.host)",
+                    detail: "The certificate for \(obs.host) is valid for \(days) days. Public certificate authorities can't issue certificates longer than \(maxPublicValidityDays) days, and iOS rejects public ones that try, so this one was signed by a root installed on this iPhone. Chain: \(obs.chainSubjects.joined(separator: " → ")).",
+                    severity: .critical,
+                    recommendation: interceptionRecommendation,
+                    aiContext: "Interception tools mint long-lived certificates from a root the victim was talked into trusting."
+                ))
+                continue
+            }
+
+            if obs.certificateTransparency == false, logged > 0 {
+                findings.append(Finding(
+                    id: "\(checkID).unlogged.\(obs.host)",
+                    category: .network,
+                    title: "Unlogged certificate for \(obs.host)",
+                    detail: "Every public certificate must appear in public Certificate Transparency logs, and \(logged) other site\(logged == 1 ? "" : "s") in this scan did. The one presented for \(obs.host) is not logged, which is what a certificate from a privately installed interception root looks like. Chain: \(obs.chainSubjects.joined(separator: " → ")).",
+                    severity: .critical,
+                    recommendation: interceptionRecommendation,
+                    aiContext: "Selective interception targets only valuable sites (banks, email) and leaves the rest alone to avoid notice."
                 ))
                 continue
             }
@@ -94,6 +156,30 @@ enum CertificateHeuristics {
             }
         }
 
+        // One authority signing certificates for unrelated companies is the signature of an
+        // interception proxy, whatever it calls itself.
+        let issuedBy = Dictionary(grouping: observations.filter { $0.error == nil && $0.chainSubjects.count > 1 },
+                                  by: { $0.chainSubjects[1] })
+        let alreadyFlagged = Set(findings.filter { $0.severity == .critical }.compactMap { f in
+            observations.first { f.id.hasSuffix(".\($0.host)") }?.host
+        })
+        if let match = issuedBy.first(where: { entry in
+                !isKnownPublicCA(entry.key)
+                && Set(entry.value.map { company($0.host) }).count >= 3
+                && entry.value.contains { !alreadyFlagged.contains($0.host) } }) {
+            let issuer = match.key
+            let hosts = match.value.map(\.host).sorted()
+            findings.append(Finding(
+                id: "\(checkID).sameissuer",
+                category: .network,
+                title: "One authority is signing every site",
+                detail: "\(hosts.count) unrelated companies' sites (\(hosts.prefix(4).joined(separator: ", "))) all presented certificates from the same issuer, \"\(issuer)\". Real sites use many different authorities; a single issuer for all of them means something on the path is re-signing your traffic.",
+                severity: .critical,
+                recommendation: interceptionRecommendation,
+                aiContext: "Man-in-the-middle proxies re-sign every site with one certificate authority."
+            ))
+        }
+
         if findings.isEmpty {
             if reachable == 0 {
                 findings.append(Finding(
@@ -109,11 +195,46 @@ enum CertificateHeuristics {
                     id: checkID,
                     category: .network,
                     title: "HTTPS is not being intercepted",
-                    detail: "Certificates for \(reachable) major sites came from their usual authorities.",
+                    detail: "Checked \(reachable) sites, including randomly chosen banking, email and payment sites. Every certificate came from a public authority\(logged > 0 ? ", was published in public transparency logs" : "")\(observations.contains { $0.leafValidityDays != nil } ? " and had a legitimate lifetime" : ""), and unrelated sites used their own authorities.",
                     severity: .pass
                 ))
             }
         }
         return findings
+    }
+
+    static let interceptionRecommendation = "Stop entering passwords on this connection. If this is not a work-managed device, open Settings > General > VPN & Device Management and remove unknown profiles, then Settings > General > About > Certificate Trust Settings and turn off roots you don't recognize. Then scan again."
+
+    /// Domains owned by the same company, which legitimately share an issuing CA.
+    static let companyAliases: [String: String] = [
+        "microsoftonline.com": "microsoft", "live.com": "microsoft", "microsoft.com": "microsoft",
+        "apple.com": "apple", "icloud.com": "apple",
+        "facebook.com": "meta", "instagram.com": "meta", "whatsapp.com": "meta",
+        "paypal.com": "paypal", "venmo.com": "paypal",
+        "google.com": "google",
+    ]
+
+    /// The company behind a host, so www.apple.com, appleid.apple.com and www.icloud.com count once.
+    static func company(_ host: String) -> String {
+        let parts = host.lowercased().split(separator: ".")
+        let domain = parts.count >= 2 ? parts[(parts.count - 2)...].joined(separator: ".") : host.lowercased()
+        return companyAliases[domain] ?? domain
+    }
+
+    /// Public CAs that issue for many unrelated companies, so sharing one is normal.
+    static let publicCAMarkers: [String] = [
+        "digicert", "sectigo", "usertrust", "comodo", "globalsign", "gts", "google trust", "let's encrypt",
+        "isrg", "amazon", "microsoft", "apple", "entrust", "godaddy", "go daddy", "starfield", "baltimore",
+        "cloudflare", "thawte", "geotrust", "rapidssl", "identrust", "certum", "buypass", "ssl.com",
+        "actalis", "harica", "zerossl", "trustwave", "quovadis", "swisssign", "telia", "verisign", "symantec",
+        "encryption everywhere", "geotrust", "emsign", "certainly",
+    ]
+
+    /// Let's Encrypt and Google intermediates are summarized by short codes such as "R11", "E6" or "WR2".
+    static func isKnownPublicCA(_ subject: String) -> Bool {
+        let lower = subject.lowercased()
+        if publicCAMarkers.contains(where: { lower.contains($0) }) { return true }
+        let code = subject.trimmingCharacters(in: .whitespaces)
+        return code.count <= 4 && code.first.map { "REWY".contains($0) } == true && code.dropFirst().allSatisfy { $0.isNumber || $0.isUppercase }
     }
 }

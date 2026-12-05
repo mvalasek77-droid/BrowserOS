@@ -27,8 +27,10 @@ enum DNSIntegrityEvaluator {
     static func evaluate(canaries canaryAnswers: [String: [String]],
                          observations: [DNSObservation],
                          nxProbeHost: String,
-                         nxProbeAnswers: [String]) -> [Finding] {
+                         nxProbeAnswers: [String],
+                         transit: [DNSTransitObservation] = []) -> [Finding] {
         var findings: [Finding] = []
+        if !transit.isEmpty, let finding = evaluateTransit(transit) { findings.append(finding) }
 
         // 1. Canaries with fixed addresses.
         for (host, answers) in canaryAnswers.sorted(by: { $0.key < $1.key }) {
@@ -85,12 +87,14 @@ enum DNSIntegrityEvaluator {
             ))
         }
 
-        if findings.isEmpty {
+        if !findings.contains(where: { $0.severity >= .warning }) {
+            let transitClean = !transit.isEmpty && !findings.contains(where: { $0.id == "\(checkID).transit" })
+            let transitNote = transitClean ? " Direct lookups reach the real resolver without being intercepted." : ""
             findings.append(Finding(
                 id: checkID,
                 category: .network,
                 title: "DNS looks trustworthy",
-                detail: "Known fixed addresses resolve correctly, no public site points to a private address, and made-up domains are not answered.",
+                detail: "Known fixed addresses resolve correctly, no public site points to a private address, and made-up domains are not answered.\(transitNote)",
                 severity: .pass
             ))
         }

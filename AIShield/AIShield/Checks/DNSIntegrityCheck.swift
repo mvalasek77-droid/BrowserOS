@@ -33,9 +33,20 @@ struct DNSIntegrityCheck: SecurityCheck {
         let probeHost = DNSIntegrityEvaluator.makeNXProbeHost()
         async let nxAnswers = SystemResolver.resolve(probeHost)
 
+        // Ask Cloudflare's resolver directly over UDP who it is, to catch DNS interception in transit.
+        async let transit: [DNSTransitObservation] = withTaskGroup(of: DNSTransitObservation.self) { group in
+            for server in DNSIntegrityEvaluator.transitServers {
+                group.addTask { await UDPDNSProbe.ask(server: server, name: "id.server", type: .txt, class: .chaos) }
+            }
+            var out: [DNSTransitObservation] = []
+            for await r in group { out.append(r) }
+            return out
+        }
+
         let canaries = await canaryResults
         let obs = await observations
         let nx = await nxAnswers
+        let transitResults = await transit
 
         // Offline: nothing resolved at all. Don't report a clean bill of health.
         if canaries.values.allSatisfy(\.isEmpty) && obs.allSatisfy({ $0.systemAnswers.isEmpty && ($0.dohAnswers ?? []).isEmpty }) {
@@ -46,6 +57,6 @@ struct DNSIntegrityCheck: SecurityCheck {
         }
 
         return DNSIntegrityEvaluator.evaluate(canaries: canaries, observations: obs,
-                                              nxProbeHost: probeHost, nxProbeAnswers: nx)
+                                              nxProbeHost: probeHost, nxProbeAnswers: nx, transit: transitResults)
     }
 }

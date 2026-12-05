@@ -326,3 +326,174 @@ final class AttackPlaybookTests: XCTestCase {
         XCTAssertTrue(max.contains("evade"))
     }
 }
+
+final class HardenedTLSTests: XCTestCase {
+    private func obs(_ host: String, _ chain: [String], ct: Bool? = true, days: Int? = 90) -> TLSObservation {
+        TLSObservation(host: host, chainSubjects: chain, trusted: true, error: nil, certificateFailure: false,
+                       certificateTransparency: ct, leafValidityDays: days)
+    }
+
+    func testLongLivedCertificateIsForged() {
+        let f = CertificateHeuristics.evaluate([obs("www.chase.com", ["www.chase.com", "DigiCert EV RSA CA G2"], days: 825)])
+        XCTAssertEqual(f.first?.severity, .critical)
+        XCTAssertTrue(f.first?.id.contains("validity") == true)
+    }
+
+    func testMaximumPublicLifetimeIsAccepted() {
+        let f = CertificateHeuristics.evaluate([obs("www.chase.com", ["www.chase.com", "DigiCert EV RSA CA G2"], days: 398)])
+        XCTAssertEqual(f.first?.severity, .pass)
+    }
+
+    /// Selective interception: one bank's certificate is unlogged while others are logged.
+    func testUnloggedCertificateAmongLoggedOnesIsCritical() {
+        let f = CertificateHeuristics.evaluate([
+            obs("www.google.com", ["www.google.com", "WR2", "GTS Root R1"]),
+            obs("github.com", ["github.com", "Sectigo ECC Domain Validation Secure Server CA"]),
+            obs("www.paypal.com", ["www.paypal.com", "DigiCert Global G2 TLS RSA SHA256 2020 CA1"], ct: false),
+        ])
+        XCTAssertTrue(f.contains { $0.id == "network.tls.unlogged.www.paypal.com" && $0.severity == .critical })
+    }
+
+    /// If the CT flag is unavailable everywhere, it must never cause an alarm on its own.
+    func testCTUnavailableEverywhereIsNotAnAlarm() {
+        let f = CertificateHeuristics.evaluate([
+            obs("www.google.com", ["www.google.com", "WR2", "GTS Root R1"], ct: false),
+            obs("github.com", ["github.com", "Sectigo ECC Domain Validation Secure Server CA"], ct: false),
+        ])
+        XCTAssertEqual(f.map(\.severity), [.pass])
+    }
+
+    func testOnePrivateIssuerForUnrelatedCompaniesIsCritical() {
+        let ca = "Network Security Gateway CA"
+        let f = CertificateHeuristics.evaluate([
+            obs("www.chase.com", ["www.chase.com", ca], ct: nil, days: nil),
+            obs("www.coinbase.com", ["www.coinbase.com", ca], ct: nil, days: nil),
+            obs("signal.org", ["signal.org", ca], ct: nil, days: nil),
+        ])
+        XCTAssertTrue(f.contains { $0.id == "network.tls.sameissuer" && $0.severity == .critical })
+    }
+
+    /// Microsoft's own domains, and unrelated banks on DigiCert, legitimately share issuers.
+    func testSharedPublicIssuersAreNormal() {
+        let ms = "Microsoft Azure RSA TLS Issuing CA 04"
+        let dc = "DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+        let le = "R11"
+        let f = CertificateHeuristics.evaluate([
+            obs("login.microsoftonline.com", ["login.microsoftonline.com", ms]),
+            obs("outlook.live.com", ["outlook.live.com", ms]),
+            obs("www.microsoft.com", ["www.microsoft.com", ms]),
+            obs("www.chase.com", ["www.chase.com", dc]),
+            obs("www.paypal.com", ["www.paypal.com", dc]),
+            obs("www.citi.com", ["www.citi.com", dc]),
+            obs("signal.org", ["signal.org", le]),
+            obs("web.whatsapp.com", ["web.whatsapp.com", le]),
+            obs("www.binance.com", ["www.binance.com", le]),
+        ])
+        XCTAssertFalse(f.contains { $0.severity >= .warning }, "\(f.map(\.title))")
+    }
+
+    func testProbeListAlwaysIncludesBaselineAndSamplesHighValueSites() {
+        let hosts = CertificateHeuristics.probeHosts(sample: 6)
+        XCTAssertTrue(Set(CertificateHeuristics.baselineHosts).isSubset(of: Set(hosts)))
+        XCTAssertEqual(hosts.count, CertificateHeuristics.baselineHosts.count + 6)
+        XCTAssertEqual(Set(hosts).count, hosts.count)
+    }
+
+    func testCompanyGrouping() {
+        XCTAssertEqual(CertificateHeuristics.company("appleid.apple.com"), CertificateHeuristics.company("www.icloud.com"))
+        XCTAssertNotEqual(CertificateHeuristics.company("www.chase.com"), CertificateHeuristics.company("www.citi.com"))
+    }
+}
+
+final class TLSTerminationTests: XCTestCase {
+    let trace = "fl=123\nip=203.0.113.9\nhttp=http/2\ntls=TLSv1.3\nsni=plaintext\nwarp=off\ngateway=off\n"
+
+    func testParseTrace() {
+        let t = TLSTerminationEvaluator.parseTrace(trace)
+        XCTAssertEqual(t["tls"], "TLSv1.3")
+        XCTAssertEqual(t["http"], "http/2")
+    }
+
+    func testMatchingEndsPass() {
+        let o = TraceObservation(target: "1.1.1.1", clientTLS: "TLSv1.3", clientProtocol: "h2",
+                                 trace: TLSTerminationEvaluator.parseTrace(trace))
+        XCTAssertEqual(TLSTerminationEvaluator.evaluate([o]).map(\.severity), [.pass])
+    }
+
+    func testRelayedConnectionIsCritical() {
+        let relayed = TLSTerminationEvaluator.parseTrace(trace.replacingOccurrences(of: "http=http/2", with: "http=http/1.1"))
+        let o = TraceObservation(target: "1.1.1.1", clientTLS: "TLSv1.3", clientProtocol: "h2", trace: relayed)
+        XCTAssertEqual(TLSTerminationEvaluator.evaluate([o]).first?.severity, .critical)
+    }
+
+    func testDowngradeIsWarning() {
+        let t = TLSTerminationEvaluator.parseTrace(trace.replacingOccurrences(of: "TLSv1.3", with: "TLSv1.2"))
+        let o = TraceObservation(target: "1.1.1.1", clientTLS: "TLSv1.2", clientProtocol: "h2", trace: t)
+        XCTAssertEqual(TLSTerminationEvaluator.evaluate([o]).first?.severity, .warning)
+    }
+
+    func testUnreachableIsInfo() {
+        let o = TraceObservation(target: "1.1.1.1", trace: [:], error: "offline")
+        XCTAssertEqual(TLSTerminationEvaluator.evaluate([o]).map(\.severity), [.info])
+    }
+}
+
+final class DNSWireTests: XCTestCase {
+    func testQueryEncoding() {
+        let q = DNSWire.query(id: 0x1234, name: "id.server", type: .txt, class: .chaos)
+        XCTAssertEqual(Array(q.prefix(4)), [0x12, 0x34, 0x01, 0x00])
+        XCTAssertEqual(Array(q[12...]), [2, 0x69, 0x64, 6, 0x73, 0x65, 0x72, 0x76, 0x65, 0x72, 0, 0x00, 0x10, 0x00, 0x03])
+    }
+
+    func testParsesCompressedTXTAnswer() {
+        var r: [UInt8] = [0x12, 0x34, 0x81, 0x80, 0, 1, 0, 1, 0, 0, 0, 0]
+        r += [2, 0x69, 0x64, 6, 0x73, 0x65, 0x72, 0x76, 0x65, 0x72, 0, 0x00, 0x10, 0x00, 0x03]
+        r += [0xC0, 0x0C, 0x00, 0x10, 0x00, 0x03, 0, 0, 0, 0, 0x00, 0x04, 3, 0x53, 0x4A, 0x43] // "SJC"
+        let p = DNSWire.parse(r)
+        XCTAssertEqual(p?.id, 0x1234)
+        XCTAssertEqual(p?.isResponse, true)
+        XCTAssertEqual(p?.answers.first?.text, "SJC")
+    }
+
+    func testRejectsTruncatedPackets() {
+        XCTAssertNil(DNSWire.parse([0x12, 0x34, 0x81]))
+        let truncated: [UInt8] = [0x12, 0x34, 0x81, 0x80, 0, 1, 0, 1, 0, 0, 0, 0, 2, 0x69]
+        XCTAssertNil(DNSWire.parse(truncated))
+    }
+
+    func testTransitEvaluation() {
+        XCTAssertNil(DNSIntegrityEvaluator.evaluateTransit([.answered(rcode: 0, texts: ["FRA"]), .noResponse]))
+        XCTAssertEqual(DNSIntegrityEvaluator.evaluateTransit([.answered(rcode: 0, texts: ["dnsmasq-2.90"])])?.severity, .warning)
+        XCTAssertEqual(DNSIntegrityEvaluator.evaluateTransit([.answered(rcode: 5, texts: [])])?.severity, .warning)
+        XCTAssertEqual(DNSIntegrityEvaluator.evaluateTransit([.noResponse, .noResponse])?.severity, .info)
+    }
+
+    func testTransitInterceptionDoesNotHidePassForOtherDNSChecks() {
+        let f = DNSIntegrityEvaluator.evaluate(canaries: [:], observations: [], nxProbeHost: "x.com", nxProbeAnswers: [],
+                                               transit: [.noResponse])
+        XCTAssertTrue(f.contains { $0.severity == .pass })
+    }
+}
+
+final class FindingConfirmationTests: XCTestCase {
+    private func f(_ id: String, _ s: Severity) -> Finding {
+        Finding(id: id, category: .network, title: "T", detail: "D.", severity: s)
+    }
+
+    func testReproducedCriticalStaysCritical() {
+        let out = FindingConfirmation.reconcile(first: [f("a", .critical)], second: [f("a", .critical)])
+        XCTAssertEqual(out.map(\.severity), [.critical])
+        XCTAssertTrue(out[0].detail.contains("Confirmed"))
+    }
+
+    func testOneOffCriticalIsDowngraded() {
+        let out = FindingConfirmation.reconcile(first: [f("a", .critical)], second: [f("pass", .pass)])
+        XCTAssertEqual(out.map(\.severity), [.warning])
+        XCTAssertTrue(out[0].title.hasPrefix("Possible"))
+    }
+
+    func testNonCriticalFindingsPassThrough() {
+        let out = FindingConfirmation.reconcile(first: [f("w", .warning), f("i", .info)], second: [])
+        XCTAssertEqual(out.map(\.severity), [.warning, .info])
+    }
+}

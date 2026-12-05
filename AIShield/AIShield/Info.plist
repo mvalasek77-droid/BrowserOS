@@ -48,12 +48,32 @@
 	<array>
 		<string>com.aishield.app.refresh</string>
 	</array>
+	<!-- Our signing team, used to detect a copy of the app re-signed by someone else. -->
+	<key>AIShieldTeamID</key>
+	<string>$(DEVELOPMENT_TEAM)</string>
+	<!-- Package-manager URL schemes, queried only to detect a jailbroken device. -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>cydia</string>
+		<string>sileo</string>
+		<string>zbra</string>
+		<string>filza</string>
+		<string>undecimus</string>
+	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSExceptionDomains</key>
 		<dict>
 			<!-- Plain-HTTP test page used to detect networks that rewrite web content. -->
 			<key>captive.apple.com</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSIncludesSubdomains</key>
+				<false/>
+			</dict>
+			<!-- Second, independent plain-HTTP test response (must be an empty 204). -->
+			<key>connectivitycheck.gstatic.com</key>
 			<dict>
 				<key>NSExceptionAllowsInsecureHTTPLoads</key>
 				<true/>

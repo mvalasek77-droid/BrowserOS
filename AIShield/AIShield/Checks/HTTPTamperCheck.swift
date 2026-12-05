@@ -10,15 +10,49 @@ struct HTTPTamperCheck: SecurityCheck {
     func run() async -> [Finding] {
         let session = Probe.makeSession(timeout: 6)
         defer { session.finishTasksAndInvalidate() }
-        // Allowed over plain HTTP by an App Transport Security exception in Info.plist.
-        let url = URL(string: "http://captive.apple.com/hotspot-detect.html")!
-        guard let result = try? await session.data(from: url),
-              let http = result.1 as? HTTPURLResponse else {
-            return [Finding(id: Self.checkID, category: .network, title: "Injection check could not run",
-                            detail: "The test page could not be fetched.", severity: .info)]
+        // Two independent fixed pages from two companies (both allowed over plain HTTP by
+        // App Transport Security exceptions in Info.plist). An attacker who only rewrites
+        // one, or a glitch on one, can't produce a false all-clear or a false alarm alone.
+        async let apple = fetch("http://captive.apple.com/hotspot-detect.html", session: session)
+        async let google = fetch("http://connectivitycheck.gstatic.com/generate_204", session: session)
+        let a = await apple, g = await google
+
+        let appleFinding = a.map { Self.evaluate(statusCode: $0.status, body: $0.body, finalHost: $0.host) }
+        let googleFinding = g.map { Self.evaluate204(statusCode: $0.status, body: $0.body, finalHost: $0.host) }
+        return Self.combine(apple: appleFinding, google: googleFinding)
+    }
+
+    private func fetch(_ string: String, session: URLSession) async -> (status: Int, body: String, host: String?)? {
+        guard let url = URL(string: string),
+              let result = try? await session.data(from: url),
+              let http = result.1 as? HTTPURLResponse else { return nil }
+        return (http.statusCode, String(decoding: result.0.prefix(64 * 1024), as: UTF8.self), http.url?.host)
+    }
+
+    /// Google's connectivity check must answer 204 with an empty body.
+    static func evaluate204(statusCode: Int, body: String, finalHost: String?) -> Finding {
+        if statusCode == 204 && body.isEmpty && (finalHost ?? "connectivitycheck.gstatic.com") == "connectivitycheck.gstatic.com" {
+            return Finding(id: checkID, category: .network, title: "Web pages are delivered unmodified",
+                           detail: "A fixed test response arrived exactly as Google serves it.", severity: .pass)
         }
-        let body = String(decoding: result.0, as: UTF8.self)
-        return [Self.evaluate(statusCode: http.statusCode, body: body, finalHost: http.url?.host)]
+        return evaluate(statusCode: statusCode, body: body.isEmpty ? "(empty)" : body, finalHost: finalHost)
+    }
+
+    /// One finding from both test pages: the worse result wins.
+    static func combine(apple: Finding?, google: Finding?) -> [Finding] {
+        let results = [apple, google].compactMap { $0 }
+        guard let worst = results.max(by: { $0.severity < $1.severity }) else {
+            return [Finding(id: checkID, category: .network, title: "Injection check could not run",
+                            detail: "The test pages could not be fetched.", severity: .info)]
+        }
+        if worst.severity == .pass {
+            var f = worst
+            f.detail = results.count == 2
+                ? "Fixed test pages from Apple and Google both arrived exactly as served."
+                : worst.detail
+            return [f]
+        }
+        return [worst]
     }
 
     static func evaluate(statusCode: Int, body: String, finalHost: String?) -> Finding {

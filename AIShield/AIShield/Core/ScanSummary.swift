@@ -43,11 +43,11 @@ enum ScanSummaryBuilder {
 
     private static let catalog: [Check] = [
         Check(name: "HTTPS interception",
-              lookedFor: "Whether anyone on this network is decrypting your secure connections with a fake certificate.",
+              lookedFor: "Whether anyone is decrypting your secure connections: certificates for well-known and randomly chosen banking, email and payment sites are checked for forgery, transparency logging and a legitimate lifetime, and both ends of a test connection are compared for a hidden relay.",
               attackerMove: "Set up a fake hotspot or plant a certificate, then quietly decrypt your logins.",
               idPrefixes: ["network.tls"]),
         Check(name: "DNS hijacking",
-              lookedFor: "Whether website addresses are being secretly redirected to look-alike servers.",
+              lookedFor: "Whether website addresses are being secretly redirected to look-alike servers, compared against encrypted DNS, plus whether DNS requests are intercepted on the way.",
               attackerMove: "Answer your website lookups with their own servers, so a typed bank address opens their copy.",
               idPrefixes: ["network.dns"]),
         Check(name: "Traffic redirection",
@@ -55,7 +55,7 @@ enum ScanSummaryBuilder {
               attackerMove: "Trick you into a profile or VPN that sends all your traffic through their machine.",
               idPrefixes: ["network.proxy", "network.vpn"]),
         Check(name: "Content injection",
-              lookedFor: "Whether the network is altering web pages or inserting code into them.",
+              lookedFor: "Whether the network is altering web pages or inserting code, using fixed test pages from Apple and Google.",
               attackerMove: "Rewrite pages on an open network to add fake sign-in forms or malicious code.",
               idPrefixes: ["network.http"]),
         Check(name: "Connection type",
@@ -65,7 +65,7 @@ enum ScanSummaryBuilder {
         Check(name: "Jailbreak & spy tools",
               lookedFor: "Signs your iPhone was jailbroken or has hacking or instrumentation tools running.",
               attackerMove: "Tamper with the phone itself and run surveillance tools on it.",
-              idPrefixes: ["device.integrity", "device.jailbreak", "device.injection", "device.frida", "device.debugger", "device.simulator"]),
+              idPrefixes: ["device.integrity", "device.jailbreak", "device.injection", "device.frida", "device.debugger", "device.simulator", "device.apptamper"]),
         Check(name: "Passcode",
               lookedFor: "Whether your iPhone is locked and its data encrypted.",
               attackerMove: "Grab an unlocked or unprotected phone and read everything on it.",
@@ -74,6 +74,10 @@ enum ScanSummaryBuilder {
               lookedFor: "Whether your iOS version is current enough to block known exploits.",
               attackerMove: "Use a known flaw in an old iOS version to break in.",
               idPrefixes: ["device.os"]),
+        Check(name: "Spyware hardening",
+              lookedFor: "Whether Lockdown Mode, Apple's defense against targeted spyware, is on.",
+              attackerMove: "Use a zero-click exploit against a high-value target's phone.",
+              idPrefixes: ["device.lockdown"]),
     ]
 
     static func build(_ report: ScanReport) -> ScanSummary {
@@ -96,8 +100,11 @@ enum ScanSummaryBuilder {
         let ran = checked.filter { $0.outcome != nil }.count
 
         var innocent: [String] = []
-        if findings.contains(where: { $0.id.hasPrefix("network.tls.intercepted") || $0.id.hasPrefix("network.proxy") }) {
+        if findings.contains(where: { ($0.id.hasPrefix("network.tls") && $0.severity >= .warning) || $0.id.hasPrefix("network.proxy") || $0.id == "device.managed" }) {
             innocent.append("Work or school iPhones often inspect traffic on purpose. If your device is managed by an organization, ask its IT team.")
+        }
+        if findings.contains(where: { $0.id.hasPrefix("network.tls.rejected") }) {
+            innocent.append("Some Wi-Fi sign-in pages interfere with secure sites until you log in. Sign in, then scan again.")
         }
         if findings.contains(where: { $0.id == HTTPTamperCheckID.value && $0.severity >= .warning }) {
             innocent.append("Hotel, airport and café Wi-Fi often rewrite pages until you complete their sign-in page.")

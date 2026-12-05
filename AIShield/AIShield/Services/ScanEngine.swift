@@ -14,7 +14,7 @@ final class ScanEngine: ObservableObject {
     private let log = Logger(subsystem: "com.aishield.app", category: "scan")
 
     nonisolated static let networkChecks: [any SecurityCheck] = [
-        NetworkPathCheck(), TLSInterceptionCheck(), DNSIntegrityCheck(), ProxyVPNCheck(), HTTPTamperCheck(),
+        NetworkPathCheck(), TLSInterceptionCheck(), TLSTerminationCheck(), DNSIntegrityCheck(), ProxyVPNCheck(), HTTPTamperCheck(),
     ]
     nonisolated static let deviceChecks: [any SecurityCheck] = [
         DeviceIntegrityCheck(), DeviceHygieneCheck(),
@@ -69,20 +69,39 @@ final class ScanEngine: ObservableObject {
     }
 
     /// Runs checks concurrently. Usable off the main actor (background refresh).
+    /// Any network check that reports something critical is re-run once after a short pause,
+    /// and only reproducible results stay critical (see `FindingConfirmation`).
     nonisolated static func execute(_ checks: [any SecurityCheck],
                                     progress: (@Sendable (Int, Int, String) -> Void)? = nil) async -> [Finding] {
-        await withTaskGroup(of: (String, [Finding]).self) { group in
-            for check in checks {
-                group.addTask { (check.name, await check.run()) }
+        let firstPass = await withTaskGroup(of: (Int, [Finding]).self) { group in
+            for (index, check) in checks.enumerated() {
+                group.addTask { (index, await check.run()) }
             }
-            var all: [Finding] = []
+            var results = [[Finding]](repeating: [], count: checks.count)
             var done = 0
-            for await (name, findings) in group {
+            for await (index, findings) in group {
                 done += 1
-                progress?(done, checks.count, name)
-                all += findings
+                progress?(done, checks.count, checks[index].name)
+                results[index] = findings
             }
-            return all
+            return results
         }
+
+        let suspicious = checks.indices.filter { i in
+            checks[i].category == .network && firstPass[i].contains { $0.severity == .critical }
+        }
+        guard !suspicious.isEmpty else { return firstPass.flatMap { $0 } }
+
+        progress?(checks.count, checks.count, "Confirming what we found")
+        try? await Task.sleep(for: .seconds(2))
+        let confirmed = await withTaskGroup(of: (Int, [Finding]).self) { group in
+            for i in suspicious {
+                group.addTask { (i, FindingConfirmation.reconcile(first: firstPass[i], second: await checks[i].run())) }
+            }
+            var out: [Int: [Finding]] = [:]
+            for await (i, findings) in group { out[i] = findings }
+            return out
+        }
+        return checks.indices.flatMap { confirmed[$0] ?? firstPass[$0] }
     }
 }
