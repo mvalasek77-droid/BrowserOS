@@ -36,6 +36,7 @@ targets:
     platform: iOS
     sources:
       - path: Tests/AIShieldCoreTests
+      - path: Tests/AIShieldAppTests
     dependencies:
       - target: AIShield
     settings:

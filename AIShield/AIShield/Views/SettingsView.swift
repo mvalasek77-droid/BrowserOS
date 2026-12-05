@@ -7,9 +7,31 @@ struct SettingsView: View {
 
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
+    @EnvironmentObject private var ai: AISettings
+
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    NavigationLink {
+                        AISettingsView()
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: ai.active.symbol)
+                                .foregroundStyle(ai.active.tint)
+                                .frame(width: 28)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("AI Investigator")
+                                Text(ai.isUltraProtection ? "Ultra Protection · \(ai.active.displayName)" : "\(ai.active.displayName) · on-device")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("Apple Intelligence investigates privately on your iPhone. Add a Claude, Gemini, Grok or Apex AI key for Ultra Protection.")
+                }
+
                 Section {
                     Toggle(isOn: $monitorNetworkChanges) {
                         Label("Rescan when network changes", systemImage: "arrow.triangle.2.circlepath")
@@ -43,7 +65,7 @@ struct SettingsView: View {
                 }
 
                 Section("Limits") {
-                    Text("iOS doesn't let apps inspect other apps, read call audio, list installed profiles or capture traffic. AI Shield detects the observable traces an attack leaves on the network and device; a clean result is reassurance, not a guarantee. Nothing you scan is sent anywhere.")
+                    Text("iOS doesn't let apps inspect other apps, read call audio, list installed profiles or capture traffic. AI Shield detects the observable traces an attack leaves on the network and device; a clean result is reassurance, not a guarantee. Nothing you scan is sent anywhere unless you turn on a cloud AI provider, and then only the cases you investigate. AI verdicts can be wrong.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

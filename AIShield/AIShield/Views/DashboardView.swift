@@ -6,6 +6,9 @@ struct DashboardView: View {
     @EnvironmentObject private var router: AppRouter
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var ringSize: CGFloat = 168
+    @EnvironmentObject private var ai: AISettings
+    @State private var investigating: ScanReport?
+    @StateObject private var investigator = Investigator()
 
     private var level: ThreatLevel? { engine.latest?.assessment.level }
     private var tint: Color { engine.isScanning ? .accentColor : (level?.color ?? .accentColor) }
@@ -20,6 +23,10 @@ struct DashboardView: View {
                         if let report = engine.latest, !engine.isScanning {
                             SummaryChips(report: report)
                                 .transition(.opacity.combined(with: .move(edge: .top)))
+                            if report.assessment.level != .secure {
+                                investigateCard(report)
+                                    .transition(.opacity.combined(with: .move(edge: .top)))
+                            }
                         }
                         messageCard
                         if let report = engine.latest {
@@ -37,6 +44,12 @@ struct DashboardView: View {
             }
             .navigationTitle("AI Shield")
             .navigationDestination(for: Finding.self) { FindingDetailView(finding: $0) }
+            .sheet(item: $investigating) { report in
+                ScanInvestigationSheet(report: report)
+                    .environmentObject(investigator)
+                    .presentationDetents([.medium, .large])
+                    .presentationBackground(.ultraThinMaterial)
+            }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: engine.isScanning) { _, new in new }
         .sensoryFeedback(trigger: engine.latest?.id) { _, _ in
@@ -117,6 +130,33 @@ struct DashboardView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
             .glassCapsule()
+    }
+
+    private func investigateCard(_ report: ScanReport) -> some View {
+        Button {
+            investigator.reset()
+            investigating = report
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "sparkle.magnifyingglass")
+                    .font(.title2)
+                    .foregroundStyle(ai.active.tint)
+                    .frame(width: 44, height: 44)
+                    .glassSurface(cornerRadius: 14, tint: ai.active.tint.opacity(0.2))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Is this a real attack?").font(.subheadline.weight(.semibold))
+                    Text("\(ai.active.displayName) will re-check, compare history and explain")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
+            .padding(14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .glassSurface(cornerRadius: Metrics.rowRadius, tint: report.assessment.level.color.opacity(0.10), interactive: true)
+        .accessibilityHint("Opens an AI investigation of this scan")
     }
 
     private var messageCard: some View {

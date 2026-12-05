@@ -6,6 +6,9 @@ struct MessageScannerView: View {
 
     @State private var text = ""
     @State private var analysis: MessageAnalysis?
+    @StateObject private var investigator = Investigator()
+    @EnvironmentObject private var ai: AISettings
+    @EnvironmentObject private var history: HistoryStore
     @FocusState private var editorFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -17,7 +20,9 @@ struct MessageScannerView: View {
                 AmbientBackground(tint: analysis?.verdict.color ?? .purple)
                 ScrollView {
                     VStack(alignment: .leading, spacing: Metrics.spacing) {
-                        Text("Paste a text, email, DM or what a caller said. Checked on this iPhone only.")
+                        Text(ai.active.isOnDevice
+                             ? "Paste a text, email, DM or what a caller said. Checked on this iPhone only."
+                             : "Paste a text, email, DM or what a caller said. AI investigations use \(ai.active.displayName) (Ultra Protection).")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, 4)
@@ -26,10 +31,12 @@ struct MessageScannerView: View {
                         actions
 
                         if let analysis {
-                            AnalysisResultView(analysis: analysis)
-                                .id(analysis)
-                                .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.96, anchor: .top)),
-                                                        removal: .opacity))
+                            Group {
+                                InvestigationCard(investigationCase: .message(trimmed, analysis))
+                                AnalysisResultView(analysis: analysis)
+                            }
+                            .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.96, anchor: .top)),
+                                                    removal: .opacity))
                         }
                     }
                     .padding()
@@ -38,6 +45,7 @@ struct MessageScannerView: View {
                 .scrollDismissesKeyboard(.interactively)
             }
             .navigationTitle("Check a Message")
+            .environmentObject(investigator)
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
@@ -55,7 +63,10 @@ struct MessageScannerView: View {
         }
         .onChange(of: text) { _, new in
             if new.count > Self.maxLength { text = String(new.prefix(Self.maxLength)) }
-            if analysis != nil { withAnimation(.smooth) { analysis = nil } }
+            if analysis != nil {
+                investigator.reset()
+                withAnimation(.smooth) { analysis = nil }
+            }
         }
     }
 
@@ -101,6 +112,7 @@ struct MessageScannerView: View {
 
                 if !text.isEmpty {
                     Button {
+                        investigator.reset()
                         withAnimation(.smooth) { text = ""; analysis = nil }
                     } label: {
                         Label("Clear", systemImage: "xmark")
@@ -114,8 +126,14 @@ struct MessageScannerView: View {
                 Button {
                     editorFocused = false
                     let input = trimmed
+                    let result = MessageThreatAnalyzer.analyze(input)
+                    investigator.reset()
                     withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.82)) {
-                        analysis = MessageThreatAnalyzer.analyze(input)
+                        analysis = result
+                    }
+                    // Proactive mode: anything not clearly safe gets a full AI investigation.
+                    if ai.autoInvestigate, result.verdict != .likelySafe, ai.isReady(ai.active) {
+                        investigator.start(.message(input, result), settings: ai, history: history)
                     }
                 } label: {
                     Label("Analyze", systemImage: "sparkle.magnifyingglass")

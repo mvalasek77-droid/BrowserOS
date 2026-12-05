@@ -1,0 +1,257 @@
+import SwiftUI
+
+/// Choose the investigator's AI. Apple Intelligence is the private default; cloud providers
+/// ("Ultra Protection") need the customer's own key and explicit consent.
+struct AISettingsView: View {
+    @EnvironmentObject private var ai: AISettings
+    @State private var editing: AIProviderKind?
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(AIProviderKind.allCases) { provider in
+                    Button {
+                        if provider.isOnDevice || ai.isReady(provider) {
+                            ai.active = provider
+                        } else {
+                            editing = provider
+                        }
+                    } label: {
+                        ProviderRow(provider: provider, isActive: ai.active == provider, isReady: ai.isReady(provider))
+                    }
+                    .buttonStyle(.plain)
+                    .swipeActions {
+                        if provider.requiresKey && ai.hasKey(provider) {
+                            Button("Remove", role: .destructive) { ai.remove(provider) }
+                        }
+                        if provider.requiresKey {
+                            Button("Edit") { editing = provider }.tint(.blue)
+                        }
+                    }
+                    .contextMenu {
+                        if provider.requiresKey {
+                            Button("Set Up…", systemImage: "key") { editing = provider }
+                            if ai.hasKey(provider) {
+                                Button("Remove Key", systemImage: "trash", role: .destructive) { ai.remove(provider) }
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text("Investigator")
+            } footer: {
+                Text("Apple Intelligence is the default and keeps everything on your iPhone. Add your own Claude, Gemini, Grok or Apex AI key for Ultra Protection: larger models and, with Claude, live web search for known scams. Swipe a provider to edit or remove it.")
+            }
+
+            Section {
+                Toggle(isOn: $ai.autoInvestigate) {
+                    Label("Investigate suspicious messages automatically", systemImage: "sparkle.magnifyingglass")
+                }
+            } footer: {
+                Text("When a checked message looks suspicious, the AI starts digging right away. With a cloud provider this sends the message to that provider.")
+            }
+
+            Section("What's shared") {
+                Text(ai.active.dataDisclosure)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(AmbientBackground(tint: ai.active.tint))
+        .navigationTitle("AI Investigator")
+        .sheet(item: $editing) { ProviderSetupView(provider: $0) }
+        .sensoryFeedback(.selection, trigger: ai.active)
+        .id(ai.revision)
+    }
+}
+
+private struct ProviderRow: View {
+    let provider: AIProviderKind
+    let isActive: Bool
+    let isReady: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: provider.symbol)
+                .font(.title3)
+                .foregroundStyle(provider.tint)
+                .frame(width: 36, height: 36)
+                .glassSurface(cornerRadius: 10, tint: provider.tint.opacity(0.15))
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(provider.displayName).font(.body.weight(.medium))
+                    if !provider.isOnDevice {
+                        Text("ULTRA")
+                            .font(.caption2.weight(.heavy))
+                            .padding(.horizontal, 5).padding(.vertical, 1)
+                            .background(provider.tint.opacity(0.2), in: Capsule())
+                    }
+                }
+                Text(statusLine).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if isActive {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint).font(.title3)
+            } else if !isReady && provider.requiresKey {
+                Text("Set Up").font(.subheadline).foregroundStyle(.tint)
+            }
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+    }
+
+    private var statusLine: String {
+        if provider.isOnDevice {
+            let a = AppleIntelligence.availability
+            return a == .available ? provider.tagline : a.explanation
+        }
+        return isReady ? provider.tagline : "Add your API key"
+    }
+}
+
+/// Key, model and consent for one cloud provider.
+struct ProviderSetupView: View {
+    let provider: AIProviderKind
+    @EnvironmentObject private var ai: AISettings
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var key = ""
+    @State private var model = ""
+    @State private var baseURL = ""
+    @State private var consent = false
+    @State private var testState: TestState = .idle
+    @State private var error: String?
+
+    enum TestState: Equatable { case idle, testing, ok, failed(String) }
+
+    private var canSave: Bool {
+        (!key.isEmpty || ai.hasKey(provider)) && consent && !model.isEmpty
+            && (!provider.requiresBaseURL || URL(string: baseURL)?.scheme == "https")
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    SecureField(ai.hasKey(provider) ? "Key saved — enter to replace" : "API key", text: $key)
+                        .textContentType(.password)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                    if let help = provider.keyHelpURL {
+                        Link("Get a \(provider.companyName) API key", destination: help).font(.subheadline)
+                    }
+                } header: {
+                    Text("API Key")
+                } footer: {
+                    Text("Stored only in this iPhone's Keychain. Usage is billed to your \(provider.companyName) account.")
+                }
+
+                Section {
+                    if provider.requiresBaseURL {
+                        TextField("https://api.example.com/v1", text: $baseURL)
+                            .keyboardType(.URL)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
+                    }
+                    TextField("Model ID", text: $model)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                } header: {
+                    Text(provider.requiresBaseURL ? "Endpoint" : "Model")
+                } footer: {
+                    Text(provider.requiresBaseURL
+                         ? "Apex AI connects through an OpenAI-compatible Chat Completions endpoint with tool calling. Enter the base URL and model from your Apex AI account."
+                         : "Default: \(provider.defaultModel). Change it when \(provider.companyName) releases a newer model.")
+                }
+
+                Section {
+                    Text(provider.dataDisclosure).font(.footnote)
+                    Toggle("I understand and agree to share this with \(provider.companyName)", isOn: $consent)
+                } header: {
+                    Text("Your Data")
+                }
+
+                Section {
+                    Button {
+                        Task { await test() }
+                    } label: {
+                        HStack {
+                            Text("Test Connection")
+                            Spacer()
+                            switch testState {
+                            case .idle: EmptyView()
+                            case .testing: ProgressView()
+                            case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                            case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
+                            }
+                        }
+                    }
+                    .disabled(!canSave || testState == .testing)
+                    if case .failed(let message) = testState {
+                        Text(message).font(.caption).foregroundStyle(.red)
+                    }
+                }
+
+                if ai.hasKey(provider) {
+                    Section {
+                        Button("Remove \(provider.displayName)", role: .destructive) {
+                            ai.remove(provider)
+                            dismiss()
+                        }
+                    }
+                }
+            }
+            .navigationTitle(provider.displayName)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save(activate: true) }.disabled(!canSave)
+                }
+            }
+            .alert("Couldn't Save", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(error ?? "") }
+            .sensoryFeedback(trigger: testState) { _, new in
+                switch new {
+                case .ok: return .success
+                case .failed: return .error
+                default: return nil
+                }
+            }
+        }
+        .onAppear {
+            model = ai.model(provider)
+            baseURL = ai.baseURL(provider)
+            consent = ai.hasConsent(provider)
+        }
+    }
+
+    private func save(activate: Bool) {
+        do {
+            try ai.configure(provider, key: key, model: model, baseURL: baseURL, consent: consent)
+            if activate { ai.active = provider }
+            dismiss()
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    /// Saves (without activating), then runs a tiny real request through the engine.
+    private func test() async {
+        testState = .testing
+        do {
+            try ai.configure(provider, key: key, model: model, baseURL: baseURL, consent: consent)
+            key = ""
+            guard let engine = ai.makeEngine(for: provider) else { throw InvestigationError(message: "Setup incomplete.") }
+            let toolbox = InvestigatorToolbox(historySummary: { "No previous scans." }, report: { _ in })
+            _ = try await engine.investigate(system: "Reply with the single word OK. Do not use tools.",
+                                             prompt: "Connection test.", toolbox: toolbox)
+            testState = .ok
+        } catch {
+            testState = .failed(error.localizedDescription)
+        }
+    }
+}

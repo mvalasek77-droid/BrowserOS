@@ -5,6 +5,7 @@ struct AIShieldApp: App {
     @StateObject private var history: HistoryStore
     @StateObject private var engine: ScanEngine
     @StateObject private var watcher = NetworkWatcher()
+    @StateObject private var ai = AISettings()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -24,6 +25,7 @@ struct AIShieldApp: App {
                 .environmentObject(engine)
                 .environmentObject(history)
                 .environmentObject(watcher)
+                .environmentObject(ai)
                 .task {
                     watcher.start(engine: engine)
                     // First launch scans when onboarding finishes; afterwards, refresh a stale result on open.

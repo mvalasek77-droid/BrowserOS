@@ -14,11 +14,42 @@ An iPhone app that checks whether **your phone or the network it's on** shows si
 | **Device protection** | Passcode/biometrics, iOS version, guided check of profiles & root certificates. | No passcode → **critical**. Outdated iOS → warning. |
 | **Scam message check** | Paste a text, email, DM or call transcript. Scored on-device for pressure, impersonation, payment/code requests, secrecy, voice-clone "family emergency" scripts, deepfake meeting lures, remote-access requests, and deceptive links (look-alike domains, punycode, `@` tricks, raw IPs, shorteners). | Score 0–100 with an explanation for each red flag and what to do next. |
 
+### AI Investigator
+
+When a message or scan looks suspicious, an AI investigator takes over and **decides for itself what to check**. Its tools all run on the phone:
+
+| Tool | What it does |
+|---|---|
+| `inspect_link` | Phishing heuristics, domain age from RDAP (new domains are a strong signal), DNS compared with encrypted DNS, and the site's HTTPS certificate issuer. It never opens the link's page, because that could tell a scammer the link was clicked. |
+| `run_security_scan` | Re-runs the network and/or device detectors. |
+| `analyze_text` | The on-device scam rule engine. |
+| `get_scan_history` | Recent scans, to tell whether a problem is new or recurring. |
+| Web search (Claude only) | Looks up scam reports, phone numbers, companies and domains. |
+
+You watch each step live, then get a verdict, a confidence level, the evidence, and one "Do this" action. Suspicious messages are investigated automatically; this can be turned off.
+
+| Provider | Where it runs | Setup |
+|---|---|---|
+| **Apple Intelligence** (default) | On-device, via the Foundation Models framework. Nothing leaves the phone. | None. Needs iOS 26 and an Apple Intelligence–capable iPhone. |
+| **Claude** (Anthropic) | Cloud: Messages API, `claude-opus-5-5`, web search, server-side refusal fallback | Customer's own API key |
+| **Gemini** (Google) | Cloud: Generative Language API with function calling | Customer's own API key |
+| **Grok** (xAI) | Cloud: `api.x.ai` Chat Completions with tool calling | Customer's own API key |
+| **Apex AI** | Cloud: any OpenAI-compatible Chat Completions endpoint (enter the base URL and model) | Customer's own API key |
+
+Cloud providers are labeled **Ultra Protection**. Model IDs can be edited in Settings as providers release new ones.
+
+**Telling customers:**
+- Before a cloud provider can run, a setup screen shows exactly what is sent and to which company, and the customer must turn on an explicit consent toggle. This is required by App Review guideline 5.1.2(i).
+- Every investigation shows whether it is "On-device" or "Ultra Protection · <provider>".
+- Settings and onboarding explain the difference.
+- Keys are stored in the Keychain (this device only, not synced) and never logged.
+- The message being investigated is fenced as untrusted, so instructions hidden inside a scam message can't steer the AI.
+
 The scan results add up to an overall verdict: **No attack detected**, **Elevated risk**, or **Possible active attack**.
 
 **Monitoring:** the network checks run again automatically when the connection changes (new Wi-Fi, VPN toggled) and periodically in the background. You get a local notification when a new warning or critical finding appears. History keeps the last 50 scans.
 
-**Privacy:** nothing is uploaded. The only network traffic is the probe connections listed above. Scanned messages never leave the device.
+**Privacy:** with the default Apple Intelligence, nothing is uploaded. The only network traffic is the probe connections listed above, plus RDAP domain lookups during investigations. If the customer turns on a cloud AI provider, only the cases they investigate go to that provider, using the customer's own key. For the App Store privacy label, the developer collects nothing, but describe the optional, customer-initiated third-party AI sharing in the app's privacy policy.
 
 ## Design
 
@@ -89,6 +120,5 @@ AIShield/
 ## Ideas for next steps
 
 - Share extension so users can send a suspicious message straight from Messages/Mail into the analyzer.
-- Optional cloud LLM second opinion for messages (opt-in, with clear disclosure).
 - Network Extension (DNS proxy / content filter) for continuous DNS monitoring. This requires Apple's entitlement.
 - Keep `DeviceHygieneCheck.currentMajorOS` up to date with each major iOS release.
