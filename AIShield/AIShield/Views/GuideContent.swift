@@ -35,7 +35,7 @@ enum GuideAction: Hashable {
         case .runScan: return "Run a Scan Now"
         case .trySampleMessage: return "Try It With a Sample Scam"
         case .openAISettings: return "Open AI Investigator Settings"
-        case .showUltra: return "See Ultra Plans"
+        case .showUltra: return "See Ultra & Max Plans"
         }
     }
 
@@ -103,6 +103,14 @@ enum Guide {
                     "**In the background:** iOS lets AI Shield run network checks every few hours.",
                     "**When you open the app:** if the last scan is over six hours old, it scans again.",
                 ]),
+                .heading("Your scan summary"),
+                .text("After every scan, a summary card on the **Scan** tab tells you in plain words:"),
+                .bullets([
+                    "**What was checked:** all eight checks, what each one looks for, and whether it passed. Tap **What we checked** to see the list.",
+                    "**What was found:** \"You're safe\" when nothing is wrong, \"No attack found, but…\" for things worth fixing, or a clear alarm when an attack may be happening.",
+                    "**What to do:** if something looks wrong, numbered steps to protect yourself right now, plus the harmless explanations (like a work phone or a hotel sign-in page) so you don't panic needlessly.",
+                ]),
+                .text("Every past scan in **History** keeps its summary too."),
                 .text("If a new warning or critical problem appears, you get a notification. Turn any of this on or off in **Settings > Monitoring**."),
                 .tip("Always scan right after joining Wi-Fi in a hotel, airport or café. Those are the most common places for fake hotspots."),
             ]),
@@ -165,10 +173,10 @@ enum Guide {
                 .warning("AI can be wrong. When money or accounts are involved, always confirm by contacting the person or company through a number or app you already trust."),
             ]),
         GuideChapter(
-            id: "plans", title: "Free vs Ultra", symbol: "sparkles", tint: .orange,
-            summary: "What's free forever, and what Ultra adds each month.", minutes: 2,
+            id: "plans", title: "Free, Ultra & Max", symbol: "sparkles", tint: .orange,
+            summary: "What's free forever, and what Ultra and Max add each month.", minutes: 3,
             blocks: [
-                .text("**AI Shield is free**, and so are its investigations with **Apple Intelligence**, which runs privately on your iPhone. **Ultra** is a monthly subscription for people who want the most capable AI models working their cases."),
+                .text("**AI Shield is free**, and so are its investigations with **Apple Intelligence**, which runs privately on your iPhone. **Ultra** is a monthly subscription for people who want the most capable AI models working their cases. **Max** is the highest level: Claude Fable investigating with obsessive rigor."),
                 .planComparison,
                 .heading("How Ultra billing works"),
                 .bullets([
@@ -176,6 +184,7 @@ enum Guide {
                     "Ultra lets you connect your own account with Claude (Anthropic), Gemini (Google), Grok (xAI) or Apex AI. That company bills its AI usage directly to your account, separately from Ultra. A typical investigation costs a few cents.",
                     "Cancel any time in **Settings > [your name] > Subscriptions**. You keep Ultra until the end of the period you paid for.",
                     "If Ultra ends, AI Shield switches back to free Apple Intelligence automatically. Your saved keys stay on your iPhone, and your provider comes back if you resubscribe.",
+                    "**Max** is a separate, higher monthly subscription (with a 3-day free trial) that includes everything in Ultra. See **AI Shield Max** for exactly what it costs.",
                 ]),
                 .tip("Apple Intelligence needs iOS 26 and a recent iPhone (iPhone 15 Pro or later). On older iPhones, Ultra is how you get AI investigations."),
                 .action(.showUltra),
@@ -203,6 +212,41 @@ enum Guide {
                 .tip("Set a monthly spending limit in your provider's billing settings for peace of mind."),
                 .warning("Never paste your API key anywhere else, and never share it in a message. Anyone with the key can spend from your provider account."),
                 .action(.openAISettings),
+            ]),
+        GuideChapter(
+            id: "max", title: "AI Shield Max", symbol: "crown.fill", tint: .purple,
+            summary: "The most rigorous investigator, and every cost explained.", minutes: 4,
+            blocks: [
+                .text("**Max** puts **Claude Fable**, Anthropic's most capable model, on your case and tells it to be **obsessively rigorous**. Where other investigators stop at a likely answer, Max keeps going until more checking couldn't change the verdict."),
+                .heading("What Max does differently"),
+                .bullets([
+                    "**Double-checks everything:** every fact the verdict rests on is confirmed by at least two independent checks.",
+                    "**Tries to prove itself wrong:** it looks for evidence against its own theory and weighs the innocent explanations before deciding.",
+                    "**Inspects every link and sender**, and searches the web (up to 15 times) for every phone number, company and payment handle.",
+                    "**Re-runs your scans** when a network attack is possible, and compares them with your history.",
+                    "**Shows its work:** the report lists what it verified, what it couldn't, and which innocent explanations it ruled out.",
+                    "**Investigates attacks for you:** when a scan you start finds a critical problem, Max can start investigating straight away (turn this off in **Settings > AI Investigator**).",
+                ]),
+                .heading("What it costs: two separate charges"),
+                .term("1. The Max subscription", "A monthly price shown in the App Store before you buy, billed by Apple to your Apple ID, with a 3-day free trial for new subscribers. Cancel any time in Settings > [your name] > Subscriptions."),
+                .term("2. Claude usage, billed by Anthropic", "Max uses your own Anthropic account, the same key as Claude in Ultra. Anthropic charges for the AI's work at its published rates: **$8 per million input tokens** (text the AI reads), **$40 per million output tokens** (text it writes, including its private reasoning), **$0.20 per million** for text it re-reads from its short-term cache, and about **$0.01 per web search**."),
+                .heading("What a typical investigation costs"),
+                .bullets([
+                    "A suspicious text or email: usually **$0.50–$2**.",
+                    "A possible network attack, with rescans and history: usually **$1–$4**.",
+                    "Long or complex cases can cost more, up to the cap you set.",
+                ]),
+                .text("For comparison, Ultra investigations with Claude usually cost a few cents to around $0.30. Max costs more because it thinks longer, writes more and checks far more."),
+                .heading("Staying in control of spending"),
+                .bullets([
+                    "**Spending cap:** choose $2, $5, $10 or $20 per investigation in **Settings > AI Investigator > Max** (default $5). Near the cap, the AI stops checking and writes its report with what it found.",
+                    "**Live estimate:** while Max works, you see the estimated cost so far, and the final report shows the total.",
+                    "**Stop anytime:** tap **Stop** and nothing more is spent.",
+                    "**Provider limit:** in console.anthropic.com, set a monthly spend limit under **Billing > Limits**. Anthropic will never charge beyond it.",
+                ]),
+                .tip("The in-app estimate is calculated from the usage Anthropic reports and its published prices. Your Anthropic console shows the exact amount billed."),
+                .warning("Max investigations can take several minutes. Keep AI Shield open while it works."),
+                .action(.showUltra),
             ]),
         GuideChapter(
             id: "privacy", title: "Privacy & Your Data", symbol: "lock.shield.fill", tint: .mint,
@@ -259,7 +303,9 @@ enum Guide {
                 .term("Why do I pay for Ultra and my AI provider?", "Ultra pays for the app features that connect to and run those AI models. The provider charges for the computing your investigations use. That way you only pay for what you use, at the provider's own rates."),
                 .term("Does AI Shield read my texts automatically?", "No. iOS doesn't allow that, and AI Shield only sees what you paste in."),
                 .term("Can AI Shield stop an attack?", "It detects and explains attacks, and tells you exactly what to do. You stay in control: switching networks, removing profiles and so on."),
-                .term("How do I cancel Ultra?", "Settings > [your name] > Subscriptions > AI Shield Ultra > Cancel Subscription."),
+                .term("How do I cancel Ultra or Max?", "Settings > [your name] > Subscriptions > AI Shield > Cancel Subscription."),
+                .term("Is Max worth it?", "For everyday checks, free Apple Intelligence or Ultra is plenty. Max is for when the stakes are high: a message asking for money, a possible network attack, or anything where you want the most certain answer available."),
+                .term("Why does a Max investigation cost dollars, not cents?", "Max uses the largest model and makes it verify every claim twice, so it reads, reasons and searches far more. You set a cap per investigation and see the cost as it runs."),
             ]),
     ]
 }

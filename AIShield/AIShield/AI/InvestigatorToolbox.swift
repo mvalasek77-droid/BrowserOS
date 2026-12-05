@@ -25,15 +25,32 @@ struct ToolSpec {
 final class InvestigatorToolbox: @unchecked Sendable {
     private let historySummary: @Sendable () async -> String
     private let report: StepReporter
+    private let costReporter: @Sendable (Double) -> Void
     /// Hard cap so a looping model can't run unbounded scans or lookups.
-    private let maxCalls = 16
+    private let maxCalls: Int
     private let lock = NSLock()
     private var calls = 0
+    private var lastCost: Double?
 
-    init(historySummary: @escaping @Sendable () async -> String, report: @escaping StepReporter) {
+    init(historySummary: @escaping @Sendable () async -> String,
+         report: @escaping StepReporter,
+         costReporter: @escaping @Sendable (Double) -> Void = { _ in },
+         maxCalls: Int = 16) {
         self.historySummary = historySummary
         self.report = report
+        self.costReporter = costReporter
+        self.maxCalls = maxCalls
     }
+
+    /// Running estimate of what the investigation has cost on the customer's provider account.
+    func reportCost(_ usd: Double) {
+        lock.withLock { lastCost = usd }
+        costReporter(usd)
+    }
+
+    /// The latest estimate, read synchronously when the report is built so it can't race the
+    /// main-actor update of the live readout.
+    var reportedCost: Double? { lock.withLock { lastCost } }
 
     static let specs: [ToolSpec] = [
         ToolSpec(

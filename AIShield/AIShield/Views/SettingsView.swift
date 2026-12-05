@@ -24,7 +24,7 @@ struct SettingsView: View {
                                 .frame(width: 28)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("AI Investigator")
-                                Text(ai.isUltraProtection ? "Ultra Protection · \(ai.active.displayName)" : "\(ai.active.displayName) · on-device")
+                                Text(ai.active.isMaxRigor ? "Max · \(ai.active.displayName)" : ai.isUltraProtection ? "Ultra Protection · \(ai.active.displayName)" : "\(ai.active.displayName) · on-device")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -40,19 +40,26 @@ struct SettingsView: View {
                             LabeledContent {
                                 Text(subscriptions.renewalDate.map { (subscriptions.willRenew ? "Renews " : "Ends ") + $0.formatted(date: .abbreviated, time: .omitted) } ?? "Active")
                             } label: {
-                                Label("Manage Ultra Subscription", systemImage: "sparkles")
+                                Label("Manage \(subscriptions.tier.name) Subscription", systemImage: subscriptions.isMax ? "crown" : "sparkles")
+                            }
+                        }
+                        if !subscriptions.isMax {
+                            Button {
+                                showingUltra = true
+                            } label: {
+                                Label("Upgrade to Max", systemImage: "crown")
                             }
                         }
                     } else {
                         Button {
                             showingUltra = true
                         } label: {
-                            Label("Get AI Shield Ultra", systemImage: "sparkles")
+                            Label("Get AI Shield Ultra or Max", systemImage: "sparkles")
                         }
                         Button("Restore Purchases") { Task { await subscriptions.restore() } }
                     }
                 } footer: {
-                    Text("Free: every scan, the message checker and Apple Intelligence investigations. Ultra (monthly): connect Claude, Gemini, Grok or Apex AI for deeper investigations.")
+                    Text("Free: every scan, the message checker and Apple Intelligence investigations. Ultra (monthly): connect Claude, Gemini, Grok or Apex AI for deeper investigations. Max (monthly): Claude Fable investigates with obsessive rigor; Anthropic bills its usage, usually $0.50–$4 per investigation.")
                 }
 
                 Section {

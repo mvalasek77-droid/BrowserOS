@@ -117,6 +117,7 @@ private struct ReportDetailView: View {
                     .padding(18)
                     .glassSurface(tint: report.assessment.level.color.opacity(0.12))
 
+                    ScanSummaryCard(report: report)
                     SummaryChips(report: report)
                     FindingsList(report: report)
                 }

@@ -65,7 +65,8 @@ struct InvestigationCard: View {
                 Text("AI Investigation").font(.headline)
                 HStack(spacing: 4) {
                     Image(systemName: ai.active.isOnDevice ? "lock.fill" : "icloud.fill")
-                    Text(ai.active.isOnDevice ? "On-device · \(ai.active.displayName)" : "Ultra Protection · \(ai.active.displayName)")
+                    Text(ai.active.isOnDevice ? "On-device · \(ai.active.displayName)"
+                         : ai.active.isMaxRigor ? "Max · \(ai.active.displayName)" : "Ultra Protection · \(ai.active.displayName)")
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -87,6 +88,12 @@ struct InvestigationCard: View {
                  : "Let the AI inspect every link and domain\(ai.active.supportsWebSearch ? ", search the web for this scam" : ""), and give you a verdict.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+            if ai.active.isMaxRigor {
+                Label("Max checks everything twice and can take several minutes. Usually $0.50–$4, billed by Anthropic, capped at \(ai.maxCostCap.formatted(.currency(code: "USD").precision(.fractionLength(0)))).",
+                      systemImage: "dollarsign.circle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if !ai.isReady(ai.active) {
                 Label(ai.active.isOnDevice ? AppleIntelligence.availability.explanation : "Finish setting up \(ai.active.displayName) in Settings.",
                       systemImage: "info.circle")
@@ -137,6 +144,19 @@ struct InvestigationCard: View {
                     Text("Weighing the evidence…").font(.caption).foregroundStyle(.secondary)
                 }
             }
+            if investigator.isRunning, investigator.provider.isMaxRigor {
+                VStack(alignment: .leading, spacing: 4) {
+                    if let cost = investigator.estimatedCostUSD {
+                        Text("Estimated cost so far: \(cost.formatted(.currency(code: "USD"))) of your \(ai.maxCostCap.formatted(.currency(code: "USD").precision(.fractionLength(0)))) cap (billed by Anthropic)")
+                            .monospacedDigit()
+                            .contentTransition(.numericText())
+                    }
+                    Text("Max investigations can take several minutes. Keep AI Shield open.")
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.top, 4)
+            }
         }
     }
 
@@ -159,6 +179,12 @@ struct InvestigationCard: View {
             Text(markdown(report.body))
                 .font(.subheadline)
                 .textSelection(.enabled)
+            if let cost = report.estimatedCostUSD {
+                Label("Estimated cost: \(cost.formatted(.currency(code: "USD"))), billed by \(report.provider.companyName) to your account.",
+                      systemImage: "dollarsign.circle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             Text("AI can make mistakes. Verify through a channel you trust before acting.")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)

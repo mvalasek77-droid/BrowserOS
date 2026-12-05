@@ -14,7 +14,10 @@ final class AISettings: ObservableObject {
     var active: AIProviderKind {
         get {
             let chosen = AIProviderKind(rawValue: activeRaw) ?? .apple
-            return chosen.isOnDevice || SubscriptionManager.shared.isUltra ? chosen : .apple
+            if SubscriptionManager.shared.tier >= chosen.requiredTier { return chosen }
+            // Fable chosen but only Ultra active: keep Claude if it's set up.
+            if chosen == .fable, SubscriptionManager.shared.isUltra { return .anthropic }
+            return .apple
         }
         set {
             activeRaw = newValue.rawValue
@@ -55,11 +58,12 @@ final class AISettings: ObservableObject {
     /// True when the customer picked a cloud provider but Ultra isn't active.
     var ultraLapsed: Bool {
         let chosen = AIProviderKind(rawValue: activeRaw) ?? .apple
-        return !chosen.isOnDevice && !SubscriptionManager.shared.isUltra
+        return SubscriptionManager.shared.tier < chosen.requiredTier
     }
 
     func remove(_ p: AIProviderKind) {
-        KeychainStore.delete(keyAccount(p))
+        // Fable shares Claude's key; removing Fable only withdraws its consent.
+        if p != .fable { KeychainStore.delete(keyAccount(p)) }
         UserDefaults.standard.removeObject(forKey: "ai.consent.\(p.rawValue)")
         if activeRaw == p.rawValue { active = .apple }
         revision += 1
@@ -68,7 +72,7 @@ final class AISettings: ObservableObject {
     /// A cloud provider can run only with a key and the customer's consent.
     func isReady(_ p: AIProviderKind) -> Bool {
         if p.isOnDevice { return AppleIntelligence.availability == .available }
-        guard SubscriptionManager.shared.isUltra, hasKey(p), hasConsent(p) else { return false }
+        guard SubscriptionManager.shared.tier >= p.requiredTier, hasKey(p), hasConsent(p) else { return false }
         if p.requiresBaseURL { return URL(string: baseURL(p))?.scheme == "https" && !model(p).isEmpty }
         return true
     }
@@ -81,7 +85,9 @@ final class AISettings: ObservableObject {
         case .apple:
             return AppleIntelligence.makeEngine()
         case .anthropic:
-            return AnthropicEngine(apiKey: apiKey(p) ?? "", model: model(p))
+            return AnthropicEngine(apiKey: apiKey(p) ?? "", model: model(p), profile: .standard)
+        case .fable:
+            return AnthropicEngine(apiKey: apiKey(p) ?? "", model: model(p), profile: .maxRigor(costCapUSD: maxCostCap))
         case .gemini:
             return GeminiEngine(apiKey: apiKey(p) ?? "", model: model(p))
         case .grok, .apex:
@@ -90,5 +96,13 @@ final class AISettings: ObservableObject {
         }
     }
 
-    private func keyAccount(_ p: AIProviderKind) -> String { "apikey.\(p.rawValue)" }
+    /// Claude and Claude Fable share one Anthropic key.
+    private func keyAccount(_ p: AIProviderKind) -> String { "apikey.\(p == .fable ? AIProviderKind.anthropic.rawValue : p.rawValue)" }
+
+    /// Max mode stops gathering evidence and writes its report once this estimated spend is reached.
+    @AppStorage("ai.maxCostCap") var maxCostCap: Double = 5
+    static let costCapChoices: [Double] = [2, 5, 10, 20]
+
+    /// Automatically investigate scans that find a possible attack.
+    @AppStorage("ai.autoInvestigateAttacks") var autoInvestigateAttacks = true
 }

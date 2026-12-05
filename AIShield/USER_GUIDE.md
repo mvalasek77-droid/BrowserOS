@@ -61,6 +61,16 @@ Tap any finding to see what it means, exactly what to do, and why it matters for
 - **In the background:** iOS lets AI Shield run network checks every few hours.
 - **When you open the app:** if the last scan is over six hours old, it scans again.
 
+### Your scan summary
+
+After every scan, a summary card on the **Scan** tab tells you in plain words:
+
+- **What was checked:** all eight checks, what each one looks for, and whether it passed. Tap **What we checked** to see the list.
+- **What was found:** "You're safe" when nothing is wrong, "No attack found, but…" for things worth fixing, or a clear alarm when an attack may be happening.
+- **What to do:** if something looks wrong, numbered steps to protect yourself right now, plus the harmless explanations (like a work phone or a hotel sign-in page) so you don't panic needlessly.
+
+Every past scan in **History** keeps its summary too.
+
 If a new warning or critical problem appears, you get a notification. Turn any of this on or off in **Settings > Monitoring**.
 
 > 💡 **Tip:** Always scan right after joining Wi-Fi in a hotel, airport or café. Those are the most common places for fake hotspots.
@@ -137,20 +147,25 @@ Suspicious messages are investigated automatically. You can turn that off in **S
 > ⚠️ **Important:** AI can be wrong. When money or accounts are involved, always confirm by contacting the person or company through a number or app you already trust.
 
 
-## 7. Free vs Ultra
-*What's free forever, and what Ultra adds each month. (2 min)*
+## 7. Free, Ultra & Max
+*What's free forever, and what Ultra and Max add each month. (3 min)*
 
-**AI Shield is free**, and so are its investigations with **Apple Intelligence**, which runs privately on your iPhone. **Ultra** is a monthly subscription for people who want the most capable AI models working their cases.
+**AI Shield is free**, and so are its investigations with **Apple Intelligence**, which runs privately on your iPhone. **Ultra** is a monthly subscription for people who want the most capable AI models working their cases. **Max** is the highest level: Claude Fable investigating with obsessive rigor.
 
-| Feature | Free | Ultra (monthly) |
-|---|:-:|:-:|
-| Network & device attack scans | ✓ | ✓ |
-| Automatic rescans & alerts | ✓ | ✓ |
-| Scam message & link checker | ✓ | ✓ |
-| AI investigations with Apple Intelligence | ✓ | ✓ |
-| Claude, Gemini, Grok or Apex AI investigators | — | ✓ |
-| Live web search for known scams (Claude) | — | ✓ |
-| Longer messages & deeper reports | — | ✓ |
+| Feature | Free | Ultra | Max |
+|---|:-:|:-:|:-:|
+| Network & device attack scans | ✓ | ✓ | ✓ |
+| Scan summary: what was checked & what to do | ✓ | ✓ | ✓ |
+| Automatic rescans & alerts | ✓ | ✓ | ✓ |
+| Scam message & link checker | ✓ | ✓ | ✓ |
+| AI investigations with Apple Intelligence | ✓ | ✓ | ✓ |
+| Claude, Gemini, Grok or Apex AI investigators | – | ✓ | ✓ |
+| Live web search for known scams (Claude) | – | ✓ | ✓ |
+| Longer messages & deeper reports | – | ✓ | ✓ |
+| Claude Fable, obsessively rigorous mode | – | – | ✓ |
+| Every claim double-checked, up to 15 web searches | – | – | ✓ |
+| Auto-investigate detected attacks | – | – | ✓ |
+| Per-investigation spending cap & live cost | – | – | ✓ |
 
 ### How Ultra billing works
 
@@ -158,6 +173,7 @@ Suspicious messages are investigated automatically. You can turn that off in **S
 - Ultra lets you connect your own account with Claude (Anthropic), Gemini (Google), Grok (xAI) or Apex AI. That company bills its AI usage directly to your account, separately from Ultra. A typical investigation costs a few cents.
 - Cancel any time in **Settings > [your name] > Subscriptions**. You keep Ultra until the end of the period you paid for.
 - If Ultra ends, AI Shield switches back to free Apple Intelligence automatically. Your saved keys stay on your iPhone, and your provider comes back if you resubscribe.
+- **Max** is a separate, higher monthly subscription (with a 3-day free trial) that includes everything in Ultra. See **AI Shield Max** for exactly what it costs.
 
 > 💡 **Tip:** Apple Intelligence needs iOS 26 and a recent iPhone (iPhone 15 Pro or later). On older iPhones, Ultra is how you get AI investigations.
 
@@ -197,7 +213,49 @@ From your Apex AI account, copy three things: the **API base URL** (starting wit
 > ⚠️ **Important:** Never paste your API key anywhere else, and never share it in a message. Anyone with the key can spend from your provider account.
 
 
-## 9. Privacy & Your Data
+## 9. AI Shield Max
+*The most rigorous investigator, and every cost explained. (4 min)*
+
+**Max** puts **Claude Fable**, Anthropic's most capable model, on your case and tells it to be **obsessively rigorous**. Where other investigators stop at a likely answer, Max keeps going until more checking couldn't change the verdict.
+
+### What Max does differently
+
+- **Double-checks everything:** every fact the verdict rests on is confirmed by at least two independent checks.
+- **Tries to prove itself wrong:** it looks for evidence against its own theory and weighs the innocent explanations before deciding.
+- **Inspects every link and sender**, and searches the web (up to 15 times) for every phone number, company and payment handle.
+- **Re-runs your scans** when a network attack is possible, and compares them with your history.
+- **Shows its work:** the report lists what it verified, what it couldn't, and which innocent explanations it ruled out.
+- **Investigates attacks for you:** when a scan you start finds a critical problem, Max can start investigating straight away (turn this off in **Settings > AI Investigator**).
+
+### What it costs: two separate charges
+
+**1. The Max subscription**  
+A monthly price shown in the App Store before you buy, billed by Apple to your Apple ID, with a 3-day free trial for new subscribers. Cancel any time in Settings > [your name] > Subscriptions.
+
+**2. Claude usage, billed by Anthropic**  
+Max uses your own Anthropic account, the same key as Claude in Ultra. Anthropic charges for the AI's work at its published rates: **$8 per million input tokens** (text the AI reads), **$40 per million output tokens** (text it writes, including its private reasoning), **$0.20 per million** for text it re-reads from its short-term cache, and about **$0.01 per web search**.
+
+### What a typical investigation costs
+
+- A suspicious text or email: usually **$0.50–$2**.
+- A possible network attack, with rescans and history: usually **$1–$4**.
+- Long or complex cases can cost more, up to the cap you set.
+
+For comparison, Ultra investigations with Claude usually cost a few cents to around $0.30. Max costs more because it thinks longer, writes more and checks far more.
+
+### Staying in control of spending
+
+- **Spending cap:** choose $2, $5, $10 or $20 per investigation in **Settings > AI Investigator > Max** (default $5). Near the cap, the AI stops checking and writes its report with what it found.
+- **Live estimate:** while Max works, you see the estimated cost so far, and the final report shows the total.
+- **Stop anytime:** tap **Stop** and nothing more is spent.
+- **Provider limit:** in console.anthropic.com, set a monthly spend limit under **Billing > Limits**. Anthropic will never charge beyond it.
+
+> 💡 **Tip:** The in-app estimate is calculated from the usage Anthropic reports and its published prices. Your Anthropic console shows the exact amount billed.
+
+> ⚠️ **Important:** Max investigations can take several minutes. Keep AI Shield open while it works.
+
+
+## 10. Privacy & Your Data
 *What stays on your iPhone and what, if anything, leaves it. (2 min)*
 
 ### Stays on your iPhone
@@ -218,7 +276,7 @@ Scans contact a handful of well-known sites (Google, Apple, Microsoft, GitHub, C
 Delete your history any time from the **History** tab.
 
 
-## 10. If You're Under Attack
+## 11. If You're Under Attack
 *A calm checklist for red results and scam messages. (2 min)*
 
 ### Red network result
@@ -246,7 +304,7 @@ Delete your history any time from the **History** tab.
 > 💡 **Tip:** Scammers rely on panic. It's always OK to hang up, wait ten minutes and call back on a number you trust.
 
 
-## 11. FAQ
+## 12. FAQ
 *Quick answers to common questions. (3 min)*
 
 **Why does my work phone show "HTTPS is being decrypted"?**  
@@ -267,6 +325,11 @@ No. iOS doesn't allow that, and AI Shield only sees what you paste in.
 **Can AI Shield stop an attack?**  
 It detects and explains attacks, and tells you exactly what to do. You stay in control: switching networks, removing profiles and so on.
 
-**How do I cancel Ultra?**  
-Settings > [your name] > Subscriptions > AI Shield Ultra > Cancel Subscription.
+**How do I cancel Ultra or Max?**  
+Settings > [your name] > Subscriptions > AI Shield > Cancel Subscription.
 
+**Is Max worth it?**  
+For everyday checks, free Apple Intelligence or Ultra is plenty. Max is for when the stakes are high: a message asking for money, a possible network attack, or anything where you want the most certain answer available.
+
+**Why does a Max investigation cost dollars, not cents?**  
+Max uses the largest model and makes it verify every claim twice, so it reads, reasons and searches far more. You set a cap per investigation and see the cost as it runs.

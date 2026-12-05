@@ -5,6 +5,7 @@ import SwiftUI
 /// on-device; the others are "Ultra Protection" options that use the customer's own API key.
 enum AIProviderKind: String, CaseIterable, Identifiable, Codable {
     case apple
+    case fable
     case anthropic
     case gemini
     case grok
@@ -15,6 +16,7 @@ enum AIProviderKind: String, CaseIterable, Identifiable, Codable {
     var displayName: String {
         switch self {
         case .apple: return "Apple Intelligence"
+        case .fable: return "Claude Fable (Max)"
         case .anthropic: return "Claude (Anthropic)"
         case .gemini: return "Gemini (Google)"
         case .grok: return "Grok (xAI)"
@@ -25,7 +27,7 @@ enum AIProviderKind: String, CaseIterable, Identifiable, Codable {
     var companyName: String {
         switch self {
         case .apple: return "Apple"
-        case .anthropic: return "Anthropic"
+        case .anthropic, .fable: return "Anthropic"
         case .gemini: return "Google"
         case .grok: return "xAI"
         case .apex: return "your Apex AI provider"
@@ -35,6 +37,7 @@ enum AIProviderKind: String, CaseIterable, Identifiable, Codable {
     var symbol: String {
         switch self {
         case .apple: return "apple.logo"
+        case .fable: return "crown.fill"
         case .anthropic: return "sparkle"
         case .gemini: return "diamond"
         case .grok: return "bolt"
@@ -45,6 +48,7 @@ enum AIProviderKind: String, CaseIterable, Identifiable, Codable {
     var tint: Color {
         switch self {
         case .apple: return .blue
+        case .fable: return .purple
         case .anthropic: return .orange
         case .gemini: return .teal
         case .grok: return .gray
@@ -53,6 +57,16 @@ enum AIProviderKind: String, CaseIterable, Identifiable, Codable {
     }
 
     var isOnDevice: Bool { self == .apple }
+    /// Which plan the provider needs.
+    var requiredTier: PlanTier {
+        switch self {
+        case .apple: return .free
+        case .fable: return .max
+        default: return .ultra
+        }
+    }
+    /// Maximum-rigor mode: exhaustive verification, bigger budgets.
+    var isMaxRigor: Bool { self == .fable }
     var requiresKey: Bool { self != .apple }
     /// Apex AI is reached through any OpenAI-compatible endpoint the customer enters.
     var requiresBaseURL: Bool { self == .apex }
@@ -62,6 +76,7 @@ enum AIProviderKind: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .apple: return "on-device"
         case .anthropic: return "claude-opus-5-5"
+        case .fable: return "claude-fable-5-2"
         case .gemini: return "gemini-2.5-pro"
         case .grok: return "grok-4"
         case .apex: return ""
@@ -76,11 +91,11 @@ enum AIProviderKind: String, CaseIterable, Identifiable, Codable {
     }
 
     /// Whether the investigator can search the live web with this provider.
-    var supportsWebSearch: Bool { self == .anthropic }
+    var supportsWebSearch: Bool { self == .anthropic || self == .fable }
 
     var keyHelpURL: URL? {
         switch self {
-        case .anthropic: return URL(string: "https://console.anthropic.com/settings/keys")
+        case .anthropic, .fable: return URL(string: "https://console.anthropic.com/settings/keys")
         case .gemini: return URL(string: "https://aistudio.google.com/apikey")
         case .grok: return URL(string: "https://console.x.ai")
         default: return nil
@@ -90,6 +105,7 @@ enum AIProviderKind: String, CaseIterable, Identifiable, Codable {
     var tagline: String {
         switch self {
         case .apple: return "Private, on-device. Included free."
+        case .fable: return "Anthropic's most capable model. Obsessively rigorous."
         case .anthropic: return "Deep reasoning plus live web search for known scams."
         case .gemini: return "Google's frontier model."
         case .grok: return "xAI's frontier model."
@@ -105,6 +121,9 @@ enum AIProviderKind: String, CaseIterable, Identifiable, Codable {
         var text = "When \(displayName) is active, the message you ask it to investigate, the links and domains in it, and a summary of your scan results are sent to \(companyName) using your own API key. Your key is stored only in this iPhone's Keychain. \(companyName)'s terms and data policies apply to what you send."
         if supportsWebSearch {
             text += " Claude may also search the web for the phone numbers, companies or domains mentioned in the message."
+        }
+        if isMaxRigor {
+            text += " Max investigations are exhaustive and use far more AI than other modes. Anthropic bills about $0.50–$4 per investigation to your account (more for complex cases), up to the spending cap you set."
         }
         return text
     }

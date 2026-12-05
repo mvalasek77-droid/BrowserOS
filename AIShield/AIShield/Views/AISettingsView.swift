@@ -23,14 +23,14 @@ struct AISettingsView: View {
                     Button {
                         if provider.isOnDevice || ai.isReady(provider) {
                             ai.active = provider
-                        } else if !subscriptions.isUltra {
+                        } else if subscriptions.tier < provider.requiredTier {
                             showingUltra = true
                         } else {
                             editing = provider
                         }
                     } label: {
                         ProviderRow(provider: provider, isActive: ai.active == provider, isReady: ai.isReady(provider),
-                                    isUltra: subscriptions.isUltra)
+                                    tier: subscriptions.tier)
                     }
                     .buttonStyle(.plain)
                     .swipeActions {
@@ -53,7 +53,26 @@ struct AISettingsView: View {
             } header: {
                 Text("Investigator")
             } footer: {
-                Text("Apple Intelligence is free and keeps everything on your iPhone. With an Ultra subscription, add your own Claude, Gemini, Grok or Apex AI key for Ultra Protection: larger models and, with Claude, live web search for known scams. Swipe a provider to edit or remove it.")
+                Text("Apple Intelligence is free and keeps everything on your iPhone. With an Ultra subscription, add your own Claude, Gemini, Grok or Apex AI key for Ultra Protection: larger models and, with Claude, live web search for known scams. Max adds Claude Fable, which checks every claim twice. Swipe a provider to edit or remove it.")
+            }
+
+            if subscriptions.isMax {
+                Section {
+                    Picker(selection: $ai.maxCostCap) {
+                        ForEach(AISettings.costCapChoices, id: \.self) { cap in
+                            Text(cap, format: .currency(code: "USD").precision(.fractionLength(0))).tag(cap)
+                        }
+                    } label: {
+                        Label("Spending cap per investigation", systemImage: "gauge.with.dots.needle.33percent")
+                    }
+                    Toggle(isOn: $ai.autoInvestigateAttacks) {
+                        Label("Investigate detected attacks automatically", systemImage: "bolt.shield")
+                    }
+                } header: {
+                    Text("Max")
+                } footer: {
+                    Text("Fable investigations usually cost $0.50–$4, billed by Anthropic to your account. When an investigation nears your cap, the AI stops checking and writes its report with what it has. Automatic attack investigations run only when a scan you start finds a critical problem.")
+                }
             }
 
             Section {
@@ -84,7 +103,16 @@ private struct ProviderRow: View {
     let provider: AIProviderKind
     let isActive: Bool
     let isReady: Bool
-    let isUltra: Bool
+    let tier: PlanTier
+
+    private var unlocked: Bool { tier >= provider.requiredTier }
+    private var badge: (String, Color) {
+        switch provider.requiredTier {
+        case .free: ("FREE", .green)
+        case .ultra: ("ULTRA", .orange)
+        case .max: ("MAX", .purple)
+        }
+    }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -96,10 +124,10 @@ private struct ProviderRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(provider.displayName).font(.body.weight(.medium))
-                    Text(provider.isOnDevice ? "FREE" : "ULTRA")
+                    Text(badge.0)
                         .font(.caption2.weight(.heavy))
                         .padding(.horizontal, 5).padding(.vertical, 1)
-                        .background((provider.isOnDevice ? Color.green : Color.orange).opacity(0.2), in: Capsule())
+                        .background(badge.1.opacity(0.2), in: Capsule())
                 }
                 Text(statusLine).font(.caption).foregroundStyle(.secondary)
             }
@@ -107,7 +135,7 @@ private struct ProviderRow: View {
             if isActive {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint).font(.title3)
             } else if !isReady && provider.requiresKey {
-                Text(isUltra ? "Set Up" : "Ultra").font(.subheadline).foregroundStyle(.tint)
+                Text(unlocked ? "Set Up" : provider.requiredTier.name).font(.subheadline).foregroundStyle(.tint)
             }
         }
         .contentShape(Rectangle())
@@ -120,7 +148,7 @@ private struct ProviderRow: View {
             let a = AppleIntelligence.availability
             return a == .available ? provider.tagline : a.explanation
         }
-        if !isUltra { return provider.tagline }
+        if !unlocked { return provider.tagline }
         return isReady ? provider.tagline : "Add your API key"
     }
 }

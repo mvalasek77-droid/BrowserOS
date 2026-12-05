@@ -224,3 +224,52 @@ final class PerformanceTests: XCTestCase {
         XCTAssertLessThan(elapsed, 0.5, "analysis took \(elapsed)s")
     }
 }
+
+final class ScanSummaryTests: XCTestCase {
+    private func f(_ id: String, _ cat: FindingCategory, _ sev: Severity, rec: String? = nil) -> Finding {
+        Finding(id: id, category: cat, title: id, detail: "detail", severity: sev, recommendation: rec)
+    }
+
+    func testCleanScanReassures() {
+        let r = ScanReport(kind: .full, findings: [
+            f("network.tls", .network, .pass), f("network.dns", .network, .pass), f("network.proxy", .network, .pass),
+            f("network.http", .network, .pass), f("network.path", .network, .pass), f("device.integrity", .device, .pass),
+            f("device.passcode", .device, .pass), f("device.os", .device, .pass), f("device.profiles", .device, .info, rec: "Review profiles"),
+        ])
+        let s = ScanSummaryBuilder.build(r)
+        XCTAssertEqual(s.tone, .reassuring)
+        XCTAssertEqual(s.checksRun, 8)
+        XCTAssertTrue(s.actions.isEmpty)
+        XCTAssertTrue(s.tips.contains("Review profiles"))
+        XCTAssertTrue(s.explanation.contains("private") && s.explanation.contains("tampering"))
+    }
+
+    func testNetworkAttackExplainsAndGivesSteps() {
+        let r = ScanReport(kind: .full, findings: [
+            f("network.tls.intercepted.github.com", .network, .critical, rec: "Remove profiles"),
+            f("device.passcode", .device, .pass),
+        ])
+        let s = ScanSummaryBuilder.build(r)
+        XCTAssertEqual(s.tone, .alarm)
+        XCTAssertTrue(s.actions.first?.contains("passwords") == true)
+        XCTAssertTrue(s.actions.contains("Remove profiles"))
+        XCTAssertFalse(s.innocentExplanations.isEmpty) // work-device explanation
+        XCTAssertEqual(s.checked.first { $0.name == "HTTPS interception" }?.outcome, .critical)
+    }
+
+    func testWarningsAreNotAlarming() {
+        let r = ScanReport(kind: .full, findings: [f("network.proxy.http", .network, .warning, rec: "Remove proxy")])
+        let s = ScanSummaryBuilder.build(r)
+        XCTAssertEqual(s.tone, .attention)
+        XCTAssertTrue(s.headline.hasPrefix("No attack found"))
+        XCTAssertEqual(s.actions, ["Remove proxy"])
+    }
+
+    func testNetworkOnlyScanMarksDeviceChecksNotRun() {
+        let r = ScanReport(kind: .network, findings: [f("network.tls", .network, .pass)])
+        let s = ScanSummaryBuilder.build(r)
+        XCTAssertNil(s.checked.first { $0.name == "Passcode" }?.outcome)
+        XCTAssertTrue(s.explanation.contains("connection is private"))
+        XCTAssertFalse(s.explanation.contains("tampering"))
+    }
+}

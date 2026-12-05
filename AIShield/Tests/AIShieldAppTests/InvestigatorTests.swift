@@ -72,4 +72,20 @@ final class GuideTests: XCTestCase {
         XCTAssertNotNil(plans)
         XCTAssertTrue(plans!.blocks.contains(.planComparison))
     }
+
+    /// Max must spell out its provider rates and typical cost before anyone buys it.
+    func testMaxChapterExplainsCosts() throws {
+        let max = try XCTUnwrap(Guide.chapters.first { $0.id == "max" })
+        let text = max.blocks.map { "\($0)" }.joined()
+        for needle in ["$8 per million", "$40 per million", "web search", "Spending cap", "$0.50"] {
+            XCTAssertTrue(text.contains(needle), "Max chapter should mention \(needle)")
+        }
+    }
+
+    func testMaxRigorPromptDemandsVerification() {
+        let p = Investigator.systemPrompt(webSearch: true, onDevice: false, maxRigor: true)
+        XCTAssertTrue(p.contains("two independent checks"))
+        XCTAssertTrue(p.contains("Couldn't verify"))
+        XCTAssertTrue(p.contains("VERDICT:"))
+    }
 }

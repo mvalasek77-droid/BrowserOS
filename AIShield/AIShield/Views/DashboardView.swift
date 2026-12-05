@@ -7,6 +7,8 @@ struct DashboardView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var ringSize: CGFloat = 168
     @EnvironmentObject private var ai: AISettings
+    @EnvironmentObject private var history: HistoryStore
+    @EnvironmentObject private var subscriptions: SubscriptionManager
     @State private var investigating: ScanReport?
     @AppStorage("tip.guideDismissed") private var guideTipDismissed = false
     @StateObject private var investigator = Investigator()
@@ -22,6 +24,9 @@ struct DashboardView: View {
                     VStack(spacing: Metrics.spacing + 4) {
                         hero
                         if let report = engine.latest, !engine.isScanning {
+                            ScanSummaryCard(report: report)
+                                .id(report.id)
+                                .transition(.opacity.combined(with: .move(edge: .top)))
                             SummaryChips(report: report)
                                 .transition(.opacity.combined(with: .move(edge: .top)))
                             if report.assessment.level != .secure {
@@ -44,7 +49,7 @@ struct DashboardView: View {
                     .animation(reduceMotion ? nil : .smooth(duration: 0.45), value: engine.isScanning)
                 }
                 .scrollIndicators(.hidden)
-                .refreshable { await engine.runFullScan() }
+                .refreshable { await userScan() }
             }
             .navigationTitle("AI Shield")
             .navigationDestination(for: Finding.self) { FindingDetailView(finding: $0) }
@@ -109,7 +114,7 @@ struct DashboardView: View {
             }
 
             Button {
-                Task { await engine.runFullScan() }
+                Task { await userScan() }
             } label: {
                 Label(engine.isScanning ? "Scanning" : "Scan Now",
                       systemImage: engine.isScanning ? "hourglass" : "dot.radiowaves.left.and.right")
@@ -167,6 +172,20 @@ struct DashboardView: View {
         }
         .padding(14)
         .glassSurface(cornerRadius: Metrics.rowRadius, tint: .blue.opacity(0.08))
+    }
+
+    /// A scan the user started. On Max, a critical result opens an investigation straight away,
+    /// so the most rigorous model is already confirming the attack while the user reads the summary.
+    /// Background scans never do this: they can't spend the customer's money unattended.
+    private func userScan() async {
+        await engine.runFullScan()
+        guard let report = engine.latest, report.assessment.level == .underAttack,
+              subscriptions.isMax, ai.autoInvestigateAttacks,
+              ai.active.isMaxRigor, ai.isReady(ai.active),
+              investigating == nil else { return }
+        investigator.reset()
+        investigating = report
+        investigator.start(.scan(report), settings: ai, history: history)
     }
 
     private func investigateCard(_ report: ScanReport) -> some View {

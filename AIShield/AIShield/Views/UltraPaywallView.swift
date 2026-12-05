@@ -9,7 +9,7 @@ enum AppLinks {
     static let manageSubscriptions = URL(string: "https://apps.apple.com/account/subscriptions")!
 }
 
-/// Free vs Ultra, and the subscription purchase. Built on SubscriptionStoreView so prices,
+/// Free, Ultra and Max, and the subscription purchase. Built on SubscriptionStoreView so prices,
 /// trials, renewal terms and restore are rendered by StoreKit exactly as App Review expects.
 struct UltraPaywallView: View {
     @EnvironmentObject private var subscriptions: SubscriptionManager
@@ -27,19 +27,14 @@ struct UltraPaywallView: View {
                         .glassSurface(cornerRadius: 52, tint: .orange.opacity(0.2))
                         .accessibilityHidden(true)
                     VStack(spacing: 6) {
-                        Text("AI Shield Ultra").font(.largeTitle.bold())
-                        Text("Bring the world's most capable AI models to every investigation.")
+                        Text("Ultra & Max").font(.largeTitle.bold())
+                        Text("Bring the world's most capable AI models to every investigation. Max adds an obsessively rigorous investigator.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                     }
                     PlanComparison()
-                    Label("Ultra lets you connect your own Claude, Gemini, Grok or Apex AI account. That provider bills its AI usage to your account, separately from this subscription. Typical investigations cost a few cents.",
-                          systemImage: "info.circle")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .padding(14)
-                        .glassSurface(cornerRadius: 14)
+                    CostDisclosure()
                 }
                 .padding(.horizontal)
                 .padding(.top, 24)
@@ -60,31 +55,55 @@ struct UltraPaywallView: View {
     }
 }
 
-/// Side-by-side Free and Ultra features, reused by the guide.
+/// Plain-language costs, shown before purchase. Both paid tiers have two parts: the App Store
+/// subscription, and AI usage the customer's own provider bills directly.
+struct CostDisclosure: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("What you'll pay", systemImage: "dollarsign.circle").font(.subheadline.weight(.semibold))
+            Text("**Subscription:** the monthly price shown below, billed by Apple. Cancel anytime in Settings.")
+            Text("**Ultra AI usage:** your Claude, Gemini, Grok or Apex AI account bills each investigation directly, usually a few cents.")
+            Text("**Max AI usage:** Max uses Claude Fable from your Anthropic account. Fable costs $8 per million input tokens, $40 per million output tokens and about $0.01 per web search. Because Max checks everything, a typical investigation costs **$0.50–$4**, sometimes more for complex cases. You set a per-investigation spending cap (default $5), see a live cost estimate while it runs, and can stop anytime.")
+            Text("Set a monthly spending limit in your provider's console too, so you're always in control.")
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .glassSurface(cornerRadius: 14)
+    }
+}
+
+/// Side-by-side Free, Ultra and Max features, reused by the guide.
 struct PlanComparison: View {
     private struct Row: Identifiable {
         let id = UUID()
         let feature: String
-        let free: Bool
-        let ultra: Bool
+        let tier: PlanTier
     }
 
     private let rows: [Row] = [
-        Row(feature: "Network & device attack scans", free: true, ultra: true),
-        Row(feature: "Automatic rescans & alerts", free: true, ultra: true),
-        Row(feature: "Scam message & link checker", free: true, ultra: true),
-        Row(feature: "AI investigations with Apple Intelligence", free: true, ultra: true),
-        Row(feature: "Claude, Gemini, Grok or Apex AI investigators", free: false, ultra: true),
-        Row(feature: "Live web search for known scams (Claude)", free: false, ultra: true),
-        Row(feature: "Longer messages & deeper reports", free: false, ultra: true),
+        Row(feature: "Network & device attack scans", tier: .free),
+        Row(feature: "Scan summary: what was checked & what to do", tier: .free),
+        Row(feature: "Automatic rescans & alerts", tier: .free),
+        Row(feature: "Scam message & link checker", tier: .free),
+        Row(feature: "AI investigations with Apple Intelligence", tier: .free),
+        Row(feature: "Claude, Gemini, Grok or Apex AI investigators", tier: .ultra),
+        Row(feature: "Live web search for known scams (Claude)", tier: .ultra),
+        Row(feature: "Longer messages & deeper reports", tier: .ultra),
+        Row(feature: "Claude Fable, obsessively rigorous mode", tier: .max),
+        Row(feature: "Every claim double-checked, up to 15 web searches", tier: .max),
+        Row(feature: "Auto-investigate detected attacks", tier: .max),
+        Row(feature: "Per-investigation spending cap & live cost", tier: .max),
     ]
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
                 Text("Feature").frame(maxWidth: .infinity, alignment: .leading)
-                Text("Free").frame(width: 54)
-                Text("Ultra").frame(width: 54).foregroundStyle(.orange)
+                Text("Free").frame(width: 44)
+                Text("Ultra").frame(width: 44).foregroundStyle(.orange)
+                Text("Max").frame(width: 44).foregroundStyle(.purple)
             }
             .font(.caption.weight(.bold))
             .foregroundStyle(.secondary)
@@ -94,13 +113,14 @@ struct PlanComparison: View {
                 Divider()
                 HStack {
                     Text(row.feature).font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
-                    mark(row.free).frame(width: 54)
-                    mark(row.ultra).frame(width: 54)
+                    mark(row.tier <= .free).frame(width: 44)
+                    mark(row.tier <= .ultra).frame(width: 44)
+                    mark(true).frame(width: 44)
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(row.feature): \(row.free ? "included free" : "Ultra only")")
+                .accessibilityLabel("\(row.feature): \(row.tier == .free ? "included free" : row.tier == .ultra ? "Ultra and Max" : "Max only")")
             }
         }
         .glassSurface(cornerRadius: Metrics.rowRadius)

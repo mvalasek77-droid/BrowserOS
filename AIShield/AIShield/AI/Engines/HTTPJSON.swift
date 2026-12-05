@@ -4,8 +4,10 @@ import Foundation
 enum HTTPJSON {
     static let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 120
-        config.timeoutIntervalForResource = 300
+        // Max-rigor turns think at length and may run several web searches server-side
+        // before the first byte comes back, so allow long silences.
+        config.timeoutIntervalForRequest = 600
+        config.timeoutIntervalForResource = 900
         config.urlCache = nil
         return URLSession(configuration: config)
     }()
