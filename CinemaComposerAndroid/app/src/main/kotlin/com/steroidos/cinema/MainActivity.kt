@@ -4,18 +4,24 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.steroidos.cinema.editor.EditorScreen
+import com.steroidos.cinema.editor.EditorViewModel
+import com.steroidos.cinema.ui.CinemaTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContent { Boot() }
+        setContent {
+            CinemaTheme {
+                val model: EditorViewModel = viewModel()
+                EditorScreen(model)
+            }
+        }
     }
-}
-
-@Composable
-private fun Boot() {
-    Text("Cinema Composer")
 }

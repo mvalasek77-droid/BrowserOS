@@ -270,35 +270,83 @@ data class MagneticTimeline(
 
     // ── blade ──────────────────────────────────────────────────────────────
 
-    /** Cut at a point. Connected clips follow the half they sit on. */
+    /**
+     * Cut at a point. Connected clips follow the half they sit on.
+     *
+     * Works on a connected clip as well as a storyline one, because Final Cut's
+     * Blade All cuts everything the playhead crosses regardless of lane — a
+     * music bed under four shots gets bladed where the playhead is, not where
+     * the nearest storyline edit happens to be.
+     */
     fun blade(itemId: String, at: RationalTime): MagneticTimeline {
-        val index = requireSpineIndex(itemId)
+        val index = spineIndex(itemId) ?: return bladeConnected(itemId, at)
         val item = spine[index]
         assertUnlocked(item)
 
-        val start = spineStart(index)
-        val cut = at.snapped(rate)
-        val offset = cut - start
-        if (offset.isZero || offset.isNegative || !(offset < item.duration)) {
-            throw EditException("The blade point is outside that clip")
-        }
-
-        val head = item.copy(
-            duration = offset,
-            connected = item.connected.filter { it.offset < offset },
-        )
-        val tail = item.copy(
-            id = TimelineItem.nextId(),
-            duration = item.duration - offset,
-            sourceIn = item.sourceIn + offset,
-            connected = item.connected
-                .filter { !(it.offset < offset) }
-                .map { it.copy(offset = it.offset - offset) },
-        )
+        val (head, tail) = split(item, bladeOffset(item, at, spineStart(index)))
         return copy(spine = spine.toMutableList().also {
             it[index] = head
             it.add(index + 1, tail)
         })
+    }
+
+    private fun bladeConnected(itemId: String, at: RationalTime): MagneticTimeline {
+        val placed = placed(itemId) ?: throw EditException("No item $itemId in this sequence")
+        val item = placed.item
+        assertUnlocked(item)
+
+        val into = bladeOffset(item, at, placed.start)
+        val (head, rawTail) = split(item, into)
+        // The tail hangs off the same anchor, one head-length further along.
+        // A connected clip's offset is measured from its anchor's start, so this
+        // is the original offset plus the cut, not the absolute cut point.
+        val tail = rawTail.copy(offset = item.offset + into)
+
+        var found = false
+        fun walk(parent: TimelineItem): TimelineItem {
+            if (parent.connected.isEmpty()) return parent
+            if (parent.connected.none { it.id == itemId }) {
+                return parent.copy(connected = parent.connected.map { walk(it) })
+            }
+            found = true
+            return parent.copy(connected = parent.connected.flatMap { child ->
+                if (child.id == itemId) listOf(head, tail) else listOf(walk(child))
+            })
+        }
+
+        val next = copy(spine = spine.map { walk(it) })
+        if (!found) throw EditException("No item $itemId in this sequence")
+        return next
+    }
+
+    /** How far into the clip the blade lands, or a refusal if it misses. */
+    private fun bladeOffset(
+        item: TimelineItem,
+        at: RationalTime,
+        itemStart: RationalTime,
+    ): RationalTime {
+        val offset = at.snapped(rate) - itemStart
+        if (offset.isZero || offset.isNegative || !(offset < item.duration)) {
+            throw EditException("The blade point is outside that clip")
+        }
+        return offset
+    }
+
+    /** One clip into two at an offset, each keeping the attachments it covers. */
+    private fun split(item: TimelineItem, at: RationalTime): Pair<TimelineItem, TimelineItem> {
+        val head = item.copy(
+            duration = at,
+            connected = item.connected.filter { it.offset < at },
+        )
+        val tail = item.copy(
+            id = TimelineItem.nextId(),
+            duration = item.duration - at,
+            sourceIn = item.sourceIn + at,
+            connected = item.connected
+                .filter { !(it.offset < at) }
+                .map { it.copy(offset = it.offset - at) },
+        )
+        return Pair(head, tail)
     }
 
     // ── removing ─────────────────────────────────────────────────────────

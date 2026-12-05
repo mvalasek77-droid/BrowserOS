@@ -23,6 +23,10 @@ android {
     }
 
     buildFeatures { compose = true }
+
+    // The editor's logic is plain Kotlin, so it is tested on the JVM rather
+    // than on a device: no emulator in the loop, and the suite runs in seconds.
+    testOptions { unitTests.isReturnDefaultValues = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -41,4 +45,9 @@ dependencies {
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
     // Play Billing — the counterpart of StoreKit 2.
     implementation("com.android.billingclient:billing-ktx:7.1.1")
+
+    // The editor's logic is tested on the JVM. kotlin("test") carries no
+    // version under the Android plugin, unlike the JVM one, so name it.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.0.21")
 }

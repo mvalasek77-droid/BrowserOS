@@ -333,4 +333,91 @@ class MagneticTimelineTest {
         assertEquals(secs(8.0), before.duration, "the original must be untouched")
         assertEquals(secs(7.0), after.duration)
     }
+
+    // ── blading across lanes ───────────────────────────────────────────────
+
+    /**
+     * Final Cut's Blade All cuts everything the playhead crosses, whatever lane
+     * it is on. A music bed running under four shots has to be cuttable where
+     * the playhead is, not only at a storyline edit.
+     */
+    @Test
+    fun `a connected clip can be bladed`() {
+        val rate = FrameRate.FPS_24
+        fun at(seconds: Double) = RationalTime.ofSeconds(seconds, rate)
+
+        val music = TimelineItem(
+            id = "music",
+            name = "Score",
+            content = ItemContent.Media(
+                MediaRef("a-music", "score.wav", null, at(30.0),
+                         hasVideo = false, hasAudio = true)
+            ),
+            duration = at(10.0),
+            lane = -1,
+            offset = at(1.0),
+            role = Role.MUSIC,
+        )
+        val shot = TimelineItem(
+            id = "shot",
+            name = "Shot",
+            content = ItemContent.Media(MediaRef("a-shot", "shot.mp4", null, at(20.0))),
+            duration = at(12.0),
+            connected = listOf(music),
+        )
+        val timeline = MagneticTimeline(spine = listOf(shot))
+
+        // The music starts at 1s and runs to 11s; cut it at 4s.
+        val bladed = timeline.blade("music", at(4.0))
+
+        val pieces = bladed.placedItems.filter { it.lane == -1 }.sortedBy { it.start.seconds }
+        assertEquals(2, pieces.size, "the connected clip did not split in two")
+
+        assertEquals(1.0, pieces[0].start.seconds, 1e-9)
+        assertEquals(4.0, pieces[0].end.seconds, 1e-9)
+        assertEquals(4.0, pieces[1].start.seconds, 1e-9)
+        assertEquals(11.0, pieces[1].end.seconds, 1e-9)
+
+        // The source carries on across the cut rather than restarting.
+        assertEquals(
+            pieces[0].item.sourceIn.seconds + pieces[0].item.duration.seconds,
+            pieces[1].item.sourceIn.seconds,
+            1e-9,
+        )
+        // The storyline is untouched.
+        assertEquals(1, bladed.spine.size)
+        assertEquals(12.0, bladed.duration.seconds, 1e-9)
+    }
+
+    @Test
+    fun `blading a connected clip outside its own span is refused`() {
+        val rate = FrameRate.FPS_24
+        fun at(seconds: Double) = RationalTime.ofSeconds(seconds, rate)
+
+        val music = TimelineItem(
+            id = "music", name = "Score",
+            content = ItemContent.Media(
+                MediaRef("a-music", "score.wav", null, at(30.0), hasVideo = false, hasAudio = true)
+            ),
+            duration = at(2.0), lane = -1, offset = at(1.0), role = Role.MUSIC,
+        )
+        val shot = TimelineItem(
+            id = "shot", name = "Shot",
+            content = ItemContent.Media(MediaRef("a-shot", "shot.mp4", null, at(20.0))),
+            duration = at(12.0), connected = listOf(music),
+        )
+        val timeline = MagneticTimeline(spine = listOf(shot))
+
+        // The music ends at 3s. A blade at 8s crosses the shot, not the music.
+        assertFailsWith<EditException> { timeline.blade("music", at(8.0)) }
+    }
+
+    @Test
+    fun `blading an item that is in no lane at all still fails clearly`() {
+        val timeline = MagneticTimeline(spine = listOf(clip("a", 4.0)))
+        val error = assertFailsWith<EditException> {
+            timeline.blade("nothing-like-this", RationalTime.ofSeconds(1.0, timeline.rate))
+        }
+        assertTrue(error.message!!.contains("nothing-like-this"), error.message!!)
+    }
 }
