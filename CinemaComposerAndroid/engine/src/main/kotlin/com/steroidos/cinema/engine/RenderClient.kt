@@ -1,17 +1,5 @@
 package com.steroidos.cinema.engine
 
-import io.ktor.client.HttpClient
-import io.ktor.client.plugins.HttpTimeout
-import io.ktor.client.request.header
-import io.ktor.client.request.request
-import io.ktor.client.request.setBody
-import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.readRawBytes
-import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpMethod
-import io.ktor.http.Url
-import io.ktor.http.contentType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -22,9 +10,13 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import okio.FileSystem
-import okio.Path
-import okio.Path.Companion.toPath
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.File
+import java.util.concurrent.TimeUnit
 import kotlin.math.ceil
 import kotlin.math.max
 
@@ -49,51 +41,25 @@ data class VendorTool(
     fun estimatedCost(seconds: Double): Double = seconds * ratePerSecond
 }
 
-/**
- * Where generated footage lands.
- *
- * Built on okio rather than `java.io.File` so the same store works on Android's
- * `filesDir` and on iOS's Application Support directory. Each platform passes
- * its own root; nothing here assumes one.
- */
-class MediaStore internal constructor(
-    private val root: Path,
-    private val fileSystem: FileSystem = FileSystem.SYSTEM,
-) {
+/** Where generated footage lands. The app passes its own `filesDir`. */
+class MediaStore(private val root: File) {
 
-    /**
-     * The constructor the apps use. Both platforms have a directory path to
-     * hand — Android's `filesDir`, iOS's Application Support — and neither can
-     * build an okio Path conveniently, Swift least of all.
-     *
-     * The Path constructor is internal deliberately. okio is an implementation
-     * detail, and anything in the public API would have to be exported into the
-     * iOS framework's headers, putting a filesystem library in front of Swift
-     * for no gain.
-     */
-    constructor(rootPath: String) : this(rootPath.toPath(), FileSystem.SYSTEM)
+    init { root.mkdirs() }
 
-    init { fileSystem.createDirectories(root) }
-
-    internal fun fileFor(shotId: String, take: Int, extension: String): Path {
+    fun fileFor(shotId: String, take: Int, extension: String): File {
         val safe = shotId.replace(Regex("[/\\\\:*?\"<>|# ]"), "_")
         val ext = extension.ifEmpty { "mp4" }
-        return root / "$safe-take$take.$ext"
-    }
-
-    internal fun write(path: Path, bytes: ByteArray) {
-        fileSystem.write(path) { write(bytes) }
+        return File(root, "$safe-take$take.$ext")
     }
 
     fun inventory(): Pair<Int, Long> {
-        val files = fileSystem.listOrNull(root).orEmpty()
-            .filter { fileSystem.metadataOrNull(it)?.isRegularFile == true }
-        return Pair(files.size, files.sumOf { fileSystem.metadataOrNull(it)?.size ?: 0L })
+        val files = root.listFiles()?.filter { it.isFile } ?: emptyList()
+        return Pair(files.size, files.sumOf { it.length() })
     }
 
-    internal companion object {
+    companion object {
         /** Best guess at a file extension from the URL or the content type. */
-        internal fun extensionFor(url: String?, contentType: String?): String {
+        fun extensionFor(url: String?, contentType: String?): String {
             val fromUrl = url?.substringAfterLast('.', "")?.substringBefore('?') ?: ""
             if (fromUrl.isNotEmpty() && fromUrl.length <= 5) return fromUrl
             val ct = contentType?.lowercase() ?: return "mp4"
@@ -110,13 +76,18 @@ class MediaStore internal constructor(
         }
 
         /**
-         * A `file://` URL for the timeline to point at, percent-encoded, because
-         * `AVAsset` on iOS and `MediaItem` on Android both take a URL and both
-         * choke on a raw space in one.
+         * A `file://` URL for the timeline to point at.
+         *
+         * Not `File.toURI()`, which yields the single-slash `file:/path` form.
+         * ExoPlayer and MediaMetadataRetriever both want an authority-form URL,
+         * and a raw space in one makes `MediaItem.fromUri` fail at prepare time
+         * rather than at parse time — which surfaces as a clip that silently
+         * refuses to play. Encoding is per UTF-8 byte, so non-ASCII becomes
+         * `%C3%B6` rather than `%F6`.
          */
-        internal fun fileUrl(path: Path): String {
+        fun fileUrl(file: File): String {
             val encoded = buildString {
-                for (byte in path.toString().encodeToByteArray()) {
+                for (byte in file.absolutePath.encodeToByteArray()) {
                     val c = byte.toInt().toChar()
                     if (byte >= 0 && (c.isLetterOrDigit() || c in "-._~/")) {
                         append(c)
@@ -131,17 +102,6 @@ class MediaStore internal constructor(
     }
 }
 
-/** The platform's HTTP client: OkHttp on JVM and Android, NSURLSession on iOS. */
-internal fun defaultHttpClient(): HttpClient = HttpClient {
-    // Statuses are read rather than thrown on, because a 4xx body often carries
-    // the vendor's own explanation and that is what belongs in the error.
-    expectSuccess = false
-    install(HttpTimeout) {
-        connectTimeoutMillis = 30_000
-        requestTimeoutMillis = 120_000
-    }
-}
-
 /**
  * Drives an asynchronous video generator all the way to a file.
  *
@@ -152,45 +112,26 @@ internal fun defaultHttpClient(): HttpClient = HttpClient {
  *
  * A tool with no job protocol is treated as synchronous, which is right for
  * speech APIs that return audio inline.
- *
- * Shared code: Ktor supplies HTTP and okio the filesystem, so iOS and Android
- * run this same state machine rather than two that drift apart.
  */
 class RenderClient private constructor(
     private val mediaStore: MediaStore,
-    private val http: HttpClient,
+    private val client: OkHttpClient,
     /** Scales every poll interval. Tests set it small; the app leaves it at 1. */
     private val pollScale: Double,
 ) {
 
-    /** The constructor the apps use. */
-    constructor(mediaStore: MediaStore) : this(mediaStore, defaultHttpClient(), 1.0)
-
-    internal companion object {
-        /**
-         * Test seam. Both parameters are kept out of the public API on purpose:
-         * the Ktor engine because exporting it would put an HTTP library in the
-         * iOS framework's headers, and pollScale because an app that set it to
-         * zero would poll a vendor as fast as the network allowed.
-         */
-        internal fun forTesting(
-            mediaStore: MediaStore,
-            pollScale: Double,
-            http: HttpClient = defaultHttpClient(),
-        ) = RenderClient(mediaStore, http, pollScale)
-    }
+    constructor(
+        mediaStore: MediaStore,
+        client: OkHttpClient = defaultClient(),
+    ) : this(mediaStore, client, 1.0)
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    // CancellationException is listed alongside RenderError because this is a
-    // suspend function: Swift sees it as `async throws`, and cancelling that
-    // task raises the Kotlin cancellation through the same bridge.
-    @Throws(RenderError::class, CancellationException::class)
     suspend fun render(
         tool: VendorTool,
         target: RenderTarget,
         apiKey: String?,
-    ): RenderOutput {
+    ): RenderOutput = withContext(Dispatchers.IO) {
         if (!tool.canCallLive) throw RenderError.NotCallable(tool.id)
         if (tool.requiresKey && apiKey.isNullOrEmpty()) {
             throw RenderError.MissingKey(tool.keyRef ?: tool.vendor)
@@ -199,37 +140,46 @@ class RenderClient private constructor(
         val headers = tool.headers.mapValues { fillFor(it.value, tool, target, apiKey) }
         val submitted = submit(tool, target, apiKey, headers)
 
-        val job = tool.jobProtocol ?: return storeInline(submitted, target)
+        val job = tool.jobProtocol
+            ?: return@withContext storeInline(submitted, target)
 
         val jobId = JsonPath.string(job.jobIdPath, submitted.tree)
             ?.takeIf { it.isNotEmpty() }
             ?: throw RenderError.BadJobResponse("no job id at \"${job.jobIdPath}\"")
 
         val resultUrl = poll(job, jobId, tool, target, apiKey, headers)
-        return download(resultUrl, tool, target, headers)
+        download(resultUrl, tool, target, headers)
     }
 
     // ── submit ─────────────────────────────────────────────────────────────
 
-    private class Reply(val bytes: ByteArray, val contentType: String?, val tree: Any?)
+    private class Submitted(val bytes: ByteArray, val contentType: String?, val tree: Any?)
 
-    private suspend fun submit(
+    private fun submit(
         tool: VendorTool,
         target: RenderTarget,
         apiKey: String?,
         headers: Map<String, String>,
-    ): Reply {
+    ): Submitted {
         val url = fillFor(tool.endpoint!!, tool, target, apiKey)
-        val method = HttpMethod.parse(tool.method.uppercase())
+        val builder = Request.Builder().url(url)
+        headers.forEach { (k, v) -> builder.header(k, v) }
 
-        val body = if (method != HttpMethod.Get) {
+        if (tool.method.uppercase() != "GET") {
             val raw = (if (tool.body.isEmpty()) {
                 mapOf("prompt" to "{{prompt}}", "duration_seconds" to "{{units}}")
             } else tool.body).mapValues { fillFor(it.value, tool, target, apiKey) }
-            encode(TemplateFiller.typedBody(raw))
-        } else null
+            val payload = encode(TemplateFiller.typedBody(raw))
+            builder.header("Content-Type", "application/json")
+            builder.method(
+                tool.method.uppercase(),
+                payload.toRequestBody("application/json".toMediaType()),
+            )
+        }
 
-        return execute(url, method, headers, body, apiKey)
+        val (bytes, contentType) = execute(builder.build(), apiKey)
+        val tree = runCatching { toAny(json.parseToJsonElement(bytes.decodeToString())) }.getOrNull()
+        return Submitted(bytes, contentType, tree)
     }
 
     // ── poll ───────────────────────────────────────────────────────────────
@@ -243,10 +193,12 @@ class RenderClient private constructor(
         headers: Map<String, String>,
     ): String {
         // Counted in the vendor's own poll intervals rather than off a wall
-        // clock. That keeps the number of polls before giving up identical
-        // whatever `pollScale` is, so a test can run the real state machine
-        // fast instead of racing real milliseconds, and it needs no clock —
-        // `System.currentTimeMillis` has no common-code equivalent anyway.
+        // clock, so the number of attempts before giving up is identical
+        // whatever `pollScale` is. The previous version compared
+        // currentTimeMillis against a deadline, which under `runTest` meant the
+        // test only terminated because the real HTTP calls happened to burn
+        // real milliseconds while the delays were skipped — it was racing the
+        // clock rather than exercising the state machine.
         val attempts = max(1, ceil(job.timeoutSeconds / max(job.pollSeconds, 0.001)).toInt())
         val intervalMs = (job.pollSeconds * pollScale * 1000).toLong().coerceAtLeast(1)
 
@@ -254,8 +206,12 @@ class RenderClient private constructor(
             delay(intervalMs)
 
             val url = fillFor(job.statusEndpoint, tool, target, apiKey, jobId)
-            val reply = execute(url, HttpMethod.parse(job.statusMethod.uppercase()), headers, null, apiKey)
-            val tree = reply.tree ?: throw RenderError.BadJobResponse("status reply was not JSON")
+            val builder = Request.Builder().url(url).method(job.statusMethod.uppercase(), null)
+            headers.forEach { (k, v) -> builder.header(k, v) }
+
+            val (bytes, _) = execute(builder.build(), apiKey)
+            val tree = runCatching { toAny(json.parseToJsonElement(bytes.decodeToString())) }
+                .getOrNull() ?: throw RenderError.BadJobResponse("status reply was not JSON")
 
             val state = JsonPath.string(job.statusPath, tree)
                 ?: throw RenderError.BadJobResponse("no status at \"${job.statusPath}\"")
@@ -275,90 +231,75 @@ class RenderClient private constructor(
 
     // ── download ───────────────────────────────────────────────────────────
 
-    private suspend fun download(
+    private fun download(
         url: String,
         tool: VendorTool,
         target: RenderTarget,
         headers: Map<String, String>,
     ): RenderOutput {
+        val builder = Request.Builder().url(url)
         // Result URLs are usually pre-signed and reject an auth header, so only
         // send one when the vendor serves the file from its own API host.
         val sameHost = runCatching {
-            Url(url).host == tool.endpoint?.let { Url(it).host }
+            url.toHttpUrlOrNull()?.host == tool.endpoint?.toHttpUrlOrNull()?.host
         }.getOrDefault(false)
+        if (sameHost) headers.forEach { (k, v) -> builder.header(k, v) }
 
-        val reply = execute(url, HttpMethod.Get, if (sameHost) headers else emptyMap(), null, null)
-
-        val extension = MediaStore.extensionFor(url, reply.contentType)
+        val (bytes, contentType) = execute(builder.build(), null)
+        val extension = MediaStore.extensionFor(url, contentType)
         val destination = mediaStore.fileFor(target.id, target.take, extension)
-        withContext(Dispatchers.Default) { mediaStore.write(destination, reply.bytes) }
+        destination.writeBytes(bytes)
 
         return RenderOutput(
             targetId = target.id,
             remoteUrl = url,
             localUrl = MediaStore.fileUrl(destination),
-            bytes = reply.bytes.size.toLong(),
+            bytes = bytes.size.toLong(),
             simulated = false,
         )
     }
 
     /** A synchronous vendor handed the bytes back directly. */
-    private suspend fun storeInline(reply: Reply, target: RenderTarget): RenderOutput {
+    private fun storeInline(submitted: Submitted, target: RenderTarget): RenderOutput {
         // A JSON reply from a synchronous tool is an answer, not media — a
         // script pass or a QC verdict. Only keep something that is a file.
-        val looksLikeMedia = reply.contentType?.contains("json", ignoreCase = true) != true
+        val looksLikeMedia = submitted.contentType?.contains("json", ignoreCase = true) != true
         var local: String? = null
-        if (looksLikeMedia && reply.bytes.isNotEmpty()) {
-            val extension = MediaStore.extensionFor(null, reply.contentType)
+        if (looksLikeMedia && submitted.bytes.isNotEmpty()) {
+            val extension = MediaStore.extensionFor(null, submitted.contentType)
             val destination = mediaStore.fileFor(target.id, target.take, extension)
-            withContext(Dispatchers.Default) { mediaStore.write(destination, reply.bytes) }
+            destination.writeBytes(submitted.bytes)
             local = MediaStore.fileUrl(destination)
         }
         return RenderOutput(
             targetId = target.id,
             localUrl = local,
-            bytes = reply.bytes.size.toLong(),
+            bytes = submitted.bytes.size.toLong(),
             simulated = false,
         )
     }
 
     // ── plumbing ───────────────────────────────────────────────────────────
 
-    private suspend fun execute(
-        url: String,
-        method: HttpMethod,
-        headers: Map<String, String>,
-        body: String?,
-        apiKey: String?,
-    ): Reply {
-        val response: HttpResponse = try {
-            http.request(url) {
-                this.method = method
-                headers.forEach { (k, v) -> header(k, v) }
-                if (body != null) {
-                    contentType(ContentType.Application.Json)
-                    setBody(body)
-                }
-            }
+    private fun execute(request: Request, apiKey: String?): Pair<ByteArray, String?> {
+        val response = try {
+            client.newCall(request).execute()
         } catch (cancelled: CancellationException) {
-            // Never swallowed into Transport: a cancelled render must stay
-            // cancelled, or the conductor reads it as a failed shot and retries
-            // one the user just stopped paying for.
+            // Never mapped to Transport. runCatching used to swallow this along
+            // with everything else, so a render the user had just stopped came
+            // back looking like a failed shot the conductor should retry —
+            // spending money on work that was deliberately cancelled.
             throw cancelled
         } catch (failure: Throwable) {
             throw RenderError.Transport(redact(failure.message ?: "transport failed", apiKey))
         }
-
-        val bytes = response.readRawBytes()
-        if (response.status.value !in 200..299) {
-            throw RenderError.Http(
-                response.status.value,
-                redact(bytes.decodeToString().take(400), apiKey),
-            )
+        response.use {
+            val bytes = it.body?.bytes() ?: ByteArray(0)
+            if (!it.isSuccessful) {
+                throw RenderError.Http(it.code, redact(bytes.decodeToString().take(400), apiKey))
+            }
+            return Pair(bytes, it.header("Content-Type"))
         }
-        val contentType = response.headers[HttpHeaders.ContentType]
-        val tree = runCatching { toAny(json.parseToJsonElement(bytes.decodeToString())) }.getOrNull()
-        return Reply(bytes, contentType, tree)
     }
 
     private fun fillFor(
@@ -404,5 +345,22 @@ class RenderClient private constructor(
                 ?: element.content
         is JsonObject -> element.mapValues { toAny(it.value) }
         is JsonArray -> element.map { toAny(it) }
+    }
+
+    internal companion object {
+        /**
+         * Test seam. `pollScale` stays out of the public API: an app that set it
+         * to zero would poll a vendor as fast as the network allowed.
+         */
+        internal fun forTesting(
+            mediaStore: MediaStore,
+            pollScale: Double,
+            client: OkHttpClient = defaultClient(),
+        ) = RenderClient(mediaStore, client, pollScale)
+
+        private fun defaultClient() = OkHttpClient.Builder()
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(120, TimeUnit.SECONDS)
+            .build()
     }
 }

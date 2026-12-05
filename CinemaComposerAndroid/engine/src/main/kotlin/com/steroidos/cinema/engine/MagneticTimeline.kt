@@ -130,13 +130,8 @@ data class PlacedItem(
 
 /**
  * Why an edit was refused — a locked clip, a blade outside the clip, a trim
- * with no handle left.
- *
- * Every public edit that can raise this is marked `@Throws`. That is not
- * decoration: Kotlin/Native only bridges an exception to Swift as a catchable
- * error when the function is annotated, and without it the exception reaches
- * the Swift runtime as an unhandled one and terminates the app. A refused trim
- * is routine in an editor, so crashing on one would be severe.
+ * with no handle left. All of these are routine in an editor, so the UI reports
+ * them rather than treating them as faults.
  */
 class EditException(message: String) : Exception(message)
 
@@ -245,7 +240,6 @@ data class MagneticTimeline(
 
     // ── assembly edits ─────────────────────────────────────────────────────
 
-    @Throws(EditException::class)
     fun append(item: TimelineItem): MagneticTimeline {
         if (item.duration.isZero || item.duration.isNegative) {
             throw EditException("A clip needs a positive duration")
@@ -256,7 +250,6 @@ data class MagneticTimeline(
     }
 
     /** Attach a clip to whatever the storyline shows at that moment. */
-    @Throws(EditException::class)
     fun connect(item: TimelineItem, at: RationalTime, lane: Int): MagneticTimeline {
         if (lane == 0) throw EditException("Lane 0 is the primary storyline — connect above or below it")
         if (item.duration.isZero || item.duration.isNegative) {
@@ -278,7 +271,6 @@ data class MagneticTimeline(
     // ── blade ──────────────────────────────────────────────────────────────
 
     /** Cut at a point. Connected clips follow the half they sit on. */
-    @Throws(EditException::class)
     fun blade(itemId: String, at: RationalTime): MagneticTimeline {
         val index = requireSpineIndex(itemId)
         val item = spine[index]
@@ -312,7 +304,6 @@ data class MagneticTimeline(
     // ── removing ─────────────────────────────────────────────────────────
 
     /** Remove and close the gap. Connected clips go with their anchor. */
-    @Throws(EditException::class)
     fun rippleDelete(itemId: String): MagneticTimeline {
         val index = requireSpineIndex(itemId)
         assertUnlocked(spine[index])
@@ -320,7 +311,6 @@ data class MagneticTimeline(
     }
 
     /** Remove but hold the time — the clip becomes a gap, so nothing desyncs. */
-    @Throws(EditException::class)
     fun lift(itemId: String): MagneticTimeline {
         val index = requireSpineIndex(itemId)
         val removed = spine[index]
@@ -336,7 +326,6 @@ data class MagneticTimeline(
      * Ripple: move one edge and let everything downstream slide. The length of
      * the sequence changes.
      */
-    @Throws(EditException::class)
     fun rippleTrim(itemId: String, edge: EditEdge, by: RationalTime): MagneticTimeline {
         val index = requireSpineIndex(itemId)
         val current = spine[index]
@@ -376,7 +365,6 @@ data class MagneticTimeline(
     }
 
     /** Roll: move the edit point between two neighbours. Length unchanged. */
-    @Throws(EditException::class)
     fun roll(leftItemId: String, by: RationalTime): MagneticTimeline {
         val index = requireSpineIndex(leftItemId)
         if (index + 1 >= spine.size) throw EditException("There is no media left to trim into")
@@ -402,7 +390,6 @@ data class MagneticTimeline(
     }
 
     /** Slip: change which piece of the source plays. Nothing else notices. */
-    @Throws(EditException::class)
     fun slip(itemId: String, by: RationalTime): MagneticTimeline {
         val index = requireSpineIndex(itemId)
         val current = spine[index]
@@ -421,7 +408,6 @@ data class MagneticTimeline(
     }
 
     /** Slide: move a clip along while its neighbours absorb the difference. */
-    @Throws(EditException::class)
     fun slide(itemId: String, by: RationalTime): MagneticTimeline {
         val index = requireSpineIndex(itemId)
         if (index == 0 || index + 1 >= spine.size) {
@@ -450,7 +436,6 @@ data class MagneticTimeline(
 
     // ── takes ──────────────────────────────────────────────────────────────
 
-    @Throws(EditException::class)
     fun addTake(take: Take, itemId: String, select: Boolean = true): MagneticTimeline =
         mapItem(itemId) { item ->
             val audition = item.audition ?: Audition()
@@ -464,7 +449,6 @@ data class MagneticTimeline(
         }
 
     /** Choosing a take has to change the picture, not just the price. */
-    @Throws(EditException::class)
     fun selectTake(takeId: String, itemId: String): MagneticTimeline {
         val existing = item(itemId) ?: throw EditException("No item $itemId in this sequence")
         val take = existing.audition?.alternatives?.firstOrNull { it.id == takeId }

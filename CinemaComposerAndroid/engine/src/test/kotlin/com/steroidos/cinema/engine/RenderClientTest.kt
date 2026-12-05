@@ -5,7 +5,6 @@ import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
-import okio.Path.Companion.toPath
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
@@ -45,7 +44,7 @@ class RenderClientTest {
         polls = 0
         requests.clear()
         mediaRoot = Files.createTempDirectory("ccp-media").toFile()
-        store = MediaStore(mediaRoot.absolutePath.toPath())
+        store = MediaStore(mediaRoot)
         // pollScale keeps the test fast without changing the state machine.
         client = RenderClient.forTesting(store, pollScale = 0.002)
 

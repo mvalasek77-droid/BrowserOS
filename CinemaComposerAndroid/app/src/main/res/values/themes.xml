@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose draws everything, so the platform theme only has to get out of
+         the way: no action bar, and a dark window background so there is no
+         white flash before the first frame. An editor is used in the dark. -->
+    <style name="Theme.CinemaComposer" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0B0D10</item>
+        <item name="android:statusBarColor">#0B0D10</item>
+        <item name="android:navigationBarColor">#0B0D10</item>
+    </style>
+</resources>
