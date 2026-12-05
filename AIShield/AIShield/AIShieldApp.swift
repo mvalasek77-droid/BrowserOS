@@ -8,6 +8,10 @@ struct AIShieldApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        if ProcessInfo.processInfo.arguments.contains("-UITestReset") {
+            UserDefaults.standard.removeObject(forKey: "hasCompletedOnboarding")
+            HistoryStore().clear()
+        }
         let store = HistoryStore()
         _history = StateObject(wrappedValue: store)
         _engine = StateObject(wrappedValue: ScanEngine(history: store))
@@ -22,8 +26,10 @@ struct AIShieldApp: App {
                 .environmentObject(watcher)
                 .task {
                     watcher.start(engine: engine)
-                    _ = await AlertService.shared.requestAuthorization()
-                    if engine.latest == nil { await engine.runFullScan() }
+                    // First launch scans when onboarding finishes; afterwards, refresh a stale result on open.
+                    let onboarded = UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
+                    let stale = engine.latest.map { Date().timeIntervalSince($0.date) > 6 * 3600 } ?? true
+                    if onboarded && stale { await engine.runFullScan() }
                 }
         }
         .onChange(of: scenePhase) { _, phase in

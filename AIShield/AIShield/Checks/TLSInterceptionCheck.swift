@@ -26,7 +26,10 @@ struct TLSInterceptionCheck: SecurityCheck {
         let session = Probe.makeSession(timeout: 8)
         defer { session.finishTasksAndInvalidate() }
 
-        var request = URLRequest(url: URL(string: "https://\(host)/")!)
+        guard let url = URL(string: "https://\(host)/") else {
+            return TLSObservation(host: host, chainSubjects: [], trusted: false, error: "Invalid host", certificateFailure: false)
+        }
+        var request = URLRequest(url: url)
         request.httpMethod = "HEAD"
 
         do {

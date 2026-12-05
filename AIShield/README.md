@@ -20,13 +20,23 @@ The scan results add up to an overall verdict: **No attack detected**, **Elevate
 
 **Privacy:** nothing is uploaded. The only network traffic is the probe connections listed above. Scanned messages never leave the device.
 
+## Design
+
+- **Liquid Glass on iOS 26:** cards, chips and buttons use `glassEffect`, `GlassEffectContainer` and the glass button styles, and the tab bar minimizes on scroll. On iOS 17–18 they fall back to thin material with a hairline highlight. Reduce Transparency is respected automatically.
+- **Depth:** a slowly drifting ambient background takes its colour from the current threat level (Core Animation layer offsets, no per-frame redraw). Turned off under Reduce Motion.
+- **Motion:** spring-animated protection gauge, radar sweep while scanning, numeric and symbol content transitions, and press feedback on rows. Every effect checks Reduce Motion.
+- **Haptics:** result-specific feedback (success, warning or error) after each scan and message analysis, plus selection ticks on tabs, onboarding pages and toggles.
+- **Accessibility:** VoiceOver labels, values and hints on every row and gauge; a spoken announcement when a scan completes; Dynamic Type throughout (the gauge scales with `@ScaledMetric`); header traits on sections.
+- **Dark mode:** semantic colours plus a dedicated dark ambient background.
+- **Onboarding:** three pages; notification permission is requested on the last page, not at launch.
+
 ## Limits (be honest with users)
 
 iOS sandboxing means **no App Store app can** capture other apps' traffic, read call audio, list installed configuration profiles or trusted roots, or see other processes. AI Shield detects the *observable traces* an attack leaves: forged certificates, rewritten DNS, proxies, injected content, jailbreak/instrumentation artifacts. A clean result is reassurance, not a guarantee. Corporate devices with SSL inspection will (correctly) be flagged as intercepted.
 
 ## Build
 
-Requirements: macOS with Xcode 16+, iOS 17+ device or simulator, [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Requirements: macOS with **Xcode 26+** (needed for the Liquid Glass APIs), iOS 17+ device or simulator, [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
 cd AIShield
@@ -46,7 +56,9 @@ cd AIShield
 swift test              # macOS or Linux, uses Package.swift
 ```
 
-or in Xcode with ⌘U (the `AIShieldTests` target runs the same tests).
+or in Xcode with ⌘U. That runs the same unit tests (`AIShieldTests`) plus UI tests (`AIShieldUITests`) that go through onboarding → first scan → finding details, the message check flow, and History/Settings on a simulator. The UI tests use the real network, so allow about a minute.
+
+Before shipping, also check: Accessibility Inspector audit, the largest Dynamic Type size (AX5), Reduce Motion / Reduce Transparency on, light and dark mode, an iPhone SE-sized screen, an IPv6-only network (Network Link Conditioner / NAT64 hotspot from macOS), and a background refresh triggered from Xcode (`Debug > Simulate Background Fetch`).
 
 ### Trying the detectors
 
@@ -68,8 +80,10 @@ AIShield/
 │   │   └── MessageThreatAnalyzer.swift, URLThreatAnalyzer.swift
 │   ├── Checks/                 iOS probes (TLS, DNS, proxy, HTTP, path, device)
 │   ├── Services/               ScanEngine, NetworkWatcher, BackgroundScanner, alerts, history
-│   └── Views/                  SwiftUI: Dashboard, Check Message, History, Settings
-└── Tests/AIShieldCoreTests/
+│   └── Views/                  SwiftUI: DesignSystem (glass), Onboarding, Dashboard, Check Message, History, Settings
+└── Tests/
+    ├── AIShieldCoreTests/      Unit, edge-case and performance tests
+    └── AIShieldUITests/        End-to-end flows
 ```
 
 ## Ideas for next steps

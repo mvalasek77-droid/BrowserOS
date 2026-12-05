@@ -5,7 +5,7 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
   developmentLanguage: en
-  xcodeVersion: "16.0"
+  xcodeVersion: "26.0"
 
 targets:
   AIShield:
@@ -44,15 +44,31 @@ targets:
         SWIFT_VERSION: "5.9"
         DEVELOPMENT_TEAM: UDM4W27W9V
 
+  AIShieldUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Tests/AIShieldUITests
+    dependencies:
+      - target: AIShield
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_VERSION: "5.9"
+        DEVELOPMENT_TEAM: UDM4W27W9V
+        TEST_TARGET_NAME: AIShield
+
 schemes:
   AIShield:
     build:
       targets:
         AIShield: all
         AIShieldTests: [test]
+        AIShieldUITests: [test]
     test:
       targets:
         - AIShieldTests
+        - AIShieldUITests
     run:
       config: Debug
       executable: AIShield

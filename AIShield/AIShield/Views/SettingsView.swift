@@ -5,14 +5,22 @@ struct SettingsView: View {
     @AppStorage(AppSettings.monitorNetworkChanges) private var monitorNetworkChanges = true
     @AppStorage(AppSettings.backgroundScans) private var backgroundScans = true
 
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("Rescan when network changes", isOn: $monitorNetworkChanges)
-                    Toggle("Background checks", isOn: $backgroundScans)
+                    Toggle(isOn: $monitorNetworkChanges) {
+                        Label("Rescan when network changes", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                    Toggle(isOn: $backgroundScans) {
+                        Label("Background checks", systemImage: "moon.stars")
+                    }
                         .onChange(of: backgroundScans) { _, _ in BackgroundScanner.schedule() }
-                    Toggle("Alert me about new threats", isOn: $alertsEnabled)
+                    Toggle(isOn: $alertsEnabled) {
+                        Label("Alert me about new threats", systemImage: "bell.badge")
+                    }
                 } header: {
                     Text("Monitoring")
                 } footer: {
@@ -41,10 +49,14 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Button("Show Introduction Again") { hasCompletedOnboarding = false }
                     LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–")
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(AmbientBackground(tint: .accentColor))
             .navigationTitle("Settings")
+            .sensoryFeedback(.selection, trigger: [alertsEnabled, monitorNetworkChanges, backgroundScans])
         }
     }
 

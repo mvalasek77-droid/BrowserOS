@@ -20,6 +20,11 @@ final class HistoryStore: ObservableObject {
         save()
     }
 
+    func delete(at offsets: IndexSet) {
+        reports.remove(atOffsets: offsets)
+        save()
+    }
+
     func clear() {
         reports = []
         save()

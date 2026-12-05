@@ -131,7 +131,7 @@ enum URLThreatAnalyzer {
             signals.append(URLSignal(reason: "Not encrypted (http://)", weight: 10))
         }
         let pathAndQuery = ((components?.path ?? "") + "?" + (components?.query ?? "")).lowercased()
-        let hostLabels = host.replacingOccurrences(of: registrable, with: "")
+        let hostLabels = registrable.isEmpty ? host : host.replacingOccurrences(of: registrable, with: "")
         let lureHits = lureKeywords.filter { pathAndQuery.contains($0) || hostLabels.contains($0) || registrable.contains($0) }
         if !lureHits.isEmpty {
             signals.append(URLSignal(reason: "Credential-lure words in link: \(lureHits.prefix(3).joined(separator: ", "))", weight: 10))

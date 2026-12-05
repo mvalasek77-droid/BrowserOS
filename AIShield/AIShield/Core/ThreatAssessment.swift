@@ -35,12 +35,15 @@ struct ThreatAssessment: Codable, Hashable {
     var criticalCount: Int
     var warningCount: Int
 
+    /// 100 = nothing found, 0 = many critical findings. Easier to read than a risk score.
+    var protectionScore: Int { max(0, 100 - score) }
+
     static func assess(_ findings: [Finding]) -> ThreatAssessment {
         let critical = findings.filter { $0.severity == .critical }.count
         let warning = findings.filter { $0.severity == .warning }.count
-        let info = findings.filter { $0.severity == .info }.count
-
-        let raw = critical * 40 + warning * 12 + info * 2
+        // Informational findings (context, guided manual checks) never cost points,
+        // so a clean device reads a clean 100.
+        let raw = critical * 40 + warning * 12
         let score = min(100, raw)
 
         let level: ThreatLevel

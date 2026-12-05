@@ -1,64 +1,131 @@
 import SwiftUI
-import UIKit
 
 struct MessageScannerView: View {
+    /// Long enough for any real message or email; keeps analysis instant on huge pastes.
+    static let maxLength = 20_000
+
     @State private var text = ""
     @State private var analysis: MessageAnalysis?
     @FocusState private var editorFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("Paste a text, email, DM or what a caller said. AI Shield checks it for the patterns used by AI-written phishing, voice-clone \"family emergency\" calls and deepfake payment scams. Everything stays on your phone.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+            ZStack {
+                AmbientBackground(tint: analysis?.verdict.color ?? .purple)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Metrics.spacing) {
+                        Text("Paste a text, email, DM or what a caller said. Checked on this iPhone only.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 4)
 
-                    ZStack(alignment: .topLeading) {
-                        TextEditor(text: $text)
-                            .focused($editorFocused)
-                            .frame(minHeight: 160)
-                            .padding(8)
-                            .scrollContentBackground(.hidden)
-                            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
-                        if text.isEmpty {
-                            Text("e.g. \"Hi mom, it's me, I lost my phone. This is my new number. I need $500 in gift cards urgently, please don't tell dad.\"")
-                                .foregroundStyle(.tertiary)
-                                .padding(16)
-                                .allowsHitTesting(false)
+                        editor
+                        actions
+
+                        if let analysis {
+                            AnalysisResultView(analysis: analysis)
+                                .id(analysis)
+                                .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.96, anchor: .top)),
+                                                        removal: .opacity))
                         }
                     }
-
-                    HStack {
-                        Button {
-                            if let s = UIPasteboard.general.string { text = s }
-                        } label: { Label("Paste", systemImage: "doc.on.clipboard") }
-                        .buttonStyle(.bordered)
-
-                        Button(role: .destructive) {
-                            text = ""; analysis = nil
-                        } label: { Label("Clear", systemImage: "xmark") }
-                        .buttonStyle(.bordered)
-                        .disabled(text.isEmpty)
-
-                        Spacer()
-
-                        Button {
-                            editorFocused = false
-                            withAnimation { analysis = MessageThreatAnalyzer.analyze(text) }
-                        } label: { Label("Analyze", systemImage: "sparkle.magnifyingglass") }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    }
-
-                    if let analysis {
-                        AnalysisResultView(analysis: analysis)
-                    }
+                    .padding()
+                    .padding(.bottom, 24)
                 }
-                .padding()
+                .scrollDismissesKeyboard(.interactively)
             }
             .navigationTitle("Check a Message")
-            .scrollDismissesKeyboard(.interactively)
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { editorFocused = false }
+                }
+            }
+        }
+        .sensoryFeedback(trigger: analysis) { _, new in
+            switch new?.verdict {
+            case .likelyScam: return .error
+            case .suspicious: return .warning
+            case .likelySafe: return .success
+            case nil: return nil
+            }
+        }
+        .onChange(of: text) { _, new in
+            if new.count > Self.maxLength { text = String(new.prefix(Self.maxLength)) }
+            if analysis != nil { withAnimation(.smooth) { analysis = nil } }
+        }
+    }
+
+    private var editor: some View {
+        ZStack(alignment: .topLeading) {
+            TextEditor(text: $text)
+                .focused($editorFocused)
+                .scrollContentBackground(.hidden)
+                .frame(minHeight: 170)
+                .padding(10)
+                .accessibilityLabel("Message to check")
+            if text.isEmpty {
+                Text("e.g. \u{201C}Hi mom, it's me, I lost my phone. This is my new number. I need $500 in gift cards urgently, please don't tell dad.\u{201D}")
+                    .foregroundStyle(.tertiary)
+                    .padding(.horizontal, 15)
+                    .padding(.vertical, 18)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+        .glassSurface(cornerRadius: Metrics.rowRadius, tint: editorFocused ? Color.accentColor.opacity(0.10) : nil)
+        .overlay(alignment: .bottomTrailing) {
+            if text.count > Self.maxLength / 2 {
+                Text("\(text.count) / \(Self.maxLength)")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .padding(10)
+            }
+        }
+    }
+
+    private var actions: some View {
+        GlassGroup(spacing: 10) {
+            HStack(spacing: 10) {
+                // PasteButton reads the clipboard without iOS's "Allow Paste" prompt.
+                PasteButton(payloadType: String.self) { strings in
+                    guard let first = strings.first else { return }
+                    Task { @MainActor in text = first }
+                }
+                .labelStyle(.iconOnly)
+                .buttonBorderShape(.capsule)
+                .accessibilityLabel("Paste")
+
+                if !text.isEmpty {
+                    Button {
+                        withAnimation(.smooth) { text = ""; analysis = nil }
+                    } label: {
+                        Label("Clear", systemImage: "xmark")
+                    }
+                    .secondaryGlassButton()
+                    .transition(.scale.combined(with: .opacity))
+                }
+
+                Spacer()
+
+                Button {
+                    editorFocused = false
+                    let input = trimmed
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.82)) {
+                        analysis = MessageThreatAnalyzer.analyze(input)
+                    }
+                } label: {
+                    Label("Analyze", systemImage: "sparkle.magnifyingglass")
+                        .font(.headline)
+                }
+                .primaryGlassButton()
+                .disabled(trimmed.isEmpty)
+            }
+            .controlSize(.large)
+            .animation(.smooth, value: text.isEmpty)
         }
     }
 }
@@ -67,73 +134,113 @@ struct AnalysisResultView: View {
     var analysis: MessageAnalysis
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 16) {
+        VStack(alignment: .leading, spacing: Metrics.spacing) {
+            HStack(spacing: 18) {
                 ScoreRing(value: analysis.score, color: analysis.verdict.color,
-                          symbol: analysis.verdict == .likelySafe ? "checkmark" : "exclamationmark", size: 72)
+                          symbol: analysis.verdict.symbol, size: 84, accessibilityName: "Scam risk")
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(analysis.verdict.rawValue).font(.title2.bold()).foregroundStyle(analysis.verdict.color)
-                    Text("Risk score \(analysis.score)/100").font(.subheadline).foregroundStyle(.secondary)
+                    Text(analysis.verdict.rawValue)
+                        .font(.title2.bold())
+                        .foregroundStyle(analysis.verdict.color)
+                    Text("Risk \(analysis.score) of 100 · \(analysis.signals.count) red flag\(analysis.signals.count == 1 ? "" : "s")")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 }
+                Spacer(minLength: 0)
             }
+            .padding(18)
+            .glassSurface(tint: analysis.verdict.color.opacity(0.14))
+            .accessibilityElement(children: .combine)
 
             if !analysis.signals.isEmpty {
-                card(title: "Red flags") {
+                card(title: "Red flags", symbol: "flag.fill") {
                     ForEach(analysis.signals) { signal in
                         VStack(alignment: .leading, spacing: 4) {
-                            HStack {
+                            HStack(alignment: .firstTextBaseline) {
                                 Text(signal.name).font(.subheadline.weight(.semibold))
                                 Spacer()
-                                Text("+\(signal.weight)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                Text("+\(signal.weight)")
+                                    .font(.caption.weight(.semibold).monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                    .accessibilityLabel("adds \(signal.weight) points")
                             }
                             Text(signal.explanation).font(.caption).foregroundStyle(.secondary)
                             if !signal.evidence.isEmpty {
-                                Text(signal.evidence.prefix(5).map { "“\($0)”" }.joined(separator: "  "))
-                                    .font(.caption2).foregroundStyle(.orange)
+                                Text(signal.evidence.prefix(5).map { "\u{201C}\($0)\u{201D}" }.joined(separator: "  "))
+                                    .font(.caption2.weight(.medium))
+                                    .foregroundStyle(.orange)
                             }
                         }
                         .padding(.vertical, 4)
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }
 
             if !analysis.links.isEmpty {
-                card(title: "Links") {
+                card(title: "Links", symbol: "link") {
                     ForEach(analysis.links) { link in
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
-                                Image(systemName: link.isSuspicious ? "link.badge.plus" : "link")
+                                Image(systemName: link.isSuspicious ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
                                     .foregroundStyle(link.isSuspicious ? .red : .green)
-                                Text(link.host).font(.subheadline.monospaced()).lineLimit(1)
+                                Text(link.host.isEmpty ? link.original : link.host)
+                                    .font(.subheadline.monospaced())
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
                                 Spacer()
                                 Text(link.isSuspicious ? "Suspicious" : "No issues")
-                                    .font(.caption).foregroundStyle(link.isSuspicious ? .red : .secondary)
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(link.isSuspicious ? .red : .secondary)
                             }
                             ForEach(link.signals, id: \.self) { s in
                                 Text("• \(s.reason)").font(.caption).foregroundStyle(.secondary)
                             }
                         }
                         .padding(.vertical, 4)
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }
 
-            card(title: "What to do") {
+            card(title: "What to do", symbol: "checklist") {
                 ForEach(analysis.advice, id: \.self) { tip in
-                    Label(tip, systemImage: "hand.point.right").font(.subheadline)
+                    Label(tip, systemImage: "arrow.turn.down.right")
+                        .font(.subheadline)
+                        .labelStyle(TipLabelStyle())
                 }
             }
         }
     }
 
-    @ViewBuilder
-    private func card<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.headline)
+    private func card<Content: View>(title: String, symbol: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(title, systemImage: symbol)
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        .padding(18)
+        .glassSurface(cornerRadius: Metrics.rowRadius)
+    }
+}
+
+private struct TipLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            configuration.icon.foregroundStyle(.tint).font(.caption)
+            configuration.title
+        }
+    }
+}
+
+extension MessageAnalysis.Verdict {
+    var symbol: String {
+        switch self {
+        case .likelySafe: return "checkmark"
+        case .suspicious: return "questionmark"
+        case .likelyScam: return "exclamationmark"
+        }
     }
 }

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import os
 
 /// Runs checks, publishes the latest report, keeps history and raises alerts.
 @MainActor
@@ -10,6 +11,7 @@ final class ScanEngine: ObservableObject {
     @Published private(set) var currentStep: String = ""
 
     let history: HistoryStore
+    private let log = Logger(subsystem: "com.aishield.app", category: "scan")
 
     nonisolated static let networkChecks: [any SecurityCheck] = [
         NetworkPathCheck(), TLSInterceptionCheck(), DNSIntegrityCheck(), ProxyVPNCheck(), HTTPTamperCheck(),
@@ -60,7 +62,8 @@ final class ScanEngine: ObservableObject {
             all += previous.findings(in: .device)
         }
         let report = ScanReport(kind: kind, findings: all)
-        latest = report
+        log.info("\(kind.rawValue, privacy: .public) finished: \(report.assessment.level.title, privacy: .public), \(report.assessment.criticalCount) critical, \(report.assessment.warningCount) warnings")
+        withAnimation(.smooth(duration: 0.5)) { latest = report }
         history.add(report)
         await AlertService.shared.notifyIfNeeded(new: report, previous: previous)
     }

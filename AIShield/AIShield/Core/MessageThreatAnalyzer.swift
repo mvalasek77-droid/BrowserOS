@@ -113,9 +113,11 @@ enum MessageThreatAnalyzer {
             .replacingOccurrences(of: "\u{2019}", with: "'")
             .replacingOccurrences(of: "\n", with: " ") + " "
 
+        // Bridge once: NSString literal search is UTF-16 and far faster than repeated String scans.
+        let haystack = NSString(string: lowered)
         var signals: [MessageSignal] = []
         for rule in rules {
-            let hits = rule.phrases.filter { containsPhrase(lowered, $0) }
+            let hits = rule.phrases.filter { containsPhrase(haystack, $0) }
             guard !hits.isEmpty else { continue }
             // Extra matches in the same category add a little, capped.
             let weight = rule.weight + min(10, (hits.count - 1) * 3)
@@ -161,16 +163,29 @@ enum MessageThreatAnalyzer {
 
     /// Whole-word-ish match: the phrase must not be glued to letters before it
     /// ("ups" must not match "groups"; "chase" must not match "purchase").
+    /// Longer phrases may take a suffix ("gift cards", "urgently"); short ones must stand alone.
     static func containsPhrase(_ haystack: String, _ phrase: String) -> Bool {
-        var searchStart = haystack.startIndex
-        while let r = haystack.range(of: phrase, range: searchStart..<haystack.endIndex) {
-            let beforeOK = r.lowerBound == haystack.startIndex || !haystack[haystack.index(before: r.lowerBound)].isLetter
-            // Longer phrases may take a suffix ("gift cards", "urgently"); short ones must stand alone.
-            let afterOK = phrase.count >= 6 || r.upperBound == haystack.endIndex || !haystack[r.upperBound].isLetter
-            if beforeOK && afterOK { return true }
-            searchStart = haystack.index(after: r.lowerBound)
+        containsPhrase(NSString(string: haystack), phrase)
+    }
+
+    static func containsPhrase(_ haystack: NSString, _ phrase: String) -> Bool {
+        let letters = CharacterSet.letters
+        func isLetter(at index: Int) -> Bool {
+            guard index >= 0, index < haystack.length,
+                  let scalar = Unicode.Scalar(haystack.character(at: index)) else { return false }
+            return letters.contains(scalar)
         }
-        return false
+        let allowSuffix = phrase.count >= 6
+        var searchRange = NSRange(location: 0, length: haystack.length)
+        while true {
+            let r = haystack.range(of: phrase, options: .literal, range: searchRange)
+            guard r.location != NSNotFound else { return false }
+            if !isLetter(at: r.location - 1) && (allowSuffix || !isLetter(at: r.location + r.length)) {
+                return true
+            }
+            let next = r.location + 1
+            searchRange = NSRange(location: next, length: haystack.length - next)
+        }
     }
 
     private static func advice(for names: Set<String>, verdict: MessageAnalysis.Verdict, hasLinks: Bool) -> [String] {

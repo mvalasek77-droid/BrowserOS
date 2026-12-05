@@ -33,7 +33,7 @@ enum DNSIntegrityEvaluator {
         // 1. Canaries with fixed addresses.
         for (host, answers) in canaryAnswers.sorted(by: { $0.key < $1.key }) {
             guard let expected = canaries[host], !answers.isEmpty else { continue }
-            let unexpected = answers.filter { !expected.contains(normalize($0)) }
+            let unexpected = answers.filter { !expected.contains(normalize($0)) && !isDNS64Synthesis($0, of: expected) }
             if !unexpected.isEmpty {
                 findings.append(Finding(
                     id: "\(checkID).canary.\(host)",
@@ -95,6 +95,15 @@ enum DNSIntegrityEvaluator {
             ))
         }
         return findings
+    }
+
+    /// IPv6-only networks (many cellular carriers) run DNS64: the resolver answers with an
+    /// IPv6 address that embeds the real IPv4 address in its low 32 bits (e.g. 64:ff9b::808:808
+    /// for 8.8.8.8). That is translation, not spoofing.
+    static func isDNS64Synthesis(_ address: String, of expected: Set<String>) -> Bool {
+        guard let g = IPClassifier.parseIPv6(address) else { return false }
+        let embedded = "\(g[6] >> 8).\(g[6] & 0xff).\(g[7] >> 8).\(g[7] & 0xff)"
+        return expected.contains(embedded)
     }
 
     /// A random label under a real TLD that is practically guaranteed not to be registered.

@@ -47,6 +47,12 @@ final class DNSEvaluatorTests: XCTestCase {
         XCTAssertEqual(f.first?.severity, .critical)
     }
 
+    func testDNS64SynthesisIsNotSpoofing() {
+        let f = DNSIntegrityEvaluator.evaluate(canaries: ["dns.google": ["64:ff9b::808:808", "64:ff9b::808:404"]],
+                                               observations: [], nxProbeHost: "x.com", nxProbeAnswers: [])
+        XCTAssertEqual(f.first?.severity, .pass)
+    }
+
     func testPrivateAnswerForPublicSiteIsCritical() {
         let f = DNSIntegrityEvaluator.evaluate(
             canaries: [:],
@@ -160,9 +166,61 @@ final class AssessmentTests: XCTestCase {
         let pass = Finding(id: "a", category: .network, title: "", detail: "", severity: .pass)
         let warn = Finding(id: "b", category: .network, title: "", detail: "", severity: .warning)
         let crit = Finding(id: "c", category: .device, title: "", detail: "", severity: .critical)
-        XCTAssertEqual(ThreatAssessment.assess([pass]).level, .secure)
+        let info = Finding(id: "d", category: .device, title: "", detail: "", severity: .info)
+        XCTAssertEqual(ThreatAssessment.assess([pass, info]).level, .secure)
+        XCTAssertEqual(ThreatAssessment.assess([pass, info]).protectionScore, 100)
         XCTAssertEqual(ThreatAssessment.assess([pass, warn]).level, .elevated)
         XCTAssertEqual(ThreatAssessment.assess([warn, crit]).level, .underAttack)
         XCTAssertEqual(ScanReport(kind: .full, findings: [pass, crit, warn]).findings.first?.severity, .critical)
+    }
+}
+
+final class EdgeCaseTests: XCTestCase {
+    func testEmptyAndWhitespaceMessages() {
+        XCTAssertEqual(MessageThreatAnalyzer.analyze("").verdict, .likelySafe)
+        XCTAssertEqual(MessageThreatAnalyzer.analyze("   \n\t ").score, 0)
+    }
+
+    func testUnicodeAndEmojiDoNotCrash() {
+        let a = MessageThreatAnalyzer.analyze("🚨 URGENT 🚨 Ваш аккаунт заблокирован — send your verification code now 🙏 https://аpple.com")
+        XCTAssertGreaterThan(a.score, 0)
+    }
+
+    func testCurlyApostrophesAreNormalized() {
+        let a = MessageThreatAnalyzer.analyze("Hi mom it\u{2019}s me, don\u{2019}t tell dad")
+        XCTAssertTrue(a.signals.contains { $0.name.contains("Family emergency") })
+    }
+
+    func testMalformedURLsDoNotCrash() {
+        for raw in ["https://", "http://:80", "https://[::1", "https://exa mple.com", "www.", "https://a..b.com", "https://%%%"] {
+            _ = URLThreatAnalyzer.analyze(raw)
+        }
+    }
+
+    func testIPv6EdgeCases() {
+        XCTAssertNil(IPClassifier.parseIPv6("1::2::3"))
+        XCTAssertNil(IPClassifier.parseIPv6("12345::1"))
+        XCTAssertNil(IPClassifier.parseIPv6("1:2:3:4:5:6:7:8:9"))
+        XCTAssertEqual(DNSIntegrityEvaluator.normalize("2001:4860:4860:0:0:0:0:8888"), "2001:4860:4860::8888")
+    }
+
+    func testNXProbeHostIsRandomAndValid() {
+        let a = DNSIntegrityEvaluator.makeNXProbeHost(), b = DNSIntegrityEvaluator.makeNXProbeHost()
+        XCTAssertNotEqual(a, b)
+        XCTAssertTrue(a.hasSuffix(".com"))
+        XCTAssertLessThanOrEqual(a.split(separator: ".")[0].count, 63) // DNS label limit
+    }
+}
+
+final class PerformanceTests: XCTestCase {
+    /// The scanner caps input at 20,000 characters; analysis of that must stay interactive.
+    func testLargeMessageAnalysisIsFast() {
+        let chunk = "Dear customer, kindly verify your account at https://paypa1-secure.top/login within 24 hours. "
+        let text = String(String(repeating: chunk, count: 220).prefix(20_000))
+        let start = Date()
+        let a = MessageThreatAnalyzer.analyze(text)
+        let elapsed = Date().timeIntervalSince(start)
+        XCTAssertEqual(a.verdict, .likelyScam)
+        XCTAssertLessThan(elapsed, 0.5, "analysis took \(elapsed)s")
     }
 }
