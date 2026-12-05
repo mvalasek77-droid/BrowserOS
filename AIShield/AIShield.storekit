@@ -1,0 +1,77 @@
+{
+  "identifier": "com.aishield.storekit",
+  "type": "Configuration",
+  "version": 1,
+  "products": [],
+  "subscriptionGroups": [
+    {
+      "id": "aishield_ultra_group",
+      "localizations": [],
+      "name": "aishield_ultra",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "winbackOffers": [],
+          "displayPrice": "19.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "aishield_max_monthly",
+          "introductoryOffer": {
+            "internalDescription": "3 day free trial.",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P3D"
+          },
+          "localizations": [
+            {
+              "description": "Claude Fable, maximum-rigor investigations, plus everything in Ultra.",
+              "displayName": "AI Shield Max",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.aishield.max.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "AI Shield Max Monthly",
+          "subscriptionGroupID": "aishield_ultra_group",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "winbackOffers": [],
+          "displayPrice": "4.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "aishield_ultra_monthly",
+          "introductoryOffer": {
+            "internalDescription": "1 week free trial for new subscribers.",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "Cloud AI investigators: Claude, Gemini, Grok and Apex AI.",
+              "displayName": "AI Shield Ultra",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.aishield.ultra.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "AI Shield Ultra Monthly",
+          "subscriptionGroupID": "aishield_ultra_group",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "_applyToTransactionLimit": true,
+    "_askToBuyEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "nonRenewingSubscriptions": []
+}
