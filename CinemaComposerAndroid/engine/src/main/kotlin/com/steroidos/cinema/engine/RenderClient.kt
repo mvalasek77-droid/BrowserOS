@@ -34,11 +34,47 @@ data class VendorTool(
     val maxShotSeconds: Double? = null,
     val maxConcurrency: Int = 1,
     val ratePerSecond: Double = 0.0,
+    /**
+     * The shortest clip the vendor will bill for. Runway charges a five-second
+     * minimum, so a two-second cutaway costs five seconds — ignoring this
+     * under-estimates every short shot, and a film is mostly short shots.
+     */
+    val minBillableSeconds: Double = 0.0,
+    /** Billing step. 1.0 means whole seconds, rounded up. */
+    val billingGranularity: Double = 0.0,
     val quality: Double = 0.8,
+    val capabilities: List<String> = emptyList(),
+    val status: String = "stable",
+    val version: String = "1.0.0",
 ) {
     val canCallLive: Boolean get() = !endpoint.isNullOrEmpty()
     val requiresKey: Boolean get() = !keyRef.isNullOrEmpty()
-    fun estimatedCost(seconds: Double): Double = seconds * ratePerSecond
+    val isExperimental: Boolean get() = status.equals("experimental", ignoreCase = true)
+
+    fun supports(capability: String): Boolean =
+        capabilities.any { it.equals(capability, ignoreCase = true) }
+
+    /**
+     * What the vendor will actually bill for a clip of this length, which is
+     * not its length: it is rounded up to the billing step and then floored at
+     * the minimum.
+     */
+    fun billableSeconds(seconds: Double): Double {
+        if (!seconds.isFinite() || seconds <= 0.0) return 0.0
+        val stepped = if (billingGranularity > 0.0) {
+            kotlin.math.ceil(seconds / billingGranularity) * billingGranularity
+        } else seconds
+        return kotlin.math.max(stepped, minBillableSeconds)
+    }
+
+    fun estimatedCost(seconds: Double): Double = billableSeconds(seconds) * ratePerSecond
+
+    /** How many calls a shot of this length needs, given the vendor's ceiling. */
+    fun callsFor(seconds: Double): Int {
+        val ceiling = maxShotSeconds ?: return 1
+        if (ceiling <= 0.0 || !seconds.isFinite() || seconds <= ceiling) return 1
+        return kotlin.math.ceil(seconds / ceiling).toInt()
+    }
 }
 
 /** Where generated footage lands. The app passes its own `filesDir`. */
