@@ -11,13 +11,13 @@ editor needs and what a cross-platform core could never touch.
 
 | Part | State |
 |---|---|
-| `engine/` — timeline, exact time, render path | **81 tests, 0 failures** |
-| `app/` — Compose editor | **26 tests, 0 failures; builds a debug APK** |
+| `engine/` — timeline, exact time, render path, AI orchestration | **123 tests, 0 failures** |
+| `app/` — Compose editor, keys, generation, takes | **45 tests, 0 failures; builds a debug APK** |
 | Playback and export | **Not built.** See *The media layer*, below |
 
 ```bash
 cd CinemaComposerAndroid
-gradle :engine:test :app:testDebugUnitTest   # 107 tests
+gradle :engine:test :app:testDebugUnitTest   # 168 tests
 gradle :app:assembleDebug                    # → app/build/outputs/apk/debug/
 ```
 
@@ -54,13 +54,37 @@ Real SMPTE drop-frame timecode. The comparison is overflow-hardened because a
 naive cross-multiply inverts once denominators grow, which in an editor means
 clips sorting backwards and hit-testing picking the wrong one.
 
-**AI shot generation.** `RenderClient` drives an asynchronous generator to a
-file: submit, poll to a terminal state, read the result URL by the tool pack's
-own JSON paths, download into the media store. Tested against a mock server
-replying in all three real shapes — Runway's flat `output.0`, Luma's
-`assets.video` under `state`, Kling's `data.task_result.videos.0.url`. One
-driver, no code per vendor. A vendor that says "failed" is never retried, and a
-cancelled render stays cancelled rather than being billed again.
+**AI shot generation, end to end.** Pick shots in the cut, pick a generator, see
+what it will cost, run it, and the files come back onto the clips that asked for
+them.
+
+*Vendors are data.* A tool pack is JSON, so a new model or a whole new vendor
+arrives without a build. Runway, Luma, Kling and ElevenLabs ship with the app.
+One driver, no code per vendor — tested against a mock server replying in all
+three real shapes: Runway's flat `output.0`, Luma's `assets.video` under
+`state`, Kling's `data.task_result.videos.0.url`. Packs are validated before
+they are handed a key or money: a plaintext endpoint is refused because the key
+travels in a header, and an async tool with no `statusEndpoint` is refused
+because the POST returns "queued", that reads as success, and the run would
+report a finished film with nothing on disk.
+
+*The bill is honest.* Every one of these vendors charges a five-second minimum
+and rounds up to whole seconds, so a two-second cutaway costs five seconds. The
+estimate says how much of the bill is minimum-charge padding rather than
+footage — on a cutaway-heavy sequence that is most of it.
+
+*The guardrails are the point.* The budget ceiling is checked before each call,
+so a run stops at the last one that fits rather than discovering the overspend
+in the ledger. A vendor's refusal is never retried, because it will refuse
+again and bill for both. A tool with no endpoint is refused rather than quietly
+simulated, and a dry run marks every entry simulated — a full ledger must never
+be mistakable for a full disk. Partial runs keep their files. API keys live in
+the hardware Keystore and a test asserts one never reaches a log or a report.
+
+*Vendors can be compared.* You cannot tell in advance which generator reads a
+prompt the way you meant, so a second pass against a different vendor adds a
+take rather than overwriting the first, and choosing a take swaps the picture on
+the cut.
 
 ## What is honestly not there
 
@@ -87,10 +111,12 @@ engine's tests stay on the JVM and fast:
 - **Audio** — `AudioTrack` or Oboe for the mix, with real waveform analysis.
 - **Export** — `MediaCodec` encode plus `MediaMuxer`.
 
-Also unported from the earlier Swift work: `Planner`, `BudgetEngine`,
-`BreakdownEngine`, `Advisor`, and the FCPXML / EDL / OTIO exporters. The export
-formats are the cheapest high-value items left, since they are pure string
-output and testable without a device.
+Also unported from the earlier Swift work: `BreakdownEngine` (a runtime and a
+genre into a deterministic shot list), the full `Planner` and `BudgetEngine`
+(whole-production budgets across every department, not just picture), `Advisor`,
+and the FCPXML / EDL / OTIO exporters. The exporters are the cheapest
+high-value items left, since they are pure string output and testable without a
+device.
 
 ## Layout
 
@@ -105,7 +131,7 @@ pointing at the app rather than at the engine.
 
 | Concern | How |
 |---|---|
-| API keys at rest | `EncryptedSharedPreferences` over the hardware Keystore (`SecureKeyStore`) |
+| API keys at rest | `EncryptedSharedPreferences` over the hardware Keystore (`SecureKeyStore`), behind a small `KeyVault` interface so the generation path is testable without a device |
 | Purchases | Play Billing (`billing-ktx`) |
 | HTTP | OkHttp |
 | Generated media | `filesDir`, `allowBackup="false"` |
