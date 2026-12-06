@@ -97,13 +97,13 @@ private final class ChainCapture: NSObject, URLSessionTaskDelegate, @unchecked S
             validityDays = Int((end.timeIntervalSince(start) / 86_400).rounded(.down))
         }
 
-        lock.lock()
-        _subjects = names
-        _trusted = ok
-        _evaluated = true
-        _ct = ct
-        _validityDays = validityDays
-        lock.unlock()
+        lock.withLock {
+            _subjects = names
+            _trusted = ok
+            _evaluated = true
+            _ct = ct
+            _validityDays = validityDays
+        }
 
         return (.performDefaultHandling, nil)
     }
