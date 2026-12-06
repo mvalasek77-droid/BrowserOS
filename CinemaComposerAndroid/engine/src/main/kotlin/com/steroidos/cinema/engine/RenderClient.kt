@@ -156,10 +156,13 @@ class RenderClient private constructor(
     private val pollScale: Double,
 ) {
 
-    constructor(
-        mediaStore: MediaStore,
-        client: OkHttpClient = defaultClient(),
-    ) : this(mediaStore, client, 1.0)
+    /**
+     * The constructor the app uses. OkHttp stays out of the signature so it
+     * stays an implementation detail: the app module never needs it on its
+     * compile classpath, and swapping the HTTP client is not a breaking change
+     * for callers.
+     */
+    constructor(mediaStore: MediaStore) : this(mediaStore, defaultClient(), 1.0)
 
     private val json = Json { ignoreUnknownKeys = true }
 

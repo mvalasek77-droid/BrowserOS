@@ -12,7 +12,7 @@ import androidx.security.crypto.MasterKey
  * backup or from another app's process. Nothing here is ever written into the
  * project file or an export, which is what keeps "Data Not Collected" true.
  */
-class SecureKeyStore(context: Context) {
+class SecureKeyStore(context: Context) : KeyVault {
 
     private val prefs = EncryptedSharedPreferences.create(
         context,
@@ -25,17 +25,17 @@ class SecureKeyStore(context: Context) {
     )
 
     /** Key refs that currently hold a secret, e.g. "runway", "luma". */
-    val storedRefs: Set<String> get() = prefs.all.keys
+    override val storedRefs: Set<String> get() = prefs.all.keys
 
-    fun has(ref: String): Boolean = prefs.contains(ref)
+    override fun has(ref: String): Boolean = prefs.contains(ref)
 
-    fun secret(ref: String): String? = prefs.getString(ref, null)
+    override fun secret(ref: String): String? = prefs.getString(ref, null)
 
-    fun save(ref: String, secret: String) {
+    override fun save(ref: String, secret: String) {
         prefs.edit().putString(ref, secret).apply()
     }
 
-    fun remove(ref: String) {
+    override fun remove(ref: String) {
         prefs.edit().remove(ref).apply()
     }
 
@@ -43,7 +43,7 @@ class SecureKeyStore(context: Context) {
      * Enough of a key to recognise it, never enough to use it. The same masking
      * the iOS app applies before a key can reach a log or an error message.
      */
-    fun masked(ref: String): String? {
+    override fun masked(ref: String): String? {
         val secret = secret(ref) ?: return null
         if (secret.length < 8) return "••••"
         return secret.take(4) + "…" + secret.takeLast(2)

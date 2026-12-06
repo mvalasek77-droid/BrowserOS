@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.steroidos.cinema.editor.EditorScreen
 import com.steroidos.cinema.editor.EditorViewModel
@@ -19,7 +21,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             CinemaTheme {
-                val model: EditorViewModel = viewModel()
+                val studio = (application as CinemaApp).studio
+                val model: EditorViewModel = viewModel(
+                    factory = object : ViewModelProvider.Factory {
+                        @Suppress("UNCHECKED_CAST")
+                        override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                            EditorViewModel(studio) as T
+                    },
+                )
                 EditorScreen(model)
             }
         }

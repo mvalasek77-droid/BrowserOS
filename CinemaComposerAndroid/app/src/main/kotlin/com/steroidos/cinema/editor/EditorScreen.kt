@@ -22,6 +22,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -58,7 +62,7 @@ fun EditorScreen(model: EditorViewModel) {
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Viewer(model, Modifier.weight(1f))
             Spacer(Modifier.size(8.dp))
-            Inspector(model, Modifier.width(260.dp))
+            SidePanel(model, Modifier.width(300.dp))
         }
 
         Spacer(Modifier.size(8.dp))
@@ -231,18 +235,57 @@ private fun EditTools(model: EditorViewModel) {
     }
 }
 
+private enum class Side(val label: String) {
+    INSPECTOR("Clip"), GENERATE("Generate"), TAKES("Takes"), KEYS("Keys")
+}
+
+/**
+ * One column, four jobs. A tablet in landscape has room for the viewer and one
+ * panel, not for four, and an editor switching between "what is this clip" and
+ * "generate it" wants them in the same place rather than on separate screens.
+ */
+@Composable
+private fun SidePanel(model: EditorViewModel, modifier: Modifier) {
+    var side by remember { mutableStateOf(Side.INSPECTOR) }
+
+    Column(
+        modifier.background(Ink.Panel, RoundedCornerShape(6.dp)),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 4.dp, vertical = 2.dp),
+        ) {
+            Side.entries.forEach { candidate ->
+                val selected = candidate == side
+                TextButton(onClick = { side = candidate }) {
+                    Text(
+                        candidate.label,
+                        color = if (selected) Ink.Accent else Ink.TextDim,
+                        fontSize = 11.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    )
+                }
+            }
+        }
+        Box(Modifier.size(width = 300.dp, height = 1.dp).background(Ink.Line))
+
+        when (side) {
+            Side.INSPECTOR -> Inspector(model, Modifier.fillMaxWidth().weight(1f))
+            Side.GENERATE -> GeneratePanel(model, Modifier.fillMaxWidth().weight(1f))
+            Side.TAKES -> TakesPanel(model, Modifier.fillMaxWidth().weight(1f))
+            Side.KEYS -> KeysPanel(model, Modifier.fillMaxWidth().weight(1f))
+        }
+    }
+}
+
 @Composable
 private fun Inspector(model: EditorViewModel, modifier: Modifier) {
     val placed = model.selectedPlacement
     val timeline = model.timeline
 
-    Column(
-        modifier
-            .background(Ink.Panel, RoundedCornerShape(6.dp))
-            .padding(12.dp),
-    ) {
-        Text("Inspector", color = Ink.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.size(8.dp))
+    Column(modifier.padding(12.dp)) {
 
         if (placed == null) {
             Text("Tap a clip in the timeline.", color = Ink.TextDim, fontSize = 12.sp)
