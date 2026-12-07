@@ -78,3 +78,11 @@ The user later saw "DNS requests are being intercepted" with ExpressVPN **off**.
 
 **To capture on device:** the text in quotes in the finding (the server's reply), and whether the phone was on Wi-Fi or cellular.
 
+
+
+## Addendum: device probe of interfaces (iOS 26, ExpressVPN on)
+
+- `__SCOPED__` from `CFNetworkCopySystemProxySettings` **does exist on iOS** and listed `[en0, utun18]` while ExpressVPN was connected, so the original proxy-settings signal works on phones.
+- iOS keeps ~46 `utun` interfaces. Most carry only `fe80::` link-local addresses, but **utun0 and utun4 carry 192.0.0.6 and `fd74:6572:6d6e:7573::/64`** (an always-on system tunnel). The interface detector treated those as routable, so it would report a VPN even with none, and a remembered "Yes, it's mine" would then have excused DNS findings on VPN-less networks.
+- Fix: `VPNInterfaceDetector.isRoutable` now excludes 192.0.0.0/24 (IETF special-purpose; iOS also uses 192.0.0.2 for 464XLAT on `pdp_ip0`) and the `fd74:6572:6d6e:7573::/64` prefix. Other ULAs (WireGuard) and 10/8, 100.64/10, 172.16/12 still count. Regression test uses the probe's exact records.
+- Pending: a VPN-off capture, to confirm utun18 is the only difference and to record utun18's own address.

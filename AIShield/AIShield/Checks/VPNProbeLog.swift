@@ -8,16 +8,23 @@ import os
 enum VPNProbeLog {
     private static let log = Logger(subsystem: "com.aishield.app", category: "probe")
 
+    /// Unified log plus stdout, so `devicectl device process launch --console` shows it too.
+    private static func emit(_ line: String, error: Bool = false) {
+        if error { log.error("\(line, privacy: .public)") } else { log.notice("\(line, privacy: .public)") }
+        print("[AIShield] \(line)")
+    }
+
     static func report(settings: [String: Any]) {
         let scoped = (settings["__SCOPED__"] as? [String: Any])?.keys.sorted() ?? []
         let http = (settings[kCFNetworkProxiesHTTPEnable as String] as? NSNumber)?.boolValue ?? false
         let pac = (settings[kCFNetworkProxiesProxyAutoConfigEnable as String] as? NSNumber)?.boolValue ?? false
-        log.notice("probe.proxy scoped=[\(scoped.joined(separator: ","), privacy: .public)] scopedPresent=\(settings["__SCOPED__"] != nil, privacy: .public) http=\(http, privacy: .public) pac=\(pac, privacy: .public) keys=\(settings.keys.sorted().joined(separator: ","), privacy: .public)")
-        print("probe.proxy scoped=[\(scoped.joined(separator: ","))] scopedPresent=\(settings["__SCOPED__"] != nil) http=\(http) pac=\(pac) keys=\(settings.keys.sorted().joined(separator: ","))")
+        let scopedPresent = settings["__SCOPED__"] != nil
+        let keys = settings.keys.sorted().joined(separator: ",")
+        emit("probe.proxy scoped=[\(scoped.joined(separator: ","))] scopedPresent=\(scopedPresent) http=\(http) pac=\(pac) keys=\(keys)")
 
         var head: UnsafeMutablePointer<ifaddrs>?
         guard getifaddrs(&head) == 0, let first = head else {
-            log.error("probe.ifaddrs failed")
+            emit("probe.ifaddrs failed", error: true)
             return
         }
         defer { freeifaddrs(head) }
@@ -36,13 +43,10 @@ enum VPNProbeLog {
                 }
             }
             let family = ifa.ifa_addr.map { $0.pointee.sa_family } ?? 0
-            log.notice("probe.if[\(index, privacy: .public)] name=\(name, privacy: .public) family=\(family, privacy: .public) up=\((flags & IFF_UP) != 0, privacy: .public) running=\((flags & IFF_RUNNING) != 0, privacy: .public) p2p=\((flags & IFF_POINTOPOINT) != 0, privacy: .public) addr=\(address, privacy: .public)")
-            // Also to stdout: os.Logger output isn't reachable over devicectl, but
-            // `devicectl device process launch --console` captures stdout.
-            print("probe.if name=\(name) family=\(family) up=\((flags & IFF_UP) != 0) running=\((flags & IFF_RUNNING) != 0) p2p=\((flags & IFF_POINTOPOINT) != 0) addr=\(address)")
+            emit("probe.if[\(index)] name=\(name) family=\(family) up=\((flags & IFF_UP) != 0) running=\((flags & IFF_RUNNING) != 0) p2p=\((flags & IFF_POINTOPOINT) != 0) addr=\(address)")
             index += 1
         }
-        log.notice("probe.if count=\(index, privacy: .public)")
+        emit("probe.if count=\(index)")
     }
 }
 #endif

@@ -28,12 +28,14 @@ struct UltraPaywallView: View {
                         .accessibilityHidden(true)
                     VStack(spacing: 6) {
                         Text("Ultra & Max").font(.largeTitle.bold())
-                        Text("Bring the world's most capable AI models to every investigation. Max adds an obsessively rigorous investigator.")
+                        Text("Deeper tests on every scan, plus the world's most capable AI models for investigations. Max adds your own watched sites, a full audit and an obsessively rigorous investigator.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                     }
                     PlanComparison()
+                    TierTestList(tier: .ultra)
+                    TierTestList(tier: .max)
                     CostDisclosure()
                 }
                 .padding(.horizontal)
@@ -62,9 +64,10 @@ struct CostDisclosure: View {
         VStack(alignment: .leading, spacing: 10) {
             Label("What you'll pay", systemImage: "dollarsign.circle").font(.subheadline.weight(.semibold))
             Text("**Subscription:** the monthly price shown below, billed by Apple. Cancel anytime in Settings.")
-            Text("**Ultra AI usage:** your Claude, Gemini, Grok or Apex AI account bills each investigation directly, usually a few cents.")
+            Text("**Ultra AI usage:** your Claude, Gemini, Grok or Apex AI account bills each investigation directly. With Claude Opus 5.5 ($4 / $20 per million input / output tokens) that's typically about $0.10–$1. Scans and the new Ultra tests don't use AI and cost nothing extra.")
+            Text("**Getting a key:** after subscribing, open Settings > AI Investigator and pick a provider. Step-by-step instructions, prices and a link to create your key are on that screen. It takes about 5 minutes.")
             Text("**Max AI usage:** Max uses Claude Fable from your Anthropic account. Fable costs $8 per million input tokens, $40 per million output tokens and about $0.01 per web search. Because Max checks everything, a typical investigation costs **$0.50–$4**, sometimes more for complex cases. You set a per-investigation spending cap (default $5), see a live cost estimate while it runs, and can stop anytime.")
-            Text("Set a monthly spending limit in your provider's console too, so you're always in control.")
+            Text("Set a monthly spending limit in your provider's console too, so you're always in control. \(AIProviderKind.tokenExplainer)")
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -82,23 +85,29 @@ struct PlanComparison: View {
         let tier: PlanTier
     }
 
-    private let rows: [Row] = [
-        Row(feature: "Network & device attack scans", tier: .free),
-        Row(feature: "Scan summary: what was checked & what to do", tier: .free),
-        Row(feature: "Automatic rescans & alerts", tier: .free),
-        Row(feature: "Scam message & link checker", tier: .free),
-        Row(feature: "AI investigations with Apple Intelligence", tier: .free),
-        Row(feature: "AI thinks like an attacker: 3 likeliest attack paths", tier: .free),
-        Row(feature: "Claude, Gemini, Grok or Apex AI investigators", tier: .ultra),
-        Row(feature: "Live web search for known scams (Claude)", tier: .ultra),
-        Row(feature: "Longer messages & deeper reports", tier: .ultra),
-        Row(feature: "Deep hunt: 6+ attack paths & attacker's next moves", tier: .ultra),
-        Row(feature: "Claude Fable, obsessively rigorous mode", tier: .max),
-        Row(feature: "Exhaustive hunt: full attack chain & evasion tricks", tier: .max),
-        Row(feature: "Every claim double-checked, up to 15 web searches", tier: .max),
-        Row(feature: "Auto-investigate detected attacks", tier: .max),
-        Row(feature: "Per-investigation spending cap & live cost", tier: .max),
-    ]
+    private let rows: [Row] = {
+        var rows = [Row(feature: "\(TierTests.added(by: .free).count) attack tests: interception, DNS, DNS watch, redirection, injection, device", tier: .free)]
+        rows += [
+            Row(feature: "Scan summary: what was checked & what to do", tier: .free),
+            Row(feature: "Automatic rescans & alerts", tier: .free),
+            Row(feature: "AI investigations with Apple Intelligence", tier: .free),
+            Row(feature: "AI thinks like an attacker: 3 likeliest attack paths", tier: .free),
+        ]
+        rows += TierTests.added(by: .ultra).map { Row(feature: "Test: \($0.name)", tier: .ultra) }
+        rows += [
+            Row(feature: "Claude, Gemini, Grok or Apex AI investigators", tier: .ultra),
+            Row(feature: "Live web search for known scams (Claude)", tier: .ultra),
+            Row(feature: "Deep hunt: 6+ attack paths & attacker's next moves", tier: .ultra),
+        ]
+        rows += TierTests.added(by: .max).map { Row(feature: "Test: \($0.name)", tier: .max) }
+        rows += [
+            Row(feature: "Claude Fable, obsessively rigorous mode", tier: .max),
+            Row(feature: "Exhaustive hunt: full attack chain & evasion tricks", tier: .max),
+            Row(feature: "Auto-investigate detected attacks", tier: .max),
+            Row(feature: "Per-investigation spending cap & live cost", tier: .max),
+        ]
+        return rows
+    }()
 
     var body: some View {
         VStack(spacing: 0) {

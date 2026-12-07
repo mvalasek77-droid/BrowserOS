@@ -191,6 +191,32 @@ struct ProviderSetupView: View {
                 }
 
                 Section {
+                    ForEach(Array(provider.keySteps.enumerated()), id: \.offset) { index, step in
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text("\(index + 1)").font(.caption.weight(.bold)).foregroundStyle(.white)
+                                .frame(width: 20, height: 20).background(Circle().fill(provider.tint))
+                            Text(.init(step)).font(.subheadline)
+                        }
+                    }
+                    Text("Never paste your key into chats, emails or other apps. AI Shield keeps it in the iPhone's Keychain and sends it only to \(provider.companyName).")
+                        .font(.caption).foregroundStyle(.secondary)
+                } header: {
+                    Text("How to get your key")
+                }
+
+                Section {
+                    Text(provider.feeSummary).font(.subheadline)
+                    Text(AIProviderKind.tokenExplainer).font(.caption).foregroundStyle(.secondary)
+                    if let pricing = provider.pricingURL {
+                        Link("\(provider.companyName) pricing", destination: pricing).font(.subheadline)
+                    }
+                } header: {
+                    Text("What it costs")
+                } footer: {
+                    Text("The AI Shield subscription doesn't include AI usage: \(provider.companyName) bills it to your account. Set a spending limit in their console so you're always in control.")
+                }
+
+                Section {
                     if provider.requiresBaseURL {
                         TextField("https://api.example.com/v1", text: $baseURL)
                             .keyboardType(.URL)

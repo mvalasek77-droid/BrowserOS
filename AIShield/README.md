@@ -38,6 +38,24 @@ When a message or scan looks suspicious, an AI investigator takes over and **dec
 | `attacker_playbook` | Red-team briefing from `Core/AttackPlaybook.swift`: the attack paths that fit the case's clues, each with the attacker's goal and moves, the traces left behind, how to hunt them with the other tools, and (by depth) next moves and evasion tricks. |
 | Web search (Claude only) | Looks up scam reports, phone numbers, companies and domains. |
 
+### First launch: tutorial and terms
+
+Onboarding (`Views/OnboardingView.swift`) is a six-page tutorial: what the app does, how to scan and read the score, checking messages, the plans, **Before you start** (the stated limitations from `Core/Terms.swift`, with links to the Terms of Use and Privacy Policy, and a checkbox that must be ticked before **Accept & Continue** enables; swiping can't skip past it), then the alerts opt-in. Acceptance is stored as `acceptedTermsVersion` plus a date. Raising `Terms.currentVersion` makes existing users accept again (`TermsUpdateView`) before the app scans. Settings > Terms & Limitations re-shows them, and Settings > Show Tutorial Again replays the tutorial.
+
+UI tests launch with `-UITestReset -UITestPlan free`; `-UITestPlan` (DEBUG builds only) pins the plan regardless of StoreKit purchases or `debug.forceTier`.
+
+### Tests by plan
+
+`Core/TierTests.swift` is the single catalog (plan comparison, Settings > What Each Plan Tests, guide). None of the tests use AI.
+
+| Plan | Tests |
+|---|---|
+| Free | HTTPS interception (4 baseline + 6 random banking/email/payment sites), connection relay, DNS hijacking, DNS watch, traffic redirection, content injection, device compromise, device protection, scam message checker |
+| Ultra | **Full banking sweep**: all 20 high-value hosts every scan (`TLSInterceptionCheck` reads `PlanTier.stored`). **DNS Deep Dive** (below). **Password breach check**: Have I Been Pwned range API with k-anonymity, only 5 hex chars of the SHA-1 leave the phone, `Add-Padding` on (`Core/PwnedPasswords.swift`) |
+| Max | **Watched sites**: up to 10 user hosts, certificate + system-vs-DoH DNS each scan (`Core/WatchedSites.swift`, `Checks/WatchedSitesCheck.swift`). **Full audit**: every network and device check plus `DNSDeepDiveCheck` in one scan (`ScanEngine.runFullAudit`) |
+
+Each provider's setup screen lists step-by-step key creation, fees and a pricing link (`AI/ProviderGuide.swift`). Claude Opus 5.5: $4 / $20 per million input / output tokens; Claude Fable 5.2: $8 / $40; web search $0.01.
+
 ### DNS deep dive
 
 `Settings > DNS Deep Dive` (also linked from every DNS finding) explains who answers the phone's lookups and whether they're honest. `Services/DNSDeepDiveRunner.swift` measures; `Core/DNSDeepDive.swift` judges (unit-tested).

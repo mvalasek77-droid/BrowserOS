@@ -28,15 +28,24 @@ enum VPNInterfaceDetector {
         return names.sorted()
     }
 
-    /// Any IPv4 address except link-local 169.254/16, or any IPv6 address except link-local fe80::/10.
+    /// iOS's own always-on tunnels, seen on a real iPhone with no VPN app involved (utun0 and
+    /// utun4): IPv4 192.0.0.6 and IPv6 fd74:6572:6d6e:7573::/64 (the ULA spells "termnus").
+    /// 192.0.0.0/24 is IETF special-purpose space (iOS also uses 192.0.0.2 for 464XLAT on
+    /// cellular); consumer VPNs assign 10/8, 100.64/10, 172.16/12 or public space instead.
+    static let systemIPv6Prefix: [UInt16] = [0xfd74, 0x6572, 0x6d6e, 0x7573]
+
+    /// An address a VPN would assign: not link-local, not unspecified, and not one of iOS's
+    /// own system-tunnel ranges above.
     static func isRoutable(_ address: String) -> Bool {
         let a = address.lowercased().split(separator: "%").first.map(String.init) ?? address
         if a.contains(":") {
             guard let groups = IPClassifier.parseIPv6(a) else { return false }
+            if Array(groups.prefix(4)) == systemIPv6Prefix { return false }
             return groups[0] & 0xffc0 != 0xfe80 && groups.contains { $0 != 0 }
         }
         let octets = a.split(separator: ".").compactMap { UInt8($0) }
         guard octets.count == 4 else { return false }
+        if octets[0] == 192 && octets[1] == 0 && octets[2] == 0 { return false }
         return !(octets[0] == 169 && octets[1] == 254) && octets != [0, 0, 0, 0]
     }
 }

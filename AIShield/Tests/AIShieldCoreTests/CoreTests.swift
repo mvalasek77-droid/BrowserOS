@@ -624,12 +624,32 @@ final class VPNInterfaceDetectorTests: XCTestCase {
         XCTAssertTrue(VPNInterfaceDetector.activeTunnels([InterfaceRecord(name: "ipsec0", isUp: true, addresses: ["2607:fb90::7"])]).isEmpty)
     }
 
+    /// Records copied from a real iPhone (iOS 26) probe: iOS keeps dozens of utun interfaces,
+    /// two of them with 192.0.0.6 and an fd74:6572:6d6e:7573:: ULA. None of those is a VPN.
+    /// (utun18's address below is illustrative; the probe showed it only in __SCOPED__.)
+    func testRealIPhoneSystemTunnelsAreNotAVPN() {
+        let interfaces = [
+            InterfaceRecord(name: "utun0", isUp: true, addresses: ["192.0.0.6", "fd74:6572:6d6e:7573:d:987e:d78b:e0c9", "fe80::2ad5:b1ff:fe5a:7dcc%utun0"]),
+            InterfaceRecord(name: "utun4", isUp: true, addresses: ["192.0.0.6", "fd74:6572:6d6e:7573:d:987e:d78b:e0c9", "fe80::2ad5:b1ff:fe5a:7dcc%utun4"]),
+            InterfaceRecord(name: "utun1", isUp: true, addresses: ["fe80::4b6b:654f:e877:a8f7%utun1"]),
+            InterfaceRecord(name: "utun12", isUp: true, addresses: []),
+            InterfaceRecord(name: "pdp_ip0", isUp: true, addresses: ["192.0.0.2", "2605:8d80:58c0:5145::1"]),
+        ]
+        XCTAssertTrue(VPNInterfaceDetector.activeTunnels(interfaces).isEmpty)
+        // ...while a real VPN tunnel next to them is still found.
+        let withVPN = interfaces + [InterfaceRecord(name: "utun18", isUp: true, addresses: ["100.64.100.6"])]
+        XCTAssertEqual(VPNInterfaceDetector.activeTunnels(withVPN), ["utun18"])
+    }
+
     func testRoutableAddresses() {
         XCTAssertTrue(VPNInterfaceDetector.isRoutable("10.8.0.1"))
         XCTAssertFalse(VPNInterfaceDetector.isRoutable("169.254.10.1"))
         XCTAssertFalse(VPNInterfaceDetector.isRoutable("fe80::1%utun0"))
         XCTAssertFalse(VPNInterfaceDetector.isRoutable("::"))
         XCTAssertTrue(VPNInterfaceDetector.isRoutable("2001:db8::5"))
+        XCTAssertFalse(VPNInterfaceDetector.isRoutable("192.0.0.6"))
+        XCTAssertFalse(VPNInterfaceDetector.isRoutable("fd74:6572:6d6e:7573:d:987e:d78b:e0c9"))
+        XCTAssertTrue(VPNInterfaceDetector.isRoutable("fd00:1234::2"), "other ULAs (WireGuard) still count")
     }
 }
 
@@ -678,6 +698,12 @@ final class DNSDeepDiveTests: XCTestCase {
         XCTAssertEqual(r.verdict, .handledLocally)
         XCTAssertTrue(r.headline.hasPrefix("Your VPN"))
         XCTAssertTrue(r.sections[0].rows[0].value.contains("your VPN's DNS server"))
+        // iOS often hides the VPN's DNS server address: say so instead of "couldn't read".
+        o.configuredServers = []
+        let hidden = DNSDeepDiveEvaluator.evaluate(o)
+        XCTAssertTrue(hidden.sections[0].rows[0].value.contains("iOS doesn't show its address"))
+        XCTAssertEqual(hidden.sections[0].rows[0].status, .neutral)
+        XCTAssertTrue(hidden.sections[1].rows[0].value.contains("refused the request"))
     }
 
     func testFakeCertificateMeansTampering() {
@@ -835,5 +861,122 @@ final class DNSWatchTests: XCTestCase {
         o.resolverEgressOwner = "Google LLC"
         o.vpnActive = true
         XCTAssertNil(DNSDeepDiveEvaluator.forwardingNote(o))
+    }
+}
+
+final class TierTestsTests: XCTestCase {
+    func testEachTierAddsTestsAndIncludesLowerOnes() {
+        XCTAssertFalse(TierTests.added(by: .free).isEmpty)
+        XCTAssertFalse(TierTests.added(by: .ultra).isEmpty)
+        XCTAssertFalse(TierTests.added(by: .max).isEmpty)
+        XCTAssertLessThan(TierTests.included(in: .free).count, TierTests.included(in: .ultra).count)
+        XCTAssertLessThan(TierTests.included(in: .ultra).count, TierTests.included(in: .max).count)
+        XCTAssertEqual(TierTests.included(in: .max).count, TierTests.all.count)
+        XCTAssertEqual(Set(TierTests.all.map(\.name)).count, TierTests.all.count, "names must be unique")
+        XCTAssertTrue(TierTests.all.allSatisfy { !$0.what.isEmpty && !$0.why.isEmpty && !$0.when.isEmpty })
+    }
+
+    func testNamedTestsExistAtTheirTier() {
+        XCTAssertEqual(TierTests.named(TierTests.bankingSweep).tier, .ultra)
+        XCTAssertEqual(TierTests.named(TierTests.dnsDeepDive).tier, .ultra)
+        XCTAssertEqual(TierTests.named(TierTests.passwordCheck).tier, .ultra)
+        XCTAssertEqual(TierTests.named(TierTests.watchedSites).tier, .max)
+        XCTAssertEqual(TierTests.named(TierTests.fullAudit).tier, .max)
+    }
+
+    func testBankingSweepSizes() {
+        XCTAssertEqual(TierTests.bankingSitesChecked(for: .free), 6)
+        XCTAssertEqual(TierTests.bankingSitesChecked(for: .ultra), CertificateHeuristics.highValueHosts.count)
+        XCTAssertEqual(TierTests.bankingSitesChecked(for: .max), CertificateHeuristics.highValueHosts.count)
+    }
+}
+
+final class WatchedSitesTests: XCTestCase {
+    func testNormalize() {
+        XCTAssertEqual(WatchedSites.normalize(" https://Online.MyBank.com/login?x=1 "), "online.mybank.com")
+        XCTAssertEqual(WatchedSites.normalize("mybank.com."), "mybank.com")
+        XCTAssertEqual(WatchedSites.normalize("user@mail.example.org:443"), "mail.example.org")
+        XCTAssertNil(WatchedSites.normalize("not a site"))
+        XCTAssertNil(WatchedSites.normalize("localhost"))
+        XCTAssertNil(WatchedSites.normalize("192.168.0.1"))
+        XCTAssertNil(WatchedSites.normalize("-bad.com"))
+    }
+
+    func testAddingDeduplicatesAndCaps() {
+        var list: [String] = []
+        list = WatchedSites.adding("mybank.com", to: list).list
+        XCTAssertNotNil(WatchedSites.adding("https://mybank.com/", to: list).error)
+        for i in 1..<TierTests.maxWatchedSites { list = WatchedSites.adding("site\(i).com", to: list).list }
+        XCTAssertEqual(list.count, TierTests.maxWatchedSites)
+        XCTAssertNotNil(WatchedSites.adding("onemore.com", to: list).error)
+    }
+
+    private func obs(_ host: String, trusted: Bool = true, certFail: Bool = false, error: String? = nil,
+                     system: [String] = ["93.184.216.34"], doh: [String]? = ["93.184.216.34"]) -> WatchedSites.Observation {
+        WatchedSites.Observation(host: host,
+                                 tls: TLSObservation(host: host, chainSubjects: [], trusted: trusted, error: error, certificateFailure: certFail),
+                                 systemAnswers: system, dohAnswers: doh)
+    }
+
+    func testAllGenuinePasses() {
+        let f = WatchedSites.evaluate([obs("mybank.com"), obs("work.example.com")])
+        XCTAssertEqual(f.count, 1)
+        XCTAssertEqual(f.first?.severity, .pass)
+    }
+
+    func testFakeCertificateAndRedirectAreCritical() {
+        let f = WatchedSites.evaluate([obs("mybank.com", trusted: false, certFail: true, error: "untrusted"),
+                                       obs("mail.example.com", system: ["192.168.1.50"])])
+        XCTAssertEqual(f.filter { $0.severity == .critical }.count, 2)
+        XCTAssertFalse(f.contains { $0.severity == .pass })
+    }
+
+    func testUnreachableIsInfoNotAlarm() {
+        let f = WatchedSites.evaluate([obs("slow.example.com", trusted: false, error: "timed out"), obs("mybank.com")])
+        XCTAssertEqual(f.first { $0.id == "network.watched.unreachable" }?.severity, .info)
+        XCTAssertTrue(f.contains { $0.severity == .pass })
+    }
+
+    func testEmptyListReportsNothing() {
+        XCTAssertTrue(WatchedSites.evaluate([]).isEmpty)
+    }
+}
+
+final class PwnedPasswordsTests: XCTestCase {
+    // SHA-1("password") = 5BAA61E4C9B93F3F0682250B6CF8331B7EE68FD8
+    func testSplitSendsOnlyFiveCharacters() {
+        let s = PwnedPasswords.split(sha1Hex: "5baa61e4c9b93f3f0682250b6cf8331b7ee68fd8")
+        XCTAssertEqual(s?.prefix, "5BAA6")
+        XCTAssertEqual(s?.suffix, "1E4C9B93F3F0682250B6CF8331B7EE68FD8")
+        XCTAssertNil(PwnedPasswords.split(sha1Hex: "xyz"))
+    }
+
+    func testCountParsesRangeResponseAndIgnoresPadding() {
+        let body = "003D68EB55068C33ACE09247EE4C639306B:3\r\n1E4C9B93F3F0682250B6CF8331B7EE68FD8:10434004\r\n0123456789ABCDEF0123456789ABCDEF012:0\r\n"
+        XCTAssertEqual(PwnedPasswords.count(suffix: "1e4c9b93f3f0682250b6cf8331b7ee68fd8", in: body), 10_434_004)
+        XCTAssertEqual(PwnedPasswords.count(suffix: "0123456789ABCDEF0123456789ABCDEF012", in: body), 0)
+        XCTAssertEqual(PwnedPasswords.count(suffix: "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF", in: body), 0)
+    }
+
+    func testVerdicts() {
+        XCTAssertTrue(PwnedPasswords.verdict(count: 0).safe)
+        XCTAssertFalse(PwnedPasswords.verdict(count: 3).safe)
+        XCTAssertTrue(PwnedPasswords.verdict(count: 1).title.contains("once"))
+    }
+}
+
+final class TermsTests: XCTestCase {
+    func testAcceptanceIsRequiredUntilTheCurrentVersion() {
+        XCTAssertTrue(Terms.needsAcceptance(acceptedVersion: 0), "never accepted")
+        XCTAssertTrue(Terms.needsAcceptance(acceptedVersion: Terms.currentVersion - 1), "older terms")
+        XCTAssertFalse(Terms.needsAcceptance(acceptedVersion: Terms.currentVersion))
+    }
+
+    func testLimitationsCoverTheEssentials() {
+        let text = Terms.limitations.map { $0.title + " " + $0.detail }.joined(separator: " ").lowercased()
+        for essential in ["guarantee", "ios", "spyware", "vpn", "ai can be wrong", "bill", "bank"] {
+            XCTAssertTrue(text.contains(essential), "limitations should mention \(essential)")
+        }
+        XCTAssertEqual(Set(Terms.limitations.map(\.title)).count, Terms.limitations.count)
     }
 }

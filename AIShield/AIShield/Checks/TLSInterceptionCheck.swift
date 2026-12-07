@@ -12,7 +12,8 @@ struct TLSInterceptionCheck: SecurityCheck {
 
     func run() async -> [Finding] {
         let observations = await withTaskGroup(of: TLSObservation.self) { group in
-            for host in CertificateHeuristics.probeHosts() {
+            // Ultra and Max check every banking, email and payment site; Free samples 6 at random.
+            for host in CertificateHeuristics.probeHosts(sample: TierTests.bankingSitesChecked(for: PlanTier.stored)) {
                 group.addTask { await Self.probe(host) }
             }
             var out: [TLSObservation] = []

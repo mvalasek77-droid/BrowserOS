@@ -220,9 +220,10 @@ enum DNSDeepDiveEvaluator {
         // Section 1: who answers.
         var who: [DNSDeepDiveReport.Row] = []
         who.append(.init(label: "Your iPhone asks",
-                         value: o.configuredServers.isEmpty ? "Couldn't read the DNS settings"
+                         value: o.configuredServers.isEmpty
+                            ? (o.vpnActive ? "Your VPN's DNS server (iOS doesn't show its address)" : "iOS didn't share the address")
                             : o.configuredServers.prefix(3).map { describeServer($0, vpnActive: o.vpnActive) }.joined(separator: "; "),
-                         status: o.configuredServers.isEmpty ? .unknown : .neutral))
+                         status: o.configuredServers.isEmpty && !o.vpnActive ? .unknown : .neutral))
         if let egress = o.resolverEgressIP {
             let owner = o.resolverEgressOwner.map { "\($0) (\(egress))" } ?? egress
             who.append(.init(label: "Lookups are done by", value: owner, status: .neutral))
@@ -242,7 +243,7 @@ enum DNSDeepDiveEvaluator {
             let ms = r.milliseconds.map { ", \($0) ms" } ?? ""
             if genuine { return .init(label: "\(name) (\(ip))", value: "Reached directly\(detail.map { " (\($0))" } ?? "")\(ms)", status: .good) }
             if r.answered {
-                let reply = r.texts.first.map { "\"\($0)\"" } ?? "error code \(r.rcode ?? -1)"
+                let reply = r.texts.first.map { "\"\($0)\"" } ?? (r.rcode == 5 ? "it refused the request" : "error code \(r.rcode ?? -1)")
                 return .init(label: "\(name) (\(ip))", value: "Answered by a different server instead (\(reply))", status: .neutral)
             }
             return .init(label: "\(name) (\(ip))", value: "Blocked: no reply", status: .neutral)

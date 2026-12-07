@@ -132,7 +132,10 @@ final class InvestigatorToolbox: @unchecked Sendable {
         case "get_scan_history":
             output = await historySummary()
         case "dns_deep_dive":
-            output = await DNSDeepDiveRunner.run().aiSummary
+            // An Ultra test: Free investigations (Apple Intelligence) use run_security_scan instead.
+            output = huntDepth == .focused
+                ? "The DNS deep dive is part of Ultra. Use run_security_scan with scope network for the DNS checks every plan includes."
+                : await DNSDeepDiveRunner.run().aiSummary
         case "attacker_playbook":
             let focus = AttackTechnique.Surface(rawValue: (arguments["focus"] as? String) ?? "")
             output = AttackPlaybook.briefing(focus: focus, clues: (arguments["clues"] as? String) ?? "", depth: huntDepth)

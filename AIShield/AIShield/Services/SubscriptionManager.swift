@@ -2,25 +2,6 @@ import Foundation
 import StoreKit
 import SwiftUI
 
-/// Plans:
-/// - **Free**: every scan, the message checker and Apple Intelligence investigations.
-/// - **Ultra** (monthly): connect Claude, Gemini, Grok or Apex AI.
-/// - **Max** (monthly): everything in Ultra plus Claude Fable, the most capable model,
-///   in a maximum-rigor investigation mode.
-/// AI usage on the cloud tiers is billed by the provider to the customer's own account.
-enum PlanTier: Int, Comparable, Codable {
-    case free = 0, ultra = 1, max = 2
-    static func < (a: PlanTier, b: PlanTier) -> Bool { a.rawValue < b.rawValue }
-
-    var name: String {
-        switch self {
-        case .free: return "Free"
-        case .ultra: return "Ultra"
-        case .max: return "Max"
-        }
-    }
-}
-
 @MainActor
 final class SubscriptionManager: ObservableObject {
     static let shared = SubscriptionManager()
@@ -46,12 +27,24 @@ final class SubscriptionManager: ObservableObject {
     var isUltra: Bool { tier >= .ultra }
     var isMax: Bool { tier >= .max }
 
-    private let cacheKey = "aishield.plan.tier"
+    private let cacheKey = PlanTier.storageKey
+
+    #if DEBUG
+    /// `-UITestPlan free|ultra|max` launch argument: pins the plan for UI tests.
+    static let uiTestPlan: PlanTier? = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-UITestPlan"), i + 1 < args.count else { return nil }
+        return PlanTier.allCases.first { $0.name.lowercased() == args[i + 1].lowercased() }
+    }()
+    #endif
     private var updates: Task<Void, Never>?
 
     private init() {
         // Cached so paid screens don't flicker on launch; StoreKit is the source of truth.
         tier = PlanTier(rawValue: UserDefaults.standard.integer(forKey: cacheKey)) ?? .free
+        #if DEBUG
+        if let pinned = Self.uiTestPlan { tier = pinned }
+        #endif
         updates = Task { [weak self] in
             for await result in Transaction.updates {
                 if case .verified(let transaction) = result { await transaction.finish() }
@@ -84,8 +77,12 @@ final class SubscriptionManager: ObservableObject {
             willRenew = info.willAutoRenew
         }
         #if DEBUG
+        // UI tests pin the plan exactly (up or down), whatever the device has purchased.
+        if let pinned = Self.uiTestPlan {
+            best = pinned
+        }
         // defaults write com.aishield.app debug.forceTier -int 1 (Ultra) or 2 (Max)
-        if let forced = PlanTier(rawValue: UserDefaults.standard.integer(forKey: "debug.forceTier")), forced > best {
+        else if let forced = PlanTier(rawValue: UserDefaults.standard.integer(forKey: "debug.forceTier")), forced > best {
             best = forced
         }
         #endif

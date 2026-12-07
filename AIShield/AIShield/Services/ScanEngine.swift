@@ -14,7 +14,7 @@ final class ScanEngine: ObservableObject {
     private let log = Logger(subsystem: "com.aishield.app", category: "scan")
 
     nonisolated static let networkChecks: [any SecurityCheck] = [
-        NetworkPathCheck(), TLSInterceptionCheck(), TLSTerminationCheck(), DNSIntegrityCheck(), DNSWatchCheck(), ProxyVPNCheck(), HTTPTamperCheck(),
+        NetworkPathCheck(), TLSInterceptionCheck(), TLSTerminationCheck(), DNSIntegrityCheck(), DNSWatchCheck(), ProxyVPNCheck(), HTTPTamperCheck(), WatchedSitesCheck(),
     ]
     nonisolated static let deviceChecks: [any SecurityCheck] = [
         DeviceIntegrityCheck(), DeviceHygieneCheck(),
@@ -34,6 +34,12 @@ final class ScanEngine: ObservableObject {
 
     func runFullScan() async {
         await run(kind: .full, checks: Self.networkChecks + Self.deviceChecks)
+    }
+
+    /// Max: every network and device check, watched sites and the DNS deep dive together.
+    /// (The full banking sweep is already on for Max in every scan.)
+    func runFullAudit() async {
+        await run(kind: .full, checks: Self.networkChecks + Self.deviceChecks + [DNSDeepDiveCheck()])
     }
 
     /// Network-only rescan, used when the connection changes.
