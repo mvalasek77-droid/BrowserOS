@@ -624,12 +624,32 @@ final class VPNInterfaceDetectorTests: XCTestCase {
         XCTAssertTrue(VPNInterfaceDetector.activeTunnels([InterfaceRecord(name: "ipsec0", isUp: true, addresses: ["2607:fb90::7"])]).isEmpty)
     }
 
+    /// Records copied from a real iPhone (iOS 26) probe: iOS keeps dozens of utun interfaces,
+    /// two of them with 192.0.0.6 and an fd74:6572:6d6e:7573:: ULA. None of those is a VPN.
+    /// (utun18's address below is illustrative; the probe showed it only in __SCOPED__.)
+    func testRealIPhoneSystemTunnelsAreNotAVPN() {
+        let interfaces = [
+            InterfaceRecord(name: "utun0", isUp: true, addresses: ["192.0.0.6", "fd74:6572:6d6e:7573:d:987e:d78b:e0c9", "fe80::2ad5:b1ff:fe5a:7dcc%utun0"]),
+            InterfaceRecord(name: "utun4", isUp: true, addresses: ["192.0.0.6", "fd74:6572:6d6e:7573:d:987e:d78b:e0c9", "fe80::2ad5:b1ff:fe5a:7dcc%utun4"]),
+            InterfaceRecord(name: "utun1", isUp: true, addresses: ["fe80::4b6b:654f:e877:a8f7%utun1"]),
+            InterfaceRecord(name: "utun12", isUp: true, addresses: []),
+            InterfaceRecord(name: "pdp_ip0", isUp: true, addresses: ["192.0.0.2", "2605:8d80:58c0:5145::1"]),
+        ]
+        XCTAssertTrue(VPNInterfaceDetector.activeTunnels(interfaces).isEmpty)
+        // ...while a real VPN tunnel next to them is still found.
+        let withVPN = interfaces + [InterfaceRecord(name: "utun18", isUp: true, addresses: ["100.64.100.6"])]
+        XCTAssertEqual(VPNInterfaceDetector.activeTunnels(withVPN), ["utun18"])
+    }
+
     func testRoutableAddresses() {
         XCTAssertTrue(VPNInterfaceDetector.isRoutable("10.8.0.1"))
         XCTAssertFalse(VPNInterfaceDetector.isRoutable("169.254.10.1"))
         XCTAssertFalse(VPNInterfaceDetector.isRoutable("fe80::1%utun0"))
         XCTAssertFalse(VPNInterfaceDetector.isRoutable("::"))
         XCTAssertTrue(VPNInterfaceDetector.isRoutable("2001:db8::5"))
+        XCTAssertFalse(VPNInterfaceDetector.isRoutable("192.0.0.6"))
+        XCTAssertFalse(VPNInterfaceDetector.isRoutable("fd74:6572:6d6e:7573:d:987e:d78b:e0c9"))
+        XCTAssertTrue(VPNInterfaceDetector.isRoutable("fd00:1234::2"), "other ULAs (WireGuard) still count")
     }
 }
 
