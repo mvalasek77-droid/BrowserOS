@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Fixed in code. Needs on-device verification |
+| **Status** | Root cause confirmed on device. Fix needs on-device verification |
 | **Severity** | High: a false alarm in a security app teaches users to ignore real alarms |
 | **Component** | Network scan → DNS integrity (`network.dns.transit`) |
 | **Introduced in** | 3658763 "Harden scans…" (new DNS-interception-in-transit check) |
@@ -38,6 +38,8 @@ Other DNS checks a VPN can trip:
 - "Resolver invents answers for nonexistent domains": some VPN resolvers do this.
 
 None of the critical DNS checks (rewritten canary addresses, public sites resolving to private addresses) should be affected. A VPN must never do those.
+
+**Confirmed on device (2026-12-07):** with ExpressVPN turned off, a rescan on the same Wi-Fi no longer showed the DNS warning. The VPN, not the network, caused it, and the Wi-Fi itself is clean.
 
 *Most likely trigger:* `network.dns.transit`. Confirm by reading the finding title on the device. If it was a **critical** DNS finding instead, this analysis is incomplete and the report must be reopened.
 
