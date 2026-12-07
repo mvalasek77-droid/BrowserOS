@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "2026.12.07.4",
+  "contentVersion": "2026.12.07.5",
   "updated": "2026-12-07",
   "sources": {
     "rockstar": {
@@ -798,6 +798,174 @@
     "kotakudog": {
       "name": "Kotaku — Pet the dog",
       "url": "https://kotaku.com/pet-dog-gta-6-throw-poop-2000729352"
+    },
+    "pcgamermissions": {
+      "name": "PC Gamer — Mission list, all chapters",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-mission-list/"
+    },
+    "dorkwalk": {
+      "name": "Dork — Walkthrough, choices and missables",
+      "url": "https://readdork.com/gaming/gta-6-walkthrough"
+    },
+    "space4missions": {
+      "name": "Space4Games — All missions and missable jobs",
+      "url": "https://space4games.com/en/games-en/gta-6-all-missions-chapters-story-progress/"
+    },
+    "insiderch1": {
+      "name": "Insider Gaming — Chapter 1 missions in order",
+      "url": "https://insider-gaming.com/gta-6-chapter-1-mission-list-in-order/"
+    },
+    "screenrantch2": {
+      "name": "Screen Rant — All Chapter 2 missables",
+      "url": "https://screenrant.com/gta-6-missable-collectibles-quests-items-chapter-2/"
+    },
+    "techwiserch2": {
+      "name": "TechWiser — Chapter 2 before you finish",
+      "url": "https://techwiser.com/gta-6-chapter-2-before-you-finish/"
+    },
+    "duuroch3": {
+      "name": "Duuro Plays — Chapter 3 mission list",
+      "url": "https://duuro.net/blog/gta-6-chapter-3-mission-list"
+    },
+    "game8ch3": {
+      "name": "Game8 — Chapter 3 walkthrough",
+      "url": "https://game8.co/games/GTA-6/archives/639173"
+    },
+    "vgcch5": {
+      "name": "VGC — Chapter 5 missions & point of no return",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-chapter-5-mission-list/"
+    },
+    "metaforgech5": {
+      "name": "MetaForge — Chapter 5 missables & endings",
+      "url": "https://metaforge.app/gta-6/gta-6-chapter-5-missables-endings"
+    },
+    "gtadbcollect": {
+      "name": "GTADB — Collectibles guide & rewards",
+      "url": "https://gtadb.net/articles/gta-6-collectibles-guide/"
+    },
+    "sortiraparis": {
+      "name": "Sortiraparis — All collectibles",
+      "url": "https://www.sortiraparis.com/en/what-to-do-in-paris/gaming/articles/359153-gta-6-all-collectibles-and-their-locations"
+    },
+    "leonidatoolkit": {
+      "name": "Leonida Toolkit — Collectibles counts",
+      "url": "https://leonidatoolkit.com/guides/collectibles/"
+    },
+    "finalbosskenton": {
+      "name": "FinalBoss — Kenton diving & 33 discoveries",
+      "url": "https://finalboss.io/gta-6-kenton-underwater-discoveries"
+    },
+    "keengamerkenton": {
+      "name": "KeenGamer — All 7 Kenton's treasure sets",
+      "url": "https://www.keengamer.com/articles/guides/gta-6-all-7-kentons-treasure-set-locations-and-rewards/"
+    },
+    "finalbosswaink": {
+      "name": "FinalBoss — WAiNK scan locations",
+      "url": "https://finalboss.io/gta-6-waink-scan-locations"
+    },
+    "ofzenwaink": {
+      "name": "Of Zen and Computing — WAiNK app",
+      "url": "https://www.ofzenandcomputing.com/gta-6-how-to-use-the-waink-app-scan-cars-check-security/"
+    },
+    "dexertoweapons": {
+      "name": "Dexerto — Best weapons tier list",
+      "url": "https://www.dexerto.com/wikis/gta-6/best-weapons/"
+    },
+    "dotesweapons": {
+      "name": "Dot Esports — Best guns to buy early",
+      "url": "https://dotesports.com/gta/guides/best-weapons-to-buy-early-on-in-gta-6"
+    },
+    "meowdbweapons": {
+      "name": "MeowDB — Weapons ranked by stats",
+      "url": "https://meowdb.com/gta6/best-weapons"
+    },
+    "rankedboostmods": {
+      "name": "RankedBoost — Weapon mods",
+      "url": "https://rankedboost.com/gta/weapon-mods/"
+    },
+    "gamesggweapons": {
+      "name": "games.gg — Buy, store and customize weapons",
+      "url": "https://games.gg/grand-theft-auto-vi/guides/gta-6-weapon-guide/"
+    },
+    "thegta6maphidden": {
+      "name": "thegta6map — Hidden weapons",
+      "url": "https://thegta6map.com/articles/gta-6-hidden-weapons-locations"
+    },
+    "outputlagunique": {
+      "name": "OutputLag — Unique gold guns",
+      "url": "https://outputlag.com/guides/gta-6-unique-weapons-locations/"
+    },
+    "dexertocars": {
+      "name": "Dexerto — Fastest cars ranking",
+      "url": "https://www.dexerto.com/wikis/gta-6/fastest-cars/"
+    },
+    "hotcarsfast": {
+      "name": "HotCars — Only one car breaks 9.0",
+      "url": "https://www.hotcars.com/gta-6-fastest-cars-ranked-by-top-speed/"
+    },
+    "conquestcars": {
+      "name": "ConquestCapped — Best cars & no-tracker picks",
+      "url": "https://conquestcapped.com/guides/gta-6/best-cars/"
+    },
+    "redbullearlycars": {
+      "name": "Red Bull — Best early-game cars",
+      "url": "https://www.redbull.com/in-en/gta-6-best-early-game-cars-locations"
+    },
+    "redbullfastest": {
+      "name": "Red Bull — Fastest vehicles and where to find them",
+      "url": "https://www.redbull.com/us-en/gta-6-fastest-cars-and-vehicles"
+    },
+    "gamespotfastest": {
+      "name": "GameSpot — Fastest land, air and sea vehicles",
+      "url": "https://www.gamespot.com/articles/fastest-land-air-and-sea-vehicles-in-gta-6-and-how-to-get-them/"
+    },
+    "gamespotplane": {
+      "name": "GameSpot — How to get a plane",
+      "url": "https://www.gamespot.com/articles/how-to-get-a-plane-in-gta-6/"
+    },
+    "paradrewgarage": {
+      "name": "paradrew — Garages and tuning",
+      "url": "https://paradrew.com/en/gta-6/guides/garage-and-tuning/"
+    },
+    "space4tuning": {
+      "name": "Space4Games — Tuning shops & menu",
+      "url": "https://space4games.com/en/games-en/gta-6-tune-car-repair-tuning-shops-guide/"
+    },
+    "redbullsoundtrack": {
+      "name": "Red Bull — Soundtrack: all songs & stations",
+      "url": "https://www.redbull.com/int-en/gta-6-soundtrack-songs-music-radio"
+    },
+    "vgcsecretradio": {
+      "name": "VGC — Secret radio stations",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-secret-radio-stations-unlock/"
+    },
+    "ptvault": {
+      "name": "PlayStationTrophies — Unlock The Vault",
+      "url": "https://www.playstationtrophies.org/game/grand-theft-auto-6/guide/gta-6-how-to-unlock-the-vault-radio-station"
+    },
+    "billboardkodak": {
+      "name": "Billboard — Kodak Black's secret station",
+      "url": "https://www.billboard.com/music/rb-hip-hop/kodak-black-secret-radio-station-grand-theft-auto-vi-1236389147/"
+    },
+    "viceradiolist": {
+      "name": "VICE — Radio songs list",
+      "url": "https://www.vice.com/en/article/gta-6-radio-songs-list/"
+    },
+    "fandomradio": {
+      "name": "GTA Wiki — Radio stations in GTA VI",
+      "url": "https://gta.fandom.com/wiki/Radio_Stations_in_GTA_VI"
+    },
+    "dexertolucia": {
+      "name": "Dexerto — Best outfits for Lucia & stores",
+      "url": "https://www.dexerto.com/wikis/gta-6/best-outfits-for-lucia/"
+    },
+    "meowdbclothes": {
+      "name": "MeowDB — Clothes, stores and prices",
+      "url": "https://meowdb.com/gta6/clothes"
+    },
+    "vicedlucia": {
+      "name": "viced.gg — Lucia's clothes with prices",
+      "url": "https://viced.gg/style/lucia"
     }
   },
   "categories": [
@@ -844,6 +1012,13 @@
       "tint": "purple"
     },
     {
+      "id": "walkthrough",
+      "title": "Story Walkthrough",
+      "subtitle": "Every chapter, mission by mission",
+      "symbol": "map.fill",
+      "tint": "orange"
+    },
+    {
       "id": "progression",
       "title": "Stats & Upgrades",
       "subtitle": "Train smarter, not longer",
@@ -886,6 +1061,20 @@
       "tint": "orange"
     },
     {
+      "id": "arsenal",
+      "title": "Weapons",
+      "subtitle": "What to buy, what's free, how to mod",
+      "symbol": "scope",
+      "tint": "red"
+    },
+    {
+      "id": "garage",
+      "title": "Garage",
+      "subtitle": "Fastest rides, tuning and aircraft",
+      "symbol": "car.fill",
+      "tint": "blue"
+    },
+    {
       "id": "cheats",
       "title": "Cheats & Glitches",
       "subtitle": "Codes, exploits and their patch status",
@@ -905,6 +1094,13 @@
       "subtitle": "The apps that actually matter",
       "symbol": "iphone.gen3",
       "tint": "brown"
+    },
+    {
+      "id": "radio",
+      "title": "Radio & Music",
+      "subtitle": "Stations, hosts and secret playlists",
+      "symbol": "radio.fill",
+      "tint": "indigo"
     },
     {
       "id": "activities",
@@ -4397,16 +4593,17 @@
     {
       "id": "comp-flamingos",
       "category": "completion",
-      "title": "The 100 flamingos",
-      "summary": "An odd collectible with a big count.",
+      "title": "125 flamingos, 100 needed",
+      "summary": "A big count, and they're worth shooting.",
       "body": [
-        "One guide lists 100 flamingo collectibles needed for 100% completion. Few other details have been published yet."
+        "Guides now agree on 125 Cocaine Flamingos in-game, with 100 needed for 100% completion. See 'Only some flamingos carry cocaine' for which ones pay."
       ],
       "confidence": "reported",
       "isFree": false,
       "spoiler": false,
       "sources": [
-        "leonidaverse"
+        "leonidaverse",
+        "gtadbcollect"
       ]
     },
     {
@@ -4725,6 +4922,737 @@
       "sources": [
         "pcgamernopc"
       ]
+    },
+    {
+      "id": "walk-overview",
+      "category": "walkthrough",
+      "title": "How the story is structured",
+      "summary": "A prologue, five chapters and roughly 91–94 missions.",
+      "body": [
+        "The story runs from a Lucia-led prologue through five chapters. Guides count 91 to 94 main missions; the gap comes from whether short title-card-less steps count as missions.",
+        "There is no mission replay. Each chapter ends with a point of no return, so the guide flags what to finish before each one."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "game8missions",
+        "dorkwalk",
+        "pcgamermissions"
+      ],
+      "proTip": "Keep one rotating manual save per chapter. It's the only undo the game gives you."
+    },
+    {
+      "id": "walk-prologue",
+      "category": "walkthrough",
+      "title": "Prologue: Lucia in prison",
+      "summary": "The game opens on her, not Jason.",
+      "body": [
+        "You start as Lucia inside the Leonida Penitentiary. A counseling session with Stefanie Gates turns into a playable flashback that explains why she's there.",
+        "It's short, but it introduces her stronger melee, so it's worth experimenting with her fighting moves here."
+      ],
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "game8missions",
+        "dorkwalk"
+      ],
+      "chapter": "Prologue"
+    },
+    {
+      "id": "walk-ch1-open",
+      "category": "walkthrough",
+      "title": "Chapter 1 opening missions",
+      "summary": "Prologue, Gone Fishing, Gear Up, Just a Scratch, Lab Fees.",
+      "body": [
+        "Most guides agree on the opening order: Prologue, Gone Fishing, Gear Up, Just a Scratch and Lab Fees. Chapter 1 is titled 'Just Like Paradise' and runs 21–23 missions depending on the list.",
+        "Gear Up is where Andrew's 50% discount applies at Ammu-Nation. It's the cheapest moment to buy your first real gun."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "insiderch1",
+        "game8missions"
+      ],
+      "chapter": "Chapter 1",
+      "proTip": "Buy the Moreland 850 shotgun during Gear Up while it's half price."
+    },
+    {
+      "id": "walk-ch1-end",
+      "category": "walkthrough",
+      "title": "Chapter 1 ending run",
+      "summary": "Recalibration → Tourist Trap → Home Sweet Home → Discharge Time.",
+      "body": [
+        "The chapter closes with Recalibration, Tourist Trap, Home Sweet Home and Discharge Time. Once Tourist Trap starts the last three play back-to-back, and Discharge Time hands you into Chapter 2.",
+        "Before Recalibration, spend your cash and finish side jobs: your money and most of your cars don't carry over."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "insiderch1",
+        "dorkwalk"
+      ],
+      "chapter": "Chapter 1"
+    },
+    {
+      "id": "walk-ch2-missions",
+      "category": "walkthrough",
+      "title": "Chapter 2: Lucia carries the story",
+      "summary": "'Paradise Lost' — Port Gellhorn and the Starlet Motel.",
+      "body": [
+        "With Jason injured and hidden at the Starlet Motel in Port Gellhorn, Lucia leads. Guides count 11 to 13 story missions here, plus optional errands.",
+        "Names that come up across guides include Moses, New Look, How Do I Look?, Painkiller Supplier, Slam Dunk, Daily Driver and Pick Up a Gun."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "space4missions",
+        "screenrantch2"
+      ],
+      "chapter": "Chapter 2"
+    },
+    {
+      "id": "walk-ch2-ponr",
+      "category": "walkthrough",
+      "title": "Chapter 2 point of no return",
+      "summary": "'Checking Out' needs story missions done and $15,000.",
+      "body": [
+        "Checking Out shows on the map as 'Move to Vice City'. It unlocks once the story missions are done and you have $15,000 saved.",
+        "Before it, finish Linda's necklace recovery, Lucia's hair, clothing and gun errands, the impounded vehicle and Ambulance Chaser (before Slam Dunk). Guides disagree on which are permanently missable, so do them all."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "screenrantch2",
+        "techwiserch2"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 2",
+      "proTip": "Arthur Morgan's cowboy hat is a $35 yard-sale find in southern Port Gellhorn. Grab it before you leave."
+    },
+    {
+      "id": "walk-ch3",
+      "category": "walkthrough",
+      "title": "Chapter 3: the Vice City arc",
+      "summary": "'Tits Ass Drug Money' — about 24–26 missions.",
+      "body": [
+        "Missions named across guides include Welcome to Vice City, Meet the Heders, Dubious Provenance, Top Billing, First Impressions, Caught Slipping, Crosstown Traffic, Credit Check, Security Expert, Company Property, Hidden Charges and Bricked Up.",
+        "Most lists end the chapter with The Cartel Heist at Sinfrontera National Bank; one guide puts that robbery at the start of Chapter 4."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "pcgamermissions",
+        "game8ch3",
+        "duuroch3"
+      ],
+      "chapter": "Chapter 3"
+    },
+    {
+      "id": "walk-ch3-sniper",
+      "category": "walkthrough",
+      "title": "Chapter 3 opens a secret playlist",
+      "summary": "The last Sniper of La Perle poster needs a club you can't enter earlier.",
+      "body": [
+        "The fourth poster for Kodak Black's secret playlist sits in the Jack of Hearts club in Crosstown, which only opens in Chapter 3. Pick it up as soon as the chapter starts."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "vgcsecretradio"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 3"
+    },
+    {
+      "id": "walk-ch4",
+      "category": "walkthrough",
+      "title": "Chapter 4: building the airport job",
+      "summary": "'Vice City, Baby' — crews, gym work and setups.",
+      "body": [
+        "Guides list Ocean Beach, Company Cars, Lawyer Up, Party Hard, Heavy Lifting, Dirty Work, Child's Play, Fully Catered and Sunset, and also Another Life, Power Play, Headliners, Delivery Method and Team Building.",
+        "Lucia's side of the chapter leans on gym and crew missions such as Making Gainz and Cash Injections. In Fully Catered, Raul sends both of them to steal an airport catering truck."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "pcgamermissions",
+        "game8missions"
+      ],
+      "chapter": "Chapter 4"
+    },
+    {
+      "id": "walk-ch5",
+      "category": "walkthrough",
+      "title": "Chapter 5: the final seven",
+      "summary": "'Top of the World, Ma' ends with The End of the Road.",
+      "body": [
+        "The finale chapter is seven missions: Bird in the Hand, Taking Liberties, VC Baby, Doggie Bag, Operation Savage Glory, Protective Custody and The End of the Road. VC Baby and Doggie Bag can come in either order."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "vgcch5",
+        "metaforgech5"
+      ],
+      "chapter": "Chapter 5"
+    },
+    {
+      "id": "walk-ch5-ponr",
+      "category": "walkthrough",
+      "title": "The last point of no return",
+      "summary": "Starting Protective Custody locks you into the ending.",
+      "body": [
+        "Starting Protective Custody commits you to the final two missions with no free roam. Finish side activities, sell treasures and make a separate save first."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "vgcch5",
+        "metaforgech5"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 5",
+      "proTip": "Save in a fresh slot right before Protective Custody so you can replay the ending choices."
+    },
+    {
+      "id": "comp-flamingo-beaks",
+      "category": "completion",
+      "title": "Only some flamingos carry cocaine",
+      "summary": "Look for the white-and-black beak.",
+      "body": [
+        "Guides count 125 Cocaine Flamingos, with 100 needed for 100%. Only birds with white-and-black beaks carry a package; shooting one drops cocaine you can sell to a fence.",
+        "Destroying 50 is widely reported to unlock an Inflatable Flamingo cheat. That reward hasn't been independently tested yet."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "sortiraparis",
+        "gtadbcollect"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "comp-cards-trophy",
+      "category": "completion",
+      "title": "Three full card sets pop a trophy",
+      "summary": "'Don't Touch My Deck' — and spares sell for cash.",
+      "body": [
+        "Completing three of the 18 trading-card sets is reported to unlock a trophy. You only need 15 sets for 100%, and spare cards can be sold."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "leonidatoolkit",
+        "sortiraparis"
+      ]
+    },
+    {
+      "id": "comp-kenton-sets",
+      "category": "completion",
+      "title": "Kenton's treasure sets",
+      "summary": "Seven sets, one buyer, a bonus for full sets.",
+      "body": [
+        "Kenton Rees in Key Lento is the only buyer for shipwreck treasure. He pays per item plus a bonus for each complete set. Most guides count seven sets; one counts eight.",
+        "Finishing his final mission reportedly unlocks the 'This Was No Boat Accident' trophy."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "keengamerkenton",
+        "conquestcollect",
+        "gtadbcollect"
+      ]
+    },
+    {
+      "id": "comp-scuba",
+      "category": "completion",
+      "title": "Scuba gear comes from Kenton, not a shop",
+      "summary": "Grab it off his boat or dock.",
+      "body": [
+        "You can't buy scuba gear. A set sits on the stern of Kenton's yellow Island Dreams boat and a second on the dock beside his shop.",
+        "The 33 Underwater Discoveries are a sightseeing checklist, separate from treasure. Six share wrecks with Kenton's dives, so log them on the same trips."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "finalbosskenton"
+      ],
+      "hiddenGem": true,
+      "proTip": "Track progress at Pause › Progress › Collections › Exploration."
+    },
+    {
+      "id": "comp-waink-rules",
+      "category": "completion",
+      "title": "WAiNK scans: what actually counts",
+      "summary": "Landmarks count; cars and street art don't.",
+      "body": [
+        "Hold D-pad Up for WAiNK, aim and hold R1/RB. Only new location discoveries count toward the 100 needed for the 'You WAiNKer!' trophy.",
+        "Vehicle scanning (200 of about 277 models) and Ahol street art use the same app but are separate collections."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "ofzenwaink",
+        "finalbosswaink"
+      ]
+    },
+    {
+      "id": "arm-first-buy",
+      "category": "arsenal",
+      "title": "Your first gun purchase",
+      "summary": "The Moreland 850 shotgun at half price.",
+      "body": [
+        "Several guides rank the Fortune & Son Moreland 850 as the best first buy. During Gear Up, Andrew's 50% discount drops it to about $350.",
+        "The Duke 556 is the practical all-rounder once rifles unlock, because it's the only early assault rifle."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "dotesweapons",
+        "dexertoweapons"
+      ]
+    },
+    {
+      "id": "arm-free-early",
+      "category": "arsenal",
+      "title": "Three free guns before you spend a cent",
+      "summary": "A sniper, a .50 pistol and a rocket launcher.",
+      "body": [
+        "Guides point to the SM-69 sniper on the Key Lento lookout tower, a Kalinga .50 in a South Vice-Dale warehouse, and a Hauners H-AT rocket launcher in a bunker under an RV near Griffin Shooting Range.",
+        "Locations differ slightly between guides, so check the area if it's not exactly where expected."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "thegta6maphidden"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "arm-pelican",
+      "category": "arsenal",
+      "title": "The Pelican Valley gun cluster",
+      "summary": "Three unique guns in one marsh.",
+      "body": [
+        "At the abandoned cabin in Pelican Valley, the Cruel Huntsman's SM-69 lies on the boardwalk between the two buildings, and the Swamp Bait Akulus is inside the main cabin. A third unique gun is nearby."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "thegta6maphidden",
+        "outputlagunique"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "arm-couch",
+      "category": "arsenal",
+      "title": "Look up at the couch in the tree",
+      "summary": "A gun stash hangs over a Port Gellhorn RV park.",
+      "body": [
+        "At the RV area off Tanglewood Lane in Port Gellhorn, look up: a couch hangs from a tree. Guides report a weapon on it."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "thegta6maphidden"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 2"
+    },
+    {
+      "id": "arm-shipwreck-pistol",
+      "category": "arsenal",
+      "title": "A pistol under a shipwreck hatch",
+      "summary": "The Assassin Nipper .38 off the Permit Keys.",
+      "body": [
+        "One guide places the Assassin Nipper .38 under a floor hatch on a shipwreck off the south-east Permit Keys, near Mile Zero Air Station."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "thegta6maphidden"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "arm-unique-shared",
+      "category": "arsenal",
+      "title": "Gold guns are shared between them",
+      "summary": "Pick up once, keep in the weapon locker forever.",
+      "body": [
+        "Unique weapons are gold, one-off variants. Pick one up once and it stays in your Ammu-Nation locker for both Jason and Lucia. They don't count toward 100% on their own, but the ones inside gang operations do."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "outputlagunique"
+      ]
+    },
+    {
+      "id": "arm-attach-separate",
+      "category": "arsenal",
+      "title": "Attachments aren't shared",
+      "summary": "Each of them mods their own copy.",
+      "body": [
+        "Owned guns are shared, but attachments are per character. A suppressor fitted for Jason won't appear on Lucia's copy.",
+        "Picked-up and unique weapons can't be modded at all, so buy the store version of anything you want to customize."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "rankedboostmods",
+        "gamesggweapons"
+      ],
+      "hiddenGem": true,
+      "proTip": "Re-kit Lucia's favourite guns at the start of Chapter 2."
+    },
+    {
+      "id": "arm-snipers",
+      "category": "arsenal",
+      "title": "Best sniper rifles by stats",
+      "summary": "Laird-branded rifles top the charts.",
+      "body": [
+        "MeowDB's stat ranking puts the Fincredible Laird 350 first (28.2/40), just ahead of the Internal Affairs FF-SR (28). Rankings move between sites, so treat this as a shortlist."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "meowdbweapons"
+      ]
+    },
+    {
+      "id": "arm-suppressor-prices",
+      "category": "arsenal",
+      "title": "What a suppressor costs",
+      "summary": "Roughly $900–$1,125, if your gun takes one.",
+      "body": [
+        "Not every gun accepts a suppressor. Reported prices range from $900 (Aftermath for the Duke 556) to about $1,125. Suppressors and flashlights can be swapped anywhere; scopes, grips, magazines and barrels need a store."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamesggweapons",
+        "rankedboostmods"
+      ]
+    },
+    {
+      "id": "car-thrax-free",
+      "category": "garage",
+      "title": "The fastest car is free in Chapter 1",
+      "summary": "A Truffade Thrax on a trailer at Boone Speedway.",
+      "body": [
+        "A Thrax sits on a trailer in the car park beside Boone Speedway in Hamlet, north of Key Lento. It has an anti-theft tracker you need to deal with before it can be yours.",
+        "Remember Chapter 1 cars don't carry over, so enjoy it rather than sinking money into it."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "redbullearlycars"
+      ]
+    },
+    {
+      "id": "car-andrew-thrax",
+      "category": "garage",
+      "title": "The only car above 9.0 speed",
+      "summary": "Andrew Node's Thrax.",
+      "body": [
+        "Most rankings put the unique Truffade Thrax variant at the top with a speed rating around 9.2. The fastest regular car is the base Thrax at 8.7, then the Progen Emerus (8.3) and Pegassi Vitello (8.2)."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "dexertocars",
+        "hotcarsfast"
+      ]
+    },
+    {
+      "id": "car-no-tracker",
+      "category": "garage",
+      "title": "Fastest car without a hard tracker",
+      "summary": "The Dolce Vita RSX.",
+      "body": [
+        "ConquestCapped rates the Dolce Vita RSX at 8.6 speed and 8.7 acceleration and calls it the fastest car with only a standard tracker, so it's much easier to keep."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "conquestcars"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "car-tracker-register",
+      "category": "garage",
+      "title": "Mod shops won't touch tracked cars",
+      "summary": "Register first — possible from Chapter 2.",
+      "body": [
+        "A mod shop refuses a car with a tracker until it's registered. Registration opens in Chapter 2; until then only Jason's car is truly yours. Your first eligible registration is free."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "paradrewgarage",
+        "redbullearlycars"
+      ]
+    },
+    {
+      "id": "car-blue-wrench",
+      "category": "garage",
+      "title": "Follow the blue wrench",
+      "summary": "The map shows the shop that suits your car.",
+      "body": [
+        "Every mod shop has basics, but specialist parts depend on car type: Coastal Auto Care for retro, Capri Classic for muscle, Stockyard Speedshop for hot rods, Vice Auto Customs for street racers. A blue wrench on the map marks the right one for what you're driving."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "paradrewgarage",
+        "space4tuning"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "car-tuning",
+      "category": "garage",
+      "title": "What the Performance menu changes",
+      "summary": "Stage 4 engines, nitrous and an off-road trade-off.",
+      "body": [
+        "Engine and transmission go up to level 4, plus intakes and nitrous (about $4,500–$5,000). Suspension kits trade road handling for off-road grip, which matters in the Grassrivers."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "space4tuning",
+        "paradrewgarage"
+      ]
+    },
+    {
+      "id": "car-motorbike",
+      "category": "garage",
+      "title": "Fastest motorcycles",
+      "summary": "The Burnished Alvino, and a gift bike.",
+      "body": [
+        "The Principe Burnished Alvino tops bike speed at 7.6. The Nagasaki SFB 1000 is the fastest standard bike, and progressing Dre'Quan's questline gifts you one in a Vice City garage."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbullfastest",
+        "gamespotfastest"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "car-first-heli",
+      "category": "garage",
+      "title": "Your first helicopter",
+      "summary": "A Maverick on a Southwind dock.",
+      "body": [
+        "Drive south-west on Route 1 to Southwind, turn in by the Sherwin Boatworks and Chicki's Tiki Bar signs, and go through the open gate onto the dock. A Buckingham Maverick waits there."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamespotfastest"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "car-first-plane",
+      "category": "garage",
+      "title": "Your first plane",
+      "summary": "A crop duster 1.4 km from Jason's house.",
+      "body": [
+        "A Bottcher Duster sits at a small airstrip off Boundary Road in Mariana County from Chapter 1.",
+        "The fastest aircraft, the Hauners P-996 Lazer, has one spawn at Mile Zero Air Station, guarded by armor and tanks."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamespotplane",
+        "gamespotfastest"
+      ]
+    },
+    {
+      "id": "car-boats",
+      "category": "garage",
+      "title": "Where the good boats are",
+      "summary": "Unguarded yachts at the country club.",
+      "body": [
+        "The fastest boat is reportedly the Speeder 700 GT. Large yachts sit unguarded at Leaf Links country club north of Vice City Beach, and the Ocean Beach and Washington Beach marinas are well stocked. Boats can't be registered, but they respawn."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamespotfastest",
+        "redbullfastest"
+      ]
+    },
+    {
+      "id": "radio-hosts",
+      "category": "radio",
+      "title": "Who's behind the mic",
+      "summary": "Robyn, Weird Al, Kerry King and more.",
+      "body": [
+        "Flash FM is hosted by Robyn and Alex Consani. Vice City FM pairs DJ Al and Madame Brigitte, voiced by 'Weird Al' Yankovic and Brigitte Nielsen. The Chamber 106.6 has Kerry King, Tom Araya and Brian Posehn. The Early AF morning show has Charlamagne tha God and Ivy Rivera."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "redbullsoundtrack"
+      ]
+    },
+    {
+      "id": "radio-vault",
+      "category": "radio",
+      "title": "Unlock The Vault with one scan",
+      "summary": "A red poster inside the nightclub.",
+      "body": [
+        "Scan the poster inside The Vault nightclub with WAiNK. Guides place it opposite the lift before the stairs, or on the back wall left of the clerk stand. The station, hosted by DJ Pretzel, then joins the regular dial."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "ptvault",
+        "vgcsecretradio"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "radio-sniper",
+      "category": "radio",
+      "title": "Kodak Black's secret playlist",
+      "summary": "Four posters, then check On Demand.",
+      "body": [
+        "The Sniper of La Perle, a 22-track Kodak Black playlist, needs four WAiNK poster scans: three in La Perle (Drip Drops is the first) and one in the Jack of Hearts club in Crosstown, which opens in Chapter 3.",
+        "It appears under the radio's On Demand menu, not on the dial. Both secret stations count toward 100%."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "vgcsecretradio",
+        "billboardkodak"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "radio-track-counts",
+      "category": "radio",
+      "title": "The biggest stations",
+      "summary": "Flash FM has around 80 tracks.",
+      "body": [
+        "VICE counts about 80 tracks on Flash FM, 71 on Vice City FM and 70 on V-Rock. Other stations include VCRR, Leonida Jazz Radio, CircoLoco Records Radio and Radio On-U."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "viceradiolist",
+        "fandomradio"
+      ]
+    },
+    {
+      "id": "radio-talk",
+      "category": "radio",
+      "title": "Talk radio is worth a listen",
+      "summary": "WKTT and The Wipe.",
+      "body": [
+        "Guides list WKTT and The Wipe as talk stations, with one listing Jason Sudeikis on WKTT and Jeremy Irons as DJ Dicky on Kaleidoscope FM. Those cameos come from a single guide, so treat them as unconfirmed."
+      ],
+      "confidence": "theory",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "fandomradio",
+        "redbullsoundtrack"
+      ]
+    },
+    {
+      "id": "style-stores-lucia",
+      "category": "style",
+      "title": "Where Lucia's best clothes are",
+      "summary": "Ferruccio Tucci, Nola and the thrift stores.",
+      "body": [
+        "Ferruccio Tucci (Ocean Beach, Decor District, Capri) is the formalwear pick; Nola has crop tops and skirts. MID, Suburban and This/That cover everyday looks."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "dexertolucia",
+        "meowdbclothes"
+      ]
+    },
+    {
+      "id": "style-biggest-racks",
+      "category": "style",
+      "title": "The stores with the most for her",
+      "summary": "Aline's Thrift Store leads with 81 pieces.",
+      "body": [
+        "By item count, Lucia's largest selections are Aline's Thrift Store (81), Eris (77), Bargain World (67), Nifty Threads Island Wear (63) and MID (61)."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "vicedlucia"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "style-budget",
+      "category": "style",
+      "title": "Full outfits under $200",
+      "summary": "From $47 at Nifty Threads.",
+      "body": [
+        "One guide counts seven complete Lucia outfits under $200, from $47 at Nifty Threads Island Wear to $180 at Dr Froogal. Useful in Chapter 2 when cash is tight."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "vicedlucia"
+      ],
+      "chapter": "Chapter 2"
     }
   ]
 }

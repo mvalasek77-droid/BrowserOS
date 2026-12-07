@@ -6,7 +6,7 @@ struct SearchView: View {
     @State private var query = ""
 
     private var results: [Tip] { content.search(query) }
-    private let suggestions = ["personality", "Kat", "Burim", "ankle monitor", "Focus", "cheats", "portal", "ATM", "parrot", "missable", "Tomás"]
+    private let suggestions = ["personality", "Kat", "Burim", "Thrax", "Vault", "Chapter 2", "suppressor", "cheats", "portal", "flamingo", "helicopter", "Tomás"]
 
     var body: some View {
         NavigationStack {
