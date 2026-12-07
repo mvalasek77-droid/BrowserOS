@@ -52,7 +52,7 @@ AI Shield isn't directed at children under 13 and doesn't knowingly collect any 
 
 ## 7. Your choices
 
-- Delete scan history, remembered networks or AI keys in Settings at any time.
+- Delete scan history (History tab → Delete History), remembered networks (Settings → DNS Deep Dive) or AI keys (Settings → AI Investigator) at any time.
 - Use AI Shield without any cloud AI provider.
 - Delete the app to remove everything it stored on your iPhone.
 
