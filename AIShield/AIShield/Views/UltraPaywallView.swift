@@ -16,6 +16,20 @@ struct UltraPaywallView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        // Wrapped so the sheet can always be closed and found, even when the App Store can't
+        // load the products (offline, or not yet set up) and StoreKit hides the content below.
+        NavigationStack {
+            store
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close") { dismiss() }.accessibilityIdentifier("paywall.close")
+                    }
+                }
+                .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    private var store: some View {
         SubscriptionStoreView(productIDs: SubscriptionManager.ProductID.all) {
             ScrollView {
                 VStack(spacing: 18) {
@@ -45,7 +59,6 @@ struct UltraPaywallView: View {
         .subscriptionStoreControlStyle(.prominentPicker)
         .subscriptionStoreButtonLabel(.multiline)
         .storeButton(.visible, for: .restorePurchases)
-        .storeButton(.visible, for: .cancellation)
         .subscriptionStorePolicyDestination(url: AppLinks.terms, for: .termsOfService)
         .subscriptionStorePolicyDestination(url: AppLinks.privacy, for: .privacyPolicy)
         .onInAppPurchaseCompletion { _, result in
