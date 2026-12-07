@@ -71,7 +71,14 @@ final class AIShieldUITests: XCTestCase {
         // which hides it when the App Store can't load products (as under xcodebuild test).
         let paywall = app.buttons["paywall.close"].waitForExistence(timeout: 10)
         if !paywall { add(XCTAttachment(screenshot: app.screenshot())) } // shows where the tap landed
-        XCTAssertTrue(paywall, "on the Free plan, tapping Claude must open the paywall")
+        XCTAssertTrue(paywall, "on the Free plan, tapping Claude must open the paywall (the sheet never appeared)")
+        // The sheet is open. Record, without failing, whether StoreKit loaded the plans: under
+        // xcodebuild test it usually can't until the products exist in App Store Connect.
+        let plansLoaded = app.staticTexts["Ultra & Max"].waitForExistence(timeout: 5)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = plansLoaded ? "Paywall with plans" : "Paywall open, StoreKit products unavailable"
+        shot.lifetime = .keepAlways
+        add(shot)
     }
 
     func testHistoryAndSettingsReachable() {
