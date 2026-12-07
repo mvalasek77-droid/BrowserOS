@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "2026.12.07",
+  "contentVersion": "2026.12.07.2",
   "updated": "2026-12-07",
   "sources": {
     "rockstar": {
@@ -266,6 +266,218 @@
     "gta6house": {
       "name": "gta6.house — Lorena Caminos",
       "url": "https://gta6.house/library/characters/lorena-caminos"
+    },
+    "redbullcheats": {
+      "name": "Red Bull — All cheat codes",
+      "url": "https://www.redbull.com/us-en/gta-6-cheat-codes"
+    },
+    "vicecheats": {
+      "name": "VICE — Cheat codes list",
+      "url": "https://www.vice.com/en/article/gta-6-cheat-codes-list/"
+    },
+    "gamesradarcheats": {
+      "name": "GamesRadar+ — Cheats and unlocks",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-cheats/"
+    },
+    "conquestcheats": {
+      "name": "ConquestCapped — Cheats guide",
+      "url": "https://conquestcapped.com/guides/gta-6/cheats/"
+    },
+    "gtaboomglitch": {
+      "name": "GTABoom — Stash glitch after 1.003",
+      "url": "https://www.gtaboom.com/the-gta-6-stash-money-glitch-still-works-after-update-5969"
+    },
+    "keengamerglitch": {
+      "name": "KeenGamer — Stash bag duplication",
+      "url": "https://www.keengamer.com/articles/guides/gta-6-stash-bag-duplication-money-glitch-guide/"
+    },
+    "viceglitch": {
+      "name": "VICE — Duplicate millions glitch",
+      "url": "https://www.vice.com/en/article/new-gta-6-money-glitch-lets-you-duplicate-millions-in-minutes/"
+    },
+    "mmopixel": {
+      "name": "MMOPIXEL — Secret changes in 1.003",
+      "url": "https://www.mmopixel.com/news/gta-6-1-003-all-the-secret-changes-rockstar-did-not-tell-you-about"
+    },
+    "bozok": {
+      "name": "BozokMedia — Patch removes money glitch",
+      "url": "https://www.bozokmedia.com/en/gaming/2026/12/02/gta-6-patch-removes-highly-popular-infinite-money-glitch-457603/"
+    },
+    "gtabasestrangers": {
+      "name": "GTABase — Strangers & side missions",
+      "url": "https://www.gtabase.com/gta-6/strangers-missions/"
+    },
+    "keengamerandy": {
+      "name": "KeenGamer — Andy's Cellerica missions",
+      "url": "https://www.keengamer.com/articles/guides/gta-6-all-andys-cellerica-missions-walkthrough/"
+    },
+    "pushsquarepeach": {
+      "name": "Push Square — Peach! walkthrough",
+      "url": "https://www.pushsquare.com/guides/gta-6-peach-andy-join-the-cellerica-initiation-walkthrough"
+    },
+    "powerpyxpeach": {
+      "name": "PowerPyx — Peach! walkthrough",
+      "url": "https://www.powerpyx.com/gta-6-peach-join-the-cellerica-initiation-walkthrough/"
+    },
+    "powerpyxrelease": {
+      "name": "PowerPyx — Coming Home walkthrough",
+      "url": "https://www.powerpyx.com/gta-6-coming-home-lucias-release-walkthrough/"
+    },
+    "gamesggrelease": {
+      "name": "games.gg — Lucia's Release optional tasks",
+      "url": "https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-lucias-release-optional-tasks/"
+    },
+    "cutscenewire": {
+      "name": "CutsceneWire — Lucia's Release walkthrough",
+      "url": "https://cutscenewire.com/games/gta-6/walkthrough/gta-6-lucias-release-mission-walkthrough-and-optional/"
+    },
+    "techwiserprison": {
+      "name": "TechWiser — Leaving Lucia in prison",
+      "url": "https://techwiser.com/gta-6-leave-lucia-prison/"
+    },
+    "space4prologue": {
+      "name": "Space4Games — Prologue walkthrough",
+      "url": "https://space4games.com/en/games-en/gta-6-prologue-lucia-prison-walkthrough/"
+    },
+    "gameswikiprison": {
+      "name": "The Games Wiki — Leonida Penitentiary",
+      "url": "https://thegameswiki.com/gta6/wiki/leonida-penitentiary"
+    },
+    "gameswikilucia": {
+      "name": "The Games Wiki — Lucia Caminos",
+      "url": "https://thegameswiki.com/gta6/wiki/lucia-caminos"
+    },
+    "necklace": {
+      "name": "gta6.house — Tomás necklace",
+      "url": "https://gta6.house/library/items/tomas-necklace"
+    },
+    "gamersextra": {
+      "name": "GamersExtra — Necklace clue",
+      "url": "https://gamersextra.com/news/gta-6-s-tom-s-necklace-hid-an-early-story-twist-in-plain-sight/"
+    },
+    "dexerto": {
+      "name": "Dexerto — Lucia's actress in GTA Online",
+      "url": "https://www.dexerto.com/gta/gta-6s-lucia-actress-actually-appears-in-gta-online-and-you-might-have-missed-her-3404005/"
+    },
+    "gamerantseat": {
+      "name": "Game Rant — Lucia's seat detail",
+      "url": "https://gamerant.com/gta-6-trailer-details-lucia-chair-move/"
+    },
+    "redbullfocus": {
+      "name": "Red Bull — Focus guide",
+      "url": "https://www.redbull.com/us-en/gta-6-focus-mode-guide"
+    },
+    "mobalyticsfocus": {
+      "name": "Mobalytics — Focus mode & weak points",
+      "url": "https://mobalytics.gg/gamebase/guides/grand-theft-auto-6-focus-mode-weak-points-nonlethal"
+    },
+    "gta6housefocus": {
+      "name": "gta6.house — Focus",
+      "url": "https://gta6.house/library/items/focus"
+    },
+    "gtabasetrophies": {
+      "name": "GTABase — Trophy list",
+      "url": "https://www.gtabase.com/articles/gta-6/gta-6-achievements-trophies-list-ps5-xbox-series"
+    },
+    "gamerantrophies": {
+      "name": "Game Rant — Trophy guide",
+      "url": "https://gamerant.com/gta-6-trophy-guide-achievements-list/"
+    },
+    "gtabasemeditate": {
+      "name": "GTABase — Meditate with Lucia",
+      "url": "https://www.gtabase.com/gta-6/missions/meditate-with-lucia"
+    },
+    "gamerantmiss": {
+      "name": "Game Rant — Missables & points of no return",
+      "url": "https://gamerant.com/gta-6-missables-points-of-no-return-grand-theft-auto-6/"
+    },
+    "conquestmiss": {
+      "name": "ConquestCapped — Missables guide",
+      "url": "https://conquestcapped.com/guides/gta-6/missables/"
+    },
+    "gfinityfood": {
+      "name": "Gfinity — Eat and drink guide",
+      "url": "https://www.gfinityesports.com/article/how-to-eat-and-drink-in-gta-6-complete-diet-guide"
+    },
+    "outputlagheal": {
+      "name": "Outputlag — How to heal",
+      "url": "https://outputlag.com/guides/gta-6-how-to-heal/"
+    },
+    "gtaguidemoses": {
+      "name": "gta.guide — Moses car jobs",
+      "url": "https://gta.guide/gta-6/guides/moses-car-jobs"
+    },
+    "gamespotmoney": {
+      "name": "GameSpot — Make money fast",
+      "url": "https://www.gamespot.com/articles/best-ways-to-make-money-fast-in-gta-6/"
+    },
+    "redbullmoney": {
+      "name": "Red Bull — Money in single player",
+      "url": "https://www.redbull.com/int-en/gta-6-make-money-fast-single-player-guide"
+    },
+    "gtaguidedeath": {
+      "name": "gta.guide — Difficulty, death and healing",
+      "url": "https://gta.guide/gta-6/guides/difficulty-death-healing"
+    },
+    "gamesggdeath": {
+      "name": "games.gg — Dying or getting arrested",
+      "url": "https://games.gg/grand-theft-auto-vi/guides/what-happens-when-you-die-or-get-arrested-in-gta-6/"
+    },
+    "allthingspartner": {
+      "name": "AllThings.how — Partner menu",
+      "url": "https://allthings.how/gta-6-partner-menu/"
+    },
+    "xboxachpartner": {
+      "name": "XboxAchievements — Best partner commands",
+      "url": "https://www.xboxachievements.com/game/grand-theft-auto-6/guide/gta-6-heres-the-best-partner-commands-for-jason-lucia"
+    },
+    "vgcalien": {
+      "name": "VGC — Alien UFO questline",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-full-alien-ufo-questline-walkthrough/"
+    },
+    "beebomalien": {
+      "name": "Beebom — Alien Dreams stat buffs",
+      "url": "https://beebom.com/gta-6-alien-dreams-quest-permanent-stat-buffs/"
+    },
+    "gamemapaweap": {
+      "name": "GameMapa — Weapon attachments",
+      "url": "https://gamemapa.com/en/gta-6/guides/gta-6-weapon-attachments-upgrades/"
+    },
+    "space4weap": {
+      "name": "Space4Games — Unique weapons",
+      "url": "https://space4games.com/en/games-en/gta-6-unique-weapons-locations-stats/"
+    },
+    "techbasketweap": {
+      "name": "The Tech Basket — Secret weapons",
+      "url": "https://www.thetechbasket.com/gta-6-secret-weapons-locations/"
+    },
+    "gamespotcar": {
+      "name": "GameSpot — Best car for free",
+      "url": "https://www.gamespot.com/articles/you-can-get-the-best-car-in-gta-6-for-free-heres-how/"
+    },
+    "alcastcars": {
+      "name": "AlcastHQ — Free cars without trackers",
+      "url": "https://alcasthq.com/gta-6-free-cars/"
+    },
+    "keengamermod": {
+      "name": "KeenGamer — 14 mod shops",
+      "url": "https://www.keengamer.com/articles/guides/gta-6-all-14-mod-shop-locations-and-vehicle-customization/"
+    },
+    "redbullgarage": {
+      "name": "Red Bull — Garages and safehouses",
+      "url": "https://www.redbull.com/us-en/gta-6-garages"
+    },
+    "gtabaseprops": {
+      "name": "GTABase — Properties",
+      "url": "https://www.gtabase.com/gta-6/properties/"
+    },
+    "keengamercash": {
+      "name": "KeenGamer — Secret cash stashes",
+      "url": "https://www.keengamer.com/articles/guides/gta-6-best-early-money-farming-spots-and-secret-cash-stashes/"
+    },
+    "gamesggcash": {
+      "name": "games.gg — Best early money spots",
+      "url": "https://games.gg/grand-theft-auto-vi/guides/best-early-money-spots-in-gta-6/"
     }
   },
   "categories": [
@@ -326,6 +538,20 @@
       "tint": "green"
     },
     {
+      "id": "gear",
+      "title": "Weapons & Rides",
+      "subtitle": "Upgrades, free cars and hidden guns",
+      "symbol": "car.side.fill",
+      "tint": "orange"
+    },
+    {
+      "id": "cheats",
+      "title": "Cheats & Glitches",
+      "subtitle": "Codes, exploits and their patch status",
+      "symbol": "wand.and.stars",
+      "tint": "teal"
+    },
+    {
       "id": "style",
       "title": "Style & Looks",
       "subtitle": "Salons, tattoos and outfits",
@@ -345,6 +571,13 @@
       "subtitle": "What players have dug up so far",
       "symbol": "sparkles",
       "tint": "yellow"
+    },
+    {
+      "id": "missables",
+      "title": "Don't Miss These",
+      "subtitle": "Points of no return and missable content",
+      "symbol": "exclamationmark.triangle.fill",
+      "tint": "red"
     },
     {
       "id": "completion",
@@ -572,6 +805,133 @@
       ]
     },
     {
+      "id": "lucia-real-prison",
+      "category": "lucia",
+      "title": "The prison isn't the one in her bio",
+      "summary": "Rockstar's bio says Leonida Penitentiary. The game says Hamlet.",
+      "body": [
+        "Rockstar's character bio says Lucia was locked up in the Leonida Penitentiary. In the game itself, the Prologue starts at Hamlet Correctional in northern Hamlet.",
+        "Look closely and her orange jumpsuit has 'LDC' across the chest, for Leonida Department of Corrections."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "gameswikiprison",
+        "rockstar"
+      ],
+      "hiddenGem": true,
+      "chapter": "Prologue"
+    },
+    {
+      "id": "lucia-prologue-details",
+      "category": "lucia",
+      "title": "Prologue details most people rush past",
+      "summary": "Cell B35, a crossword, and CO Wilson.",
+      "body": [
+        "One wiki reports that Lucia starts at the window of cell B35, which she shares with an inmate named Yolanda who is doing a crossword. Talking to your cellmates is optional, and Talk and Greet prompts appear as you walk past other inmates.",
+        "Guard CO Wilson escorts her to a counselor's office. The counselor's questions trigger a playable flashback captioned 'Vice City, two years ago' showing the Payday Loan robbery that got her locked up, ending in a rooftop chase."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "gameswikiprison",
+        "space4prologue"
+      ],
+      "hiddenGem": true,
+      "chapter": "Prologue",
+      "proTip": "Take your time: the optional cellmate conversations only exist in this one mission."
+    },
+    {
+      "id": "lucia-release-errands",
+      "category": "lucia",
+      "title": "Prepare her homecoming properly",
+      "summary": "Optional errands before you collect her raise the relationship.",
+      "body": [
+        "Before Jason picks Lucia up, guides list optional errands: groceries, flowers, a necklace (about $475), a haircut ('Get The Chop') and her clothes from Andy at the Manatee's Rest bar.",
+        "Accounts differ on the exact list, and one guide says the bag from Andy must be in the trunk when you arrive. One guide reports that doing every errand starts the relationship at 3 of 4 hearts."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamesggrelease",
+        "powerpyxrelease",
+        "cutscenewire",
+        "gameswikilucia"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 1",
+      "proTip": "Do every errand. It's the cheapest relationship boost in the whole game."
+    },
+    {
+      "id": "lucia-release-delay",
+      "category": "lucia",
+      "title": "You can leave her waiting — for a while",
+      "summary": "The pickup can be delayed but not skipped.",
+      "body": [
+        "'Coming Home' can be put off while you keep playing as Jason, but it can't be skipped, and sleeping won't push it past. It's mandatory to reach Chapter 2."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "techwiserprison",
+        "powerpyxrelease"
+      ]
+    },
+    {
+      "id": "lucia-necklace-clue",
+      "category": "lucia",
+      "title": "The necklace was a clue all along",
+      "summary": "An August screenshot hid her son's name in plain sight.",
+      "body": [
+        "After launch, fans noticed that one of Rockstar's August pre-release screenshots shows Lucia wearing a necklace engraved 'Tomás'. It's the same necklace Jason can buy her before her release, and it stays in her wardrobe afterwards.",
+        "One source says that in Chapter 2 she has to put the necklace up as collateral for rent."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "necklace",
+        "gamersextra"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "lucia-actress-casino",
+      "category": "lucia",
+      "title": "You've met her before",
+      "summary": "Her actress voiced a Diamond Casino blackjack dealer.",
+      "body": [
+        "Fans found that Manni L. Perez voiced one of the blackjack dealers in GTA Online's Diamond Casino, years before she was revealed as Lucia. Sit at a table and listen."
+      ],
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "dexerto",
+        "beebomperez"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "lucia-seat-detail",
+      "category": "lucia",
+      "title": "The seat moves when she does",
+      "summary": "A tiny physics detail fans spotted.",
+      "body": [
+        "A Reddit user noticed that Lucia's car seat shifts when she moves her weight. It's an example of the small physical details Rockstar layered into her animations."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamerantseat"
+      ]
+    },
+    {
       "id": "family-overview",
       "category": "family",
       "title": "Who's who in her family",
@@ -657,6 +1017,21 @@
       "sources": [
         "space4mami",
         "gta6house"
+      ]
+    },
+    {
+      "id": "family-tomas-call",
+      "category": "family",
+      "title": "The call she's afraid to make",
+      "summary": "Her worries about contacting Tomás come up in quiet moments.",
+      "body": [
+        "One walkthrough describes Lucia talking through her worries about contacting her son during a quiet meditation scene with Jason. Accounts of where the scene happens differ."
+      ],
+      "confidence": "theory",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "gtabasemeditate"
       ]
     },
     {
@@ -760,6 +1135,61 @@
       ]
     },
     {
+      "id": "duo-partner-menu",
+      "category": "duo",
+      "title": "The partner menu",
+      "summary": "Hold right on the D-pad next to your partner.",
+      "body": [
+        "Hold right on the D-pad near your partner to open the partner menu. The options change with context. In a chase you can tell them to drive or to distract the police. Near your car you can ask them to take the wheel.",
+        "Press right while aiming to mark an enemy for your partner to take out, so you can deal with the others."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "allthingspartner",
+        "xboxachpartner"
+      ],
+      "hiddenGem": true,
+      "input": {
+        "playstation": "Hold D-pad →",
+        "xbox": "Hold D-pad →"
+      }
+    },
+    {
+      "id": "duo-partner-loot",
+      "category": "duo",
+      "title": "Let your partner carry the bag",
+      "summary": "Hand off the stash and lose the heat yourself.",
+      "body": [
+        "From the partner menu you can have your partner take the stash bag and get it to safety while you lose the police. If your partner holds it, switch characters and choose Fence Loot from the menu.",
+        "Catch: one guide warns that if they fence it using a car you want to keep, you lose that car for good. Several guides also report a smaller payout when your partner fences."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "allthingspartner"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "duo-hot-together-trophy",
+      "category": "duo",
+      "title": "Escape four stars together",
+      "summary": "The 'Hot Together' trophy.",
+      "body": [
+        "The trophy 'Hot Together' is awarded for escaping a 4-star wanted level with your partner. Don't confuse it with the top relationship level, which has the same name."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtabasetrophies",
+        "gamerantrophies"
+      ]
+    },
+    {
       "id": "stats-separate",
       "category": "progression",
       "title": "Jason and Lucia level up separately",
@@ -860,6 +1290,127 @@
       "sources": [
         "scroll",
         "leonidastreets"
+      ]
+    },
+    {
+      "id": "prog-focus-unlock",
+      "category": "progression",
+      "title": "When Focus unlocks",
+      "summary": "It arrives in the mission 'Down to Earth'.",
+      "body": [
+        "Focus unlocks during the mission 'Down to Earth' and is triggered with both sticks. Scanning the area for police, loot and vehicle weak points costs nothing. The meter only drains in combat."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbullfocus",
+        "gta6housefocus"
+      ],
+      "hiddenGem": true,
+      "input": {
+        "playstation": "L3 + R3",
+        "xbox": "LS + RS"
+      }
+    },
+    {
+      "id": "prog-focus-grow",
+      "category": "progression",
+      "title": "How to grow the Focus bar",
+      "summary": "Meditation, fishing, golf and other calm activities.",
+      "body": [
+        "The Focus bar grows through concentration activities: the 18 meditation spots, fishing, golf, basketball, pool and shooting.",
+        "One guide says each fish caught raises that character's Focus by around 10%, which makes fishing an underrated stat grind. Others say minigames give only small gains."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbullfocus",
+        "mobalyticsfocus"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "prog-focus-refill",
+      "category": "progression",
+      "title": "Refill Focus without smoking",
+      "summary": "A sink or a shower does the job.",
+      "body": [
+        "Coffee and tea refill Focus. One guide citing IGN says splashing water at a sink or taking a shower also boosts Focus, without smoking's health cost. Sleeping in a safehouse bed restores health, stamina and Focus."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gfinityfood",
+        "outputlagheal"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "prog-food",
+      "category": "progression",
+      "title": "What to eat and when",
+      "summary": "Food heals; drinks fuel stamina and Focus; buffs fade.",
+      "body": [
+        "Guides agree that food restores health, and energy drinks, soda and protein bars help stamina. Buffs are temporary and disappear on death, so eat just before a big job.",
+        "Go hungry too long and health stops regenerating altogether."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gfinityfood",
+        "outputlagheal"
+      ]
+    },
+    {
+      "id": "prog-protein",
+      "category": "progression",
+      "title": "Protein after lifting",
+      "summary": "Halve your workout recovery time.",
+      "body": [
+        "One guide says a protein shake or protein bar straight after lifting cuts workout recovery time in half, so you can get back under the bar sooner."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gfinityfood"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "prog-alien-buff",
+      "category": "progression",
+      "title": "The permanent stat boost hidden in a UFO quest",
+      "summary": "Rescue the alien for permanent health, stamina and Focus.",
+      "body": [
+        "The secret alien questline ends with a permanent boost to health, stamina and Focus, plus a trophy. It's one of the few permanent buffs in the game. See Easter Eggs for the steps."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "beebomalien",
+        "vgcalien"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "prog-max-strength-trophy",
+      "category": "progression",
+      "title": "Max Strength on both",
+      "summary": "'Personal Best' needs both leads maxed.",
+      "body": [
+        "The trophy 'Personal Best' requires maxing Strength on both Jason and Lucia. Combine it with the double-workout trick to get there in half the time."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtabasetrophies"
       ]
     },
     {
@@ -1259,6 +1810,23 @@
       "chapter": "Chapter 3"
     },
     {
+      "id": "heist-solo-lucia",
+      "category": "heists",
+      "title": "Lucia's solo Payday Loans job",
+      "summary": "Clear all three drawers and escape on foot.",
+      "body": [
+        "One guide describes robbing the Payday Loans store in Little Cuba as Lucia alone, after the Chapter 3 mission 'Credit Check': clear all three cash drawers and escape the police on foot. Given her backstory, it's a deliberate echo of the robbery that sent her to prison."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "gtabasetrophies"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 3"
+    },
+    {
       "id": "money-cars",
       "category": "money",
       "title": "Stolen car turn-ins are the early earner",
@@ -1357,6 +1925,340 @@
         "gamesradarsavings"
       ],
       "hiddenGem": true
+    },
+    {
+      "id": "money-parrot",
+      "category": "money",
+      "title": "Ask the parrot about cash",
+      "summary": "A talking bird gives away a stash in Key Lento.",
+      "body": [
+        "Behind Three Sheets Liquor in Key Lento there's a parrot. Ask it about 'Cash' and it keeps repeating money words until it gives away a hidden stash in a wall vent by a generator, worth roughly $1,000–$1,500.",
+        "One guide also counts about $900 in the safe and $100 in the register."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "keengamercash",
+        "gamesggcash"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 1"
+    },
+    {
+      "id": "money-teddy-warehouse",
+      "category": "money",
+      "title": "The unguarded teddy bear warehouse",
+      "summary": "The best early haul, south of Hamlet.",
+      "body": [
+        "Guides point to a large warehouse south of Hamlet, about three miles from Jason's house, full of teddy-bear vans loaded with cash and drugs. Reported hauls range from over $10,000 to $20,000."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "keengamercash",
+        "gamesggcash"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "money-crab-outpost",
+      "category": "money",
+      "title": "The crab research outpost puzzle",
+      "summary": "A code puzzle in Pelican Valley.",
+      "body": [
+        "Solving the code puzzle at the crab research outpost in Pelican Valley reportedly pays about $1,070 in cash plus a stash bag holding $10,000 in marked bills. One guide suggests waiting until Chapter 2."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "keengamercash"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "money-kenton",
+      "category": "money",
+      "title": "Kenton's treasure dives",
+      "summary": "Coins and wrecks off Key Lento.",
+      "body": [
+        "After 'Island Dreams', Kenton gives you rough dive locations around Key Lento. You need a boat and scuba gear. Reported payouts vary: about $200 per coin, roughly $1,400 per wreck, and tens of thousands for clearing every site.",
+        "Seven sets earn the trophy 'This Was No Boat Accident'."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamespotmoney",
+        "redbullmoney"
+      ]
+    },
+    {
+      "id": "money-moses",
+      "category": "money",
+      "title": "Moses' car jobs",
+      "summary": "Six deliveries and a free Sultan.",
+      "body": [
+        "Moses pays for stolen cars delivered intact. He adds a $500 bonus for no damage and pays less for damaged ones. He won't take cars with trackers, or cars stolen near his garage.",
+        "Finish all six deliveries in Chapter 2 and you get a free Sultan."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtaguidemoses",
+        "redbullmoney"
+      ],
+      "chapter": "Chapter 2",
+      "proTip": "Scan with WAiNK for trackers before you drive anything to Moses."
+    },
+    {
+      "id": "money-death-penalty",
+      "category": "money",
+      "title": "What dying actually costs you",
+      "summary": "Pocket cash, borrowed guns and likely your stash bags.",
+      "body": [
+        "Dying or getting arrested costs your pocket cash, a small BuckMe fee, weapons you don't own and most likely any stash bags. Money in the bank is safe. Owned weapons can be recovered from your vehicle's trunk or an Ammu-Nation locker.",
+        "Most guides say there's no hospital bill. Sources disagree on whether an arrest confiscates owned weapons."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtaguidedeath",
+        "gamesggdeath",
+        "gtabaseendings"
+      ],
+      "hiddenGem": true,
+      "proTip": "Bank cash before risky jobs. It's the only money death can't touch."
+    },
+    {
+      "id": "gear-attachments",
+      "category": "gear",
+      "title": "How weapon upgrades work",
+      "summary": "Ammu-Nation, a loyalty system and store tiers.",
+      "body": [
+        "Attachments are sold at Ammu-Nation. Buy the gun, select it at the counter and open Modify. Spending more unlocks more attachments through a loyalty system shared across all stores.",
+        "Stock depends on the store tier. Expanded locations such as Phil's Ammu-Nation or Woodhatch carry deeper options. Suppressors and flashlights can be removed in the field; everything else needs a store visit."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "gamemapaweap"
+      ]
+    },
+    {
+      "id": "gear-unique-weapons",
+      "category": "gear",
+      "title": "Unique weapons come back after death",
+      "summary": "And Phil's sells some of the best.",
+      "body": [
+        "Unlike guns picked up from enemies, unique weapons come back after death or arrest. Phil's Ammu-Nation sells unique variants including the Honky Tonk Mustang .357 revolver and the Star Spangled 556 rifle.",
+        "Guides disagree on whether unique weapons accept attachments."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamemapaweap",
+        "space4weap"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "gear-bunker-rifle",
+      "category": "gear",
+      "title": "A free assault rifle in a bunker",
+      "summary": "The Cold War 556 in Big Pine.",
+      "body": [
+        "Look for a hatch in the ground in Big Pine. Drop in and the Cold War 556 assault rifle is leaning against a crate just inside. Other reported spots include a Key Lento house with the Unpacked Comshot 12 shotgun, the Outlaw's Cabin in Moreau, and the Big Day Motel near Ambrosia."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamemapaweap",
+        "techbasketweap"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "gear-free-car-early",
+      "category": "gear",
+      "title": "The best early free car",
+      "summary": "A Penumbra FF with no tracker.",
+      "body": [
+        "Guides point to a Maibatsu Penumbra FF in a villa garage on Vespucci Island. It has no tracker, so it's safe to keep. A Vapid Firebug Dominator outside the La Cascara Motel in Port Gellhorn is another option, but it sits inside a gang hideout."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "alcastcars"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "gear-emerus",
+      "category": "gear",
+      "title": "The fastest car you can get for free",
+      "summary": "Two Progen Emerus cars, from near the start.",
+      "body": [
+        "GameSpot reports two legendary Progen Emerus cars available from roughly the start of the game. Fully upgraded at a high-end mod shop, they reach speeds you won't see on any other car you can get. Other guides name different 'best' cars, so treat the ranking as opinion."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamespotcar"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "gear-mod-shops",
+      "category": "gear",
+      "title": "14 mod shops, each with a specialty",
+      "summary": "Pick the right shop for the right car.",
+      "body": [
+        "There are 14 mod shops, each with a specialty. Euroform Automotive handles luxury cars, Vice Auto Customs does street racing, and Capri Classic, south of Tortoise Lake, gets muscle cars their best parts.",
+        "For durability, the roll cage is under the Interior tab, not Bodywork."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "keengamermod",
+        "alcastcars"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "gear-free-retro-build",
+      "category": "gear",
+      "title": "A free full kit — Chapter 1 only",
+      "summary": "The Ganado Retro Build at Coastal Auto Care.",
+      "body": [
+        "One guide reports the Ganado Retro Build is free under Pro Builds › Full Kits at Coastal Auto Care, but only in Chapter 1. And personal cars are lost at the end of Chapter 1 anyway."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "alcastcars"
+      ],
+      "chapter": "Chapter 1"
+    },
+    {
+      "id": "gear-garages",
+      "category": "gear",
+      "title": "Garages: what you can actually buy",
+      "summary": "No businesses, no houses — eight garages.",
+      "body": [
+        "Guides report that safehouses and businesses can't be bought. Safehouses unlock with the story. You can buy eight garages through the Vice City Real Estate app, which arrives in Chapter 2 after 'Daily Driver'.",
+        "Each paid garage holds one car. Buy one or two for favourites and leave the rest for later. Reported prices start around $4,000–$5,000."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbullgarage",
+        "gtabaseprops"
+      ]
+    },
+    {
+      "id": "cheat-entry",
+      "category": "cheats",
+      "title": "How to enter cheats",
+      "summary": "Phone open, shoulders held, D-pad sequence.",
+      "body": [
+        "Guides agree on the method: open the phone, hold both shoulder buttons, and enter a D-pad sequence. The arrows are the same on PlayStation and Xbox. No phone-number cheats are known so far."
+      ],
+      "confidence": "confirmed",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "redbullcheats",
+        "vicecheats",
+        "gamesradarcheats"
+      ],
+      "input": {
+        "playstation": "Phone open · hold L1 + R1 · D-pad sequence",
+        "xbox": "Phone open · hold LB + RB · D-pad sequence"
+      }
+    },
+    {
+      "id": "cheat-unlocks",
+      "category": "cheats",
+      "title": "Cheats are earned, not given",
+      "summary": "Several unlock only after the story.",
+      "body": [
+        "Many cheats have to be unlocked. The most consistently reported is a $250,000 cash cheat that unlocks when you finish the main story (Up, Right, Down, Left, Up, Left, Down, Right). Guides also list Unlimited Focus, Attack Force and Cycle Weather as end-of-story unlocks.",
+        "Counts range from about 4 to 61 depending on the guide, and some codes differ between sites. Check a code against a second source before relying on it."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "redbullcheats",
+        "conquestcheats",
+        "gamesradarcheats"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "cheat-disputed",
+      "category": "cheats",
+      "title": "Codes that don't agree",
+      "summary": "Some lists include unconfirmed cheats.",
+      "body": [
+        "The Unlimited Focus and Max Ammo codes differ between sites, and some lists include cheats nobody else has confirmed, such as Unlimited Nitrous and Incendiary Ammo. If a code doesn't work, it may simply not exist."
+      ],
+      "confidence": "theory",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbullcheats",
+        "conquestcheats"
+      ]
+    },
+    {
+      "id": "glitch-stash-dupe",
+      "category": "cheats",
+      "title": "The stash-bag duplication glitch",
+      "summary": "Story-mode exploit, reported working after 1.003.",
+      "body": [
+        "Multiple outlets describe a story-mode exploit: crouch, drop a full stash bag from the item wheel and pick it back up without moving. Guides disagree on whether this doubles the bag or adds its starting value each time.",
+        "As of early December it's reported to survive patch 1.003.000, but Rockstar could fix it any time. Single-player only."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtaboomglitch",
+        "keengamerglitch",
+        "viceglitch"
+      ],
+      "hiddenGem": true,
+      "proTip": "Save to a separate slot first. Exploits can corrupt progress or vanish in a patch."
+    },
+    {
+      "id": "glitch-patched",
+      "category": "cheats",
+      "title": "Glitches already patched",
+      "summary": "The teddy-bear van and warehouse loops.",
+      "body": [
+        "Reports say the teddy-bear van loop has been patched and that a warehouse loop near Hamlet disappeared in a recent update, though official patch notes didn't mention either."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "mmopixel",
+        "bozok"
+      ]
     },
     {
       "id": "style-salons",
@@ -1656,6 +2558,129 @@
       ]
     },
     {
+      "id": "egg-alien-steps",
+      "category": "secrets",
+      "title": "How to start the alien questline",
+      "summary": "Port Gellhorn, after 2 AM, alone.",
+      "body": [
+        "Most guides say the quest becomes available in Chapter 2. Go near Port Gellhorn at night, around or after 2 AM, alone. It may take a few nights for the flashing car to appear.",
+        "After the abduction, sleep to trigger a dream puzzle. Its Earth orb points to a bunker south of Hamlet near the airstrip. Rescue the alien and leave the way you came for a secret ending, a permanent stat boost and a trophy. Guides give different dream codes."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "vgcalien",
+        "beebomalien"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 2"
+    },
+    {
+      "id": "miss-ponr",
+      "category": "missables",
+      "title": "The Chapter 1 point of no return",
+      "summary": "'Tourist Trap' locks Chapter 1 for good.",
+      "body": [
+        "The mission 'Tourist Trap' (shown on the map as 'Take Up Mattia's Offer') runs straight through 'Home Sweet Home' and 'Discharge Time' with no free roam in between. One guide treats 'Recalibration' as the cutoff.",
+        "There's no mission replay, so a manual save in a separate slot before 'Recalibration' is your only way back."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "gamerantmiss",
+        "conquestmiss"
+      ],
+      "chapter": "Chapter 1",
+      "proTip": "Make a separate manual save before Recalibration. Seriously."
+    },
+    {
+      "id": "miss-money-reset",
+      "category": "missables",
+      "title": "Your money doesn't survive Chapter 1",
+      "summary": "Only Family Savings carries over.",
+      "body": [
+        "At the Chapter 1 cutoff you lose pocket cash, your BuckMe checking balance and the floor stash. Only Family Savings survives. Several guides recommend banking at least $5,000 in Family Savings first."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "gamerantmiss",
+        "conquestmiss"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 1"
+    },
+    {
+      "id": "miss-cars",
+      "category": "missables",
+      "title": "Your Chapter 1 cars are gone too",
+      "summary": "Including Ultimate Edition vehicles.",
+      "body": [
+        "Jason's personal cars, Ultimate Edition vehicles included, are lost after Chapter 1. Vehicle ownership restarts in Chapter 2 through Moses. Don't sink money into upgrades you'll lose."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "gamerantmiss"
+      ],
+      "chapter": "Chapter 1"
+    },
+    {
+      "id": "miss-meditation",
+      "category": "missables",
+      "title": "Meditate with Lucia — Chapter 1 only",
+      "summary": "Talk to her in the kitchen the morning after 'Down to Earth'.",
+      "body": [
+        "The morning after 'Down to Earth', talk to Lucia in the kitchen at Jason's house and follow her to the balcony. Sitting down to meditate with her counts toward 'Positive Mental Attitude'.",
+        "She only offers in Chapter 1. Guides disagree on whether missing it blocks the trophy, but it doesn't block 100%."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtabasemeditate",
+        "gamerantmiss"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 1"
+    },
+    {
+      "id": "miss-side-jobs",
+      "category": "missables",
+      "title": "Chapter 1 side jobs that vanish",
+      "summary": "Shirley's errands, Donnie's fence and 'Lost Drugs'.",
+      "body": [
+        "Shirley's side jobs, Donnie's fence service (it stops after 'Swamped') and the optional 'Lost Drugs' mission are reported as missable. Missing Shirley's jobs doesn't block a trophy or 100%."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamerantmiss",
+        "conquestmiss"
+      ],
+      "chapter": "Chapter 1"
+    },
+    {
+      "id": "miss-not-missable",
+      "category": "missables",
+      "title": "Things that look missable but aren't",
+      "summary": "Kenton, Cal's fishing and the Skunk Ape come back.",
+      "body": [
+        "Kenton's diving, Cal's fishing and the Skunk Ape hunt all pause or return later in the story, so don't stress about finishing them in Chapter 1."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamerantmiss"
+      ]
+    },
+    {
       "id": "comp-overview",
       "category": "completion",
       "title": "How big is 100%?",
@@ -1780,6 +2805,92 @@
       "spoiler": false,
       "sources": [
         "leonidawalk"
+      ]
+    },
+    {
+      "id": "comp-andy-strand",
+      "category": "completion",
+      "title": "Lucia's own questline: Andy and Cellerica",
+      "summary": "Five Lucia-only missions and a trophy.",
+      "body": [
+        "In Chapter 3, after 'Mami Knows Best' and 'Car Service', Andy texts Lucia her new address in Belville. The five missions are Lucia-only: Climbing the Cellerichain (three deliveries), Pay the Cellerica Fee, Peach!, Read the Label and Puff Puff Pass.",
+        "Finishing them earns 'Road to Rehabilitation'. One guide reports about $11,800 net profit, Andy refunding the initiation fee, and a Lucia-only Cellerica Cap."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "keengamerandy",
+        "pushsquarepeach",
+        "gtabasestrangers"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 3",
+      "proTip": "Missions have waiting periods. If Andy goes quiet, keep playing as Lucia."
+    },
+    {
+      "id": "comp-andy-magazine",
+      "category": "completion",
+      "title": "Grab the magazine in Andy's garage",
+      "summary": "A completion item hidden in a side mission.",
+      "body": [
+        "During part 3 of 'Climbing the Cellerichain', a magazine in Andy's garage counts toward 100% completion. Easy to walk past."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "keengamerandy"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 3"
+    },
+    {
+      "id": "comp-peach-felix",
+      "category": "completion",
+      "title": "Peach!: only Lucia gets inside",
+      "summary": "Choices change the scene, not the outcome.",
+      "body": [
+        "During 'Peach!' your choices change how the initiation plays out but not the result. At Cecilia's mansion, Felix only lets Lucia in, so Andy waits outside."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "pushsquarepeach",
+        "powerpyxpeach"
+      ]
+    },
+    {
+      "id": "comp-meditation-double",
+      "category": "completion",
+      "title": "Meditation counts double with both leads",
+      "summary": "'Positive Mental Attitude' goes faster together.",
+      "body": [
+        "Meditation sessions with both Jason and Lucia count double toward 'Positive Mental Attitude'. Guides disagree on the target: some say 18, others say visiting 10 spots with both is enough."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtabasetrophies",
+        "gamerantrophies"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "comp-trophy-split",
+      "category": "completion",
+      "title": "The trophy breakdown",
+      "summary": "55 total: 1 Platinum, 2 Gold, 6 Silver, 46 Bronze.",
+      "body": [
+        "Guides list 55 trophies: 1 Platinum, 2 Gold, 6 Silver and 46 Bronze."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtabasetrophies"
       ]
     },
     {

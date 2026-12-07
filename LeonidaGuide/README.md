@@ -2,8 +2,8 @@
 
 An unofficial, source-linked iOS 26 guide to **Lucia Caminos** and the world of *Grand Theft Auto VI*. SwiftUI with Liquid Glass. A $1.99 one-time unlock through StoreKit 2.
 
-- **90 tips in 14 categories, citing 66 sources.** Every tip carries a confidence label (Official / Confirmed / Reported / Theory) and links to its sources.
-- **23 "hidden gems"**: details most players miss, such as the shared-workout trick, the parole cover-up, the stash-bag limit, the 100-of-112 WAiNK rule and the turn-signal input.
+- **140 tips in 17 categories, citing 119 sources.** Every tip carries a confidence label (Official / Confirmed / Reported / Theory) and links to its sources.
+- **53 "hidden gems"**: details most players miss, such as the cash-revealing parrot, the hidden prologue details, the free bunker rifle, the Chapter 1 money reset, the shared-workout trick, the parole cover-up, the stash-bag limit, the 100-of-112 WAiNK rule and the turn-signal input.
 - **Spoiler-safe.** Story reveals stay hidden until the reader opts in.
 - **Free preview.** At least one free tip in every category. The rest unlocks with **Full Guide** (`com.leonidaguide.app.fullguide`, non-consumable, $1.99 / Tier 2).
 - **Private by design.** No accounts, analytics, ads or network calls. Progress lives in `UserDefaults` on the device.
