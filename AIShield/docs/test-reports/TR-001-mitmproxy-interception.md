@@ -33,7 +33,7 @@ Scenario (b) was rerun with the same proxy, phone and trust state: level 2, 10 c
 
 The randomly sampled sites, including chase, wellsfargo, yahoo and outlook, are now confirmed as critical. The old build labelled sites like these a "passing glitch".
 
-Cleanup after the rerun: [pending a level-0 scan read from the device]
+Cleanup after the rerun: level 0, 0 critical, 0 warning (2026-12-07T05:47:01Z, read from the device). Proxy off, profile and trusted root removed; on the Mac, mitmdump stopped and the flows file and ~/.mitmproxy deleted. Interception testing complete.
 
 ## Reading results off the phone
 
