@@ -15,6 +15,10 @@ struct ProxyVPNCheck: SecurityCheck {
         }
         var findings: [Finding] = []
 
+        #if DEBUG
+        VPNProbeLog.report(settings: settings)
+        #endif
+
         let httpEnabled = (settings[kCFNetworkProxiesHTTPEnable as String] as? NSNumber)?.boolValue ?? false
         let httpHost = settings[kCFNetworkProxiesHTTPProxy as String] as? String
         let httpPort = (settings[kCFNetworkProxiesHTTPPort as String] as? NSNumber)?.intValue

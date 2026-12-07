@@ -32,6 +32,12 @@ targets:
         DEVELOPMENT_TEAM: UDM4W27W9V
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         ENABLE_PREVIEWS: true
+        # Xcode 26 defaults this on, which puts the app's real code in
+        # AIShield.debug.dylib behind a stub executable. A hosted unit-test
+        # bundle injected via BUNDLE_LOADER cannot survive that: the runner
+        # kills the process before any test starts ("Test crashed with
+        # signal kill before establishing connection", 0 tests executed).
+        ENABLE_DEBUG_DYLIB: NO
 
   AIShieldTests:
     type: bundle.unit-test
