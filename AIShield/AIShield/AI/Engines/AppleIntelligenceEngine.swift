@@ -66,7 +66,8 @@ struct AppleIntelligenceEngine: InvestigationEngine {
         let session = LanguageModelSession(
             tools: [AttackerPlaybookTool(toolbox: toolbox),
                     InspectLinkTool(toolbox: toolbox), SecurityScanTool(toolbox: toolbox),
-                    AnalyzeTextTool(toolbox: toolbox), ScanHistoryTool(toolbox: toolbox)],
+                    AnalyzeTextTool(toolbox: toolbox), ScanHistoryTool(toolbox: toolbox),
+                    DNSDeepDiveTool(toolbox: toolbox)],
             instructions: system)
         do {
             return try await session.respond(to: prompt).content
@@ -160,6 +161,23 @@ private struct AttackerPlaybookTool: Tool {
 
     func call(arguments: Arguments) async throws -> String {
         await toolbox.execute(name: name, arguments: ["focus": "\(arguments.focus)", "clues": arguments.clues])
+    }
+}
+
+@available(iOS 26.0, *)
+private struct DNSDeepDiveTool: Tool {
+    let toolbox: InvestigatorToolbox
+    let name = "dns_deep_dive"
+    let description = "Deep dive into this phone's DNS: who answers lookups, whether other DNS services are reachable, and whether answers are honest. Use when a DNS finding is involved."
+
+    @Generable
+    struct Arguments {
+        @Guide(description: "Why you are running it, in a few words")
+        var reason: String
+    }
+
+    func call(arguments: Arguments) async throws -> String {
+        await toolbox.execute(name: name, arguments: ["reason": arguments.reason])
     }
 }
 

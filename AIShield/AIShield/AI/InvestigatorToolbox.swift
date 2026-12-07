@@ -85,6 +85,14 @@ final class InvestigatorToolbox: @unchecked Sendable {
                 "required": ["scope"],
             ]),
         ToolSpec(
+            name: "dns_deep_dive",
+            description: "Deep dive into this phone's DNS on the current network: which servers it's configured to use, who actually performs lookups (resolver address and registered owner), whether Cloudflare and Google DNS can be reached directly or something answers in their place (and what software), whether encrypted DNS is blocked, and whether answers are honest (fixed-address canaries, made-up names, DNSSEC validation, certificate checks on banking sites). Use whenever a DNS finding is involved or you suspect redirection. Takes about 10 seconds.",
+            parameters: [
+                "type": "object",
+                "properties": ["reason": ["type": "string", "description": "Why you are running it, in a few words"]],
+                "required": ["reason"],
+            ]),
+        ToolSpec(
             name: "analyze_text",
             description: "Score a piece of text for social-engineering patterns (urgency, payment or code requests, impersonation, voice-clone scripts) using AI Shield's rule engine.",
             parameters: [
@@ -123,6 +131,8 @@ final class InvestigatorToolbox: @unchecked Sendable {
             output = analyzeText((arguments["text"] as? String) ?? "")
         case "get_scan_history":
             output = await historySummary()
+        case "dns_deep_dive":
+            output = await DNSDeepDiveRunner.run().aiSummary
         case "attacker_playbook":
             let focus = AttackTechnique.Surface(rawValue: (arguments["focus"] as? String) ?? "")
             output = AttackPlaybook.briefing(focus: focus, clues: (arguments["clues"] as? String) ?? "", depth: huntDepth)
@@ -148,6 +158,7 @@ final class InvestigatorToolbox: @unchecked Sendable {
         case "analyze_text": return "text.magnifyingglass"
         case "get_scan_history": return "clock.arrow.circlepath"
         case "attacker_playbook": return "theatermasks"
+        case "dns_deep_dive": return "signpost.right.and.left"
         default: return "wrench.and.screwdriver"
         }
     }
@@ -160,6 +171,7 @@ final class InvestigatorToolbox: @unchecked Sendable {
         case "run_security_scan": return "Running \((args["scope"] as? String) ?? "full") scan"
         case "analyze_text": return "Scoring text for scam patterns"
         case "get_scan_history": return "Reviewing scan history"
+        case "dns_deep_dive": return "Deep dive into your DNS"
         case "attacker_playbook": return "Thinking like an attacker (\(huntDepth.name.lowercased()))"
         default: return tool
         }

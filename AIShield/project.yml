@@ -15,6 +15,8 @@ targets:
       - path: AIShield
         excludes:
           - "**/.DS_Store"
+    dependencies:
+      - sdk: libresolv.tbd
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aishield.app

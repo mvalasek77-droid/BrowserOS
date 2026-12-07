@@ -14,7 +14,7 @@ final class ScanEngine: ObservableObject {
     private let log = Logger(subsystem: "com.aishield.app", category: "scan")
 
     nonisolated static let networkChecks: [any SecurityCheck] = [
-        NetworkPathCheck(), TLSInterceptionCheck(), TLSTerminationCheck(), DNSIntegrityCheck(), ProxyVPNCheck(), HTTPTamperCheck(),
+        NetworkPathCheck(), TLSInterceptionCheck(), TLSTerminationCheck(), DNSIntegrityCheck(), DNSWatchCheck(), ProxyVPNCheck(), HTTPTamperCheck(),
     ]
     nonisolated static let deviceChecks: [any SecurityCheck] = [
         DeviceIntegrityCheck(), DeviceHygieneCheck(),

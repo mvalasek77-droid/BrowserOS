@@ -34,8 +34,28 @@ When a message or scan looks suspicious, an AI investigator takes over and **dec
 | `run_security_scan` | Re-runs the network and/or device detectors. |
 | `analyze_text` | The on-device scam rule engine. |
 | `get_scan_history` | Recent scans, to tell whether a problem is new or recurring. |
+| `dns_deep_dive` | Runs the DNS deep dive (below) and returns its findings as text. |
 | `attacker_playbook` | Red-team briefing from `Core/AttackPlaybook.swift`: the attack paths that fit the case's clues, each with the attacker's goal and moves, the traces left behind, how to hunt them with the other tools, and (by depth) next moves and evasion tricks. |
 | Web search (Claude only) | Looks up scam reports, phone numbers, companies and domains. |
+
+### DNS deep dive
+
+`Settings > DNS Deep Dive` (also linked from every DNS finding) explains who answers the phone's lookups and whether they're honest. `Services/DNSDeepDiveRunner.swift` measures; `Core/DNSDeepDive.swift` judges (unit-tested).
+
+| Measurement | How |
+|---|---|
+| Configured servers | libresolv `res_getservers`; classified as router, VPN, on-device filter, known public service (Cloudflare, Google, Quad9, OpenDNS, AdGuard, NextDNS, CleanBrowsing, Control D, Comodo) or ISP |
+| Who really does the lookups | `whoami.akamai.net` through the system resolver gives the resolver's egress IP; RDAP (`rdap.org/ip/…`) names its owner |
+| Direct reachability | Raw UDP `id.server` CH TXT to 1.1.1.1 (genuine = 3-letter data-center code) and `o-o.myaddr.l.google.com` TXT to 8.8.8.8 (genuine = an address in Google's egress ranges), with latency |
+| Interceptor identity | `version.bind` CH TXT to the configured server and, if Cloudflare was impersonated, to 1.1.1.1 (dnsmasq → home router or Pi-hole; Unbound, BIND, PowerDNS → ISP, Windows DNS → company network) |
+| Encrypted DNS | DoH lookup by IP; TCP connect to 1.1.1.1:853 (DoT) |
+| Honesty | Fixed-address canaries, two made-up names, DNSSEC validation (`dnssec-failed.org` must fail while `internetsociety.org` resolves), and TLS certificate checks on 5 random banking, email and payment sites reached through the phone's DNS |
+
+The deep dive also explains when lookups come out at a big DNS operator although the phone is set to use the router: usually iCloud Private Relay, a DNS profile or app, or the router's upstream setting.
+
+**DNS watch** (`Checks/DNSWatchCheck.swift`, `Core/DNSWatch.swift`) runs a light version (no certificate checks, cached RDAP owner) in every scan: manual, on each network change and in background refresh. It keeps a per-network profile in UserDefaults, keyed by interface type, configured DNS servers and VPN state (30 most recent networks), and warns when the resolver's owner changes, something new starts answering requests meant for public resolvers, the interceptor's software changes, invented answers appear, DNSSEC validation stops, or encrypted DNS becomes blocked. A worse state is never learned as the baseline: the warning repeats until the user taps "I made this change". iOS decides how often background refresh runs, typically every few hours; truly continuous monitoring would need a Network Extension DNS proxy and Apple's entitlement.
+
+Verdicts: **honest**, **handled locally** (something answers in place of public resolvers but every answer checks out), **meddling** (invents answers for nonexistent names), **tampering** (wrong canaries or a fake certificate), **offline**.
 
 **Think like the attacker, then hunt.** Every investigation starts by calling `attacker_playbook` and asking "if I wanted to breach this person, how would I do it?". The AI then hunts for the traces of each attack path and rules each in or out; the report lists them under **Attack paths hunted**. Each tier hunts harder (`HuntDepth`):
 

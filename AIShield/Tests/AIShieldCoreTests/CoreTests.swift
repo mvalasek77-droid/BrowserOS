@@ -632,3 +632,208 @@ final class VPNInterfaceDetectorTests: XCTestCase {
         XCTAssertTrue(VPNInterfaceDetector.isRoutable("2001:db8::5"))
     }
 }
+
+final class DNSDeepDiveTests: XCTestCase {
+    private func clean() -> DNSDeepDiveObservation {
+        var o = DNSDeepDiveObservation()
+        o.configuredServers = ["192.168.0.1"]
+        o.resolverEgressIP = "172.253.4.5"
+        o.cloudflare = ResolverReply(answered: true, rcode: 0, texts: ["YYZ"], milliseconds: 12)
+        o.google = ResolverReply(answered: true, rcode: 0, texts: ["172.253.4.5", "edns0-client-subnet 99.1.2.0/24"], milliseconds: 15)
+        o.dohWorks = true
+        o.dotReachable = true
+        o.canariesCorrect = true
+        o.inventsAnswers = false
+        o.validatesDNSSEC = true
+        o.sites = [SiteCheck(host: "www.chase.com", verified: true), SiteCheck(host: "www.paypal.com", verified: true)]
+        o.lookupMilliseconds = 30
+        return o
+    }
+
+    func testHonestUninterceptedDNS() {
+        let r = DNSDeepDiveEvaluator.evaluate(clean())
+        XCTAssertEqual(r.verdict, .honest)
+        XCTAssertTrue(r.actions.isEmpty)
+        XCTAssertTrue(r.sections[1].rows[0].value.contains("data center YYZ"))
+    }
+
+    /// The user's case: a home router answers everything itself, honestly.
+    func testRouterInterceptionIsHonestButHandledLocally() {
+        var o = clean()
+        o.cloudflare = ResolverReply(answered: true, rcode: 0, texts: ["dnsmasq-2.89"], milliseconds: 4)
+        o.google = ResolverReply(answered: true, rcode: 0, texts: ["99.230.1.1"], milliseconds: 9)
+        o.softwareBanner = "dnsmasq-2.89"
+        let r = DNSDeepDiveEvaluator.evaluate(o)
+        XCTAssertEqual(r.verdict, .handledLocally)
+        XCTAssertTrue(r.headline.hasPrefix("Your Wi-Fi router handles your DNS"))
+        XCTAssertTrue(r.sections[0].rows.contains { $0.value.contains("home routers") })
+    }
+
+    func testVPNIsNamedAsTheHandler() {
+        var o = clean()
+        o.vpnActive = true
+        o.configuredServers = ["10.0.0.1"]
+        o.cloudflare = ResolverReply(answered: true, rcode: 5, texts: [], milliseconds: 30)
+        let r = DNSDeepDiveEvaluator.evaluate(o)
+        XCTAssertEqual(r.verdict, .handledLocally)
+        XCTAssertTrue(r.headline.hasPrefix("Your VPN"))
+        XCTAssertTrue(r.sections[0].rows[0].value.contains("your VPN's DNS server"))
+    }
+
+    func testFakeCertificateMeansTampering() {
+        var o = clean()
+        o.sites.append(SiteCheck(host: "www.coinbase.com", verified: false))
+        let r = DNSDeepDiveEvaluator.evaluate(o)
+        XCTAssertEqual(r.verdict, .tampering)
+        XCTAssertTrue(r.actions.first?.contains("passwords") == true)
+    }
+
+    func testWrongCanaryMeansTampering() {
+        var o = clean()
+        o.canariesCorrect = false
+        XCTAssertEqual(DNSDeepDiveEvaluator.evaluate(o).verdict, .tampering)
+    }
+
+    func testInventedAnswersAreMeddling() {
+        var o = clean()
+        o.inventsAnswers = true
+        XCTAssertEqual(DNSDeepDiveEvaluator.evaluate(o).verdict, .meddling)
+    }
+
+    func testOffline() {
+        XCTAssertEqual(DNSDeepDiveEvaluator.evaluate(DNSDeepDiveObservation()).verdict, .offline)
+    }
+
+    func testAdviceForBlockedEncryptedDNSAndNoDNSSEC() {
+        var o = clean()
+        o.dohWorks = false
+        o.validatesDNSSEC = false
+        let r = DNSDeepDiveEvaluator.evaluate(o)
+        XCTAssertTrue(r.actions.contains { $0.contains("blocks encrypted DNS") })
+        XCTAssertTrue(r.actions.contains { $0.contains("DNSSEC") })
+    }
+
+    func testServerAndSoftwareDescriptions() {
+        XCTAssertEqual(DNSDeepDiveEvaluator.providerName(for: "9.9.9.9"), "Quad9")
+        XCTAssertTrue(DNSDeepDiveEvaluator.describeServer("192.168.1.1", vpnActive: false).contains("router"))
+        XCTAssertTrue(DNSDeepDiveEvaluator.describeServer("24.153.22.67", vpnActive: false).contains("internet provider"))
+        XCTAssertTrue(DNSDeepDiveEvaluator.describeSoftware("9.18.24-1-Debian").contains("BIND"))
+        XCTAssertTrue(DNSDeepDiveEvaluator.describeSoftware("unbound 1.19.0").contains("Unbound"))
+        XCTAssertTrue(DNSDeepDiveEvaluator.isGenuineGoogle(ResolverReply(answered: true, rcode: 0, texts: ["2404:6800:4003::1"], milliseconds: 1)))
+        XCTAssertFalse(DNSDeepDiveEvaluator.isGenuineGoogle(ResolverReply(answered: true, rcode: 0, texts: ["99.230.1.1"], milliseconds: 1)))
+    }
+
+    func testRawMeasurementHelpers() {
+        XCTAssertEqual(DNSDeepDiveEvaluator.canariesCorrect(["one.one.one.one": ["1.1.1.1"], "dns.google": ["8.8.8.8"]]), true)
+        XCTAssertEqual(DNSDeepDiveEvaluator.canariesCorrect(["one.one.one.one": ["10.0.0.5"]]), false)
+        XCTAssertNil(DNSDeepDiveEvaluator.canariesCorrect(["one.one.one.one": []]))
+        XCTAssertEqual(DNSDeepDiveEvaluator.dnssecValidation(brokenAnswers: [], controlAnswers: ["1.2.3.4"]), true)
+        XCTAssertEqual(DNSDeepDiveEvaluator.dnssecValidation(brokenAnswers: ["5.6.7.8"], controlAnswers: ["1.2.3.4"]), false)
+        XCTAssertNil(DNSDeepDiveEvaluator.dnssecValidation(brokenAnswers: [], controlAnswers: []))
+        let rdap: [String: Any] = ["name": "ROGERS-CABLE", "entities": [
+            ["roles": ["abuse"], "vcardArray": ["vcard", [["fn", [:], "text", "Abuse Desk"]]]],
+            ["roles": ["registrant"], "vcardArray": ["vcard", [["version", [:], "text", "4.0"], ["fn", [:], "text", "Rogers Communications Canada Inc."]]]],
+        ]]
+        XCTAssertEqual(DNSDeepDiveEvaluator.rdapOwner(rdap), "Rogers Communications Canada Inc.")
+        XCTAssertEqual(DNSDeepDiveEvaluator.rdapOwner(["name": "COMCAST-7922"]), "COMCAST-7922")
+        XCTAssertEqual(DNSDeepDiveEvaluator.reply(.answered(rcode: 0, texts: ["YYZ"]), milliseconds: 9).texts, ["YYZ"])
+        XCTAssertFalse(DNSDeepDiveEvaluator.reply(.noResponse, milliseconds: 9).answered)
+    }
+
+    func testAISummaryIncludesEverySection() {
+        let s = DNSDeepDiveEvaluator.evaluate(clean()).aiSummary
+        XCTAssertTrue(s.contains("Who answers your lookups") && s.contains("Are the answers honest?"))
+    }
+}
+
+final class DNSWatchTests: XCTestCase {
+    private func observation(owner: String = "Rogers Communications Canada Inc.", cloudflare: [String] = ["YYZ"],
+                             invents: Bool = false, dnssec: Bool = true) -> DNSDeepDiveObservation {
+        var o = DNSDeepDiveObservation()
+        o.configuredServers = ["192.168.0.1"]
+        o.resolverEgressIP = "64.71.255.198"
+        o.resolverEgressOwner = owner
+        o.cloudflare = ResolverReply(answered: !cloudflare.isEmpty, rcode: 0, texts: cloudflare, milliseconds: 10)
+        o.inventsAnswers = invents
+        o.validatesDNSSEC = dnssec
+        o.dohWorks = true
+        return o
+    }
+    private let key = DNSWatch.networkKey(interface: "wifi", servers: ["192.168.0.1"], vpn: false)
+    private func profile(_ o: DNSDeepDiveObservation, daysAgo: Double = 0) -> DNSProfile {
+        DNSProfile(networkKey: key, observation: o, date: Date().addingTimeInterval(-daysAgo * 86_400))
+    }
+
+    func testFirstVisitLearns() {
+        let out = DNSWatch.check(previous: nil, current: profile(observation()))
+        XCTAssertEqual(out.findings.first?.severity, .info)
+        XCTAssertNil(out.pending)
+    }
+
+    func testUnchangedPasses() {
+        let first = profile(observation(), daysAgo: 10)
+        let out = DNSWatch.check(previous: first, current: profile(observation(owner: "ROGERS-CABLE")))
+        XCTAssertEqual(out.findings.first?.severity, .pass)
+        XCTAssertEqual(out.stored.firstSeen, first.firstSeen)
+    }
+
+    /// A router whose upstream was switched to an attacker's resolver.
+    func testOwnerChangeWarnsAndIsNotLearned() {
+        let first = profile(observation(), daysAgo: 10)
+        let out = DNSWatch.check(previous: first, current: profile(observation(owner: "Shady Hosting LLC")))
+        XCTAssertEqual(out.findings.first?.id, "network.watch.dns.changed")
+        XCTAssertEqual(out.findings.first?.severity, .warning)
+        XCTAssertEqual(out.stored.egressOwner, first.egressOwner, "the bad state must not become the baseline")
+        XCTAssertEqual(out.pending?.egressOwner, "Shady Hosting LLC")
+        // Next scan, same bad state: still warns.
+        let again = DNSWatch.check(previous: out.stored, current: profile(observation(owner: "Shady Hosting LLC")))
+        XCTAssertEqual(again.findings.first?.severity, .warning)
+    }
+
+    func testNewInterceptionAndWeakeningWarn() {
+        let first = profile(observation(), daysAgo: 3)
+        let intercepted = DNSWatch.compare(previous: first, current: profile(observation(cloudflare: ["dnsmasq-2.90"])))
+        XCTAssertEqual(intercepted.first?.severity, .warning)
+        XCTAssertEqual(DNSWatch.compare(previous: first, current: profile(observation(invents: true))).first?.severity, .warning)
+        XCTAssertEqual(DNSWatch.compare(previous: first, current: profile(observation(dnssec: false))).first?.severity, .warning)
+    }
+
+    func testPacketLossIsNotAChange() {
+        let first = profile(observation(), daysAgo: 3)
+        let out = DNSWatch.check(previous: first, current: profile(observation(cloudflare: [])))
+        XCTAssertEqual(out.findings.first?.severity, .pass)
+        XCTAssertEqual(out.stored.cloudflare, .direct)
+    }
+
+    func testImprovementIsInfo() {
+        let first = profile(observation(cloudflare: ["dnsmasq"], dnssec: false), daysAgo: 3)
+        let f = DNSWatch.compare(previous: first, current: profile(observation()))
+        XCTAssertEqual(f.first?.severity, .info)
+        XCTAssertEqual(f.first?.title, "This network's DNS improved")
+    }
+
+    func testNetworkKeySeparatesVPNAndPrunes() {
+        XCTAssertNotEqual(DNSWatch.networkKey(interface: "wifi", servers: ["a"], vpn: true),
+                          DNSWatch.networkKey(interface: "wifi", servers: ["a"], vpn: false))
+        var many: [String: DNSProfile] = [:]
+        for i in 0..<40 {
+            var p = profile(observation(), daysAgo: Double(i))
+            p.networkKey = "n\(i)"
+            many[p.networkKey] = p
+        }
+        let kept = DNSWatch.prune(many)
+        XCTAssertEqual(kept.count, 30)
+        XCTAssertNotNil(kept["n0"])
+        XCTAssertNil(kept["n39"])
+    }
+
+    func testForwardingNoteExplainsIPhoneFeatures() {
+        var o = observation(owner: "Cloudflare, Inc.")
+        XCTAssertTrue(DNSDeepDiveEvaluator.forwardingNote(o)?.contains("iCloud Private Relay") == true)
+        o.resolverEgressOwner = "Rogers Communications Canada Inc."
+        XCTAssertNil(DNSDeepDiveEvaluator.forwardingNote(o))
+        o.resolverEgressOwner = "Google LLC"
+        o.vpnActive = true
+        XCTAssertNil(DNSDeepDiveEvaluator.forwardingNote(o))
+    }
+}

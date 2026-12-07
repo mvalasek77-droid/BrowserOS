@@ -36,6 +36,11 @@ struct SettingsView: View {
                     } label: {
                         Label("How AI Shield Works", systemImage: "book.pages")
                     }
+                    NavigationLink {
+                        DNSDeepDiveView()
+                    } label: {
+                        Label("DNS Deep Dive", systemImage: "signpost.right.and.left")
+                    }
                     if subscriptions.isUltra {
                         Link(destination: AppLinks.manageSubscriptions) {
                             LabeledContent {
@@ -101,6 +106,8 @@ struct SettingsView: View {
                               "Compares both ends of a secure test connection to catch a middleman that decrypts and relays traffic, even with a trusted certificate.")
                     explainer("DNS hijacking", "point.3.connected.trianglepath.dotted",
                               "Compares your network's DNS answers with fixed addresses and encrypted DNS, checks made-up domains aren't answered, and detects DNS requests being intercepted on the way.")
+                    explainer("DNS watch", "eye",
+                              "Remembers who handles DNS on each network you use and warns you if that changes, even when every answer still looks right. A change for the worse stays flagged until you confirm you made it.")
                     explainer("Traffic redirection", "arrow.triangle.branch",
                               "Looks for proxies, proxy scripts and VPN tunnels set on the device.")
                     explainer("Content injection", "chevron.left.forwardslash.chevron.right",
