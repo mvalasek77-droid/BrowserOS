@@ -61,7 +61,7 @@ struct DNSDeepDiveView: View {
             Label("What is DNS?", systemImage: "signpost.right.and.left").font(.headline)
             Text("Every time an app opens a website, your iPhone first asks a DNS server for the site's address, like looking up a number in a phone book. Whoever answers can send you anywhere.")
                 .foregroundStyle(.secondary)
-            Text("The deep dive finds out who answers your lookups, whether apps can reach other DNS services, and checks the answers against sites that must prove who they are. It takes about 10 seconds and opens no web pages.")
+            Text("The deep dive finds out who answers your lookups, whether apps can reach other DNS services, and checks the answers against sites that must prove who they are. It takes about 10 seconds and opens no web pages. iOS may ask to let AI Shield connect to your local network: that lets it ask your router which DNS software it runs. Saying no is fine.")
                 .foregroundStyle(.secondary)
             if running {
                 HStack(spacing: 10) {
@@ -172,7 +172,7 @@ struct DNSDeepDiveView: View {
         running = true
         step = ""
         report = nil
-        let result = await DNSDeepDiveRunner.run { text in
+        let result = await DNSDeepDiveRunner.run(askLocalServer: true) { text in
             Task { @MainActor in step = text }
         }
         withAnimation { report = result }

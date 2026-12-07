@@ -77,6 +77,9 @@ final class AIShieldUITests: XCTestCase {
         app.tabBars.buttons["History"].tap()
         XCTAssertTrue(app.navigationBars["History"].waitForExistence(timeout: 3))
         app.tabBars.buttons["Settings"].tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'DNS Deep Dive'")).firstMatch.waitForExistence(timeout: 3))
+        // The toggles sit below the plan and VPN sections, off screen on a phone.
+        for _ in 0..<5 where !app.switches.firstMatch.isHittable { app.swipeUp() }
         XCTAssertTrue(app.switches.firstMatch.waitForExistence(timeout: 3))
     }
 

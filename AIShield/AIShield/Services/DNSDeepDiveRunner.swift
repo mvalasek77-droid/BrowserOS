@@ -6,8 +6,11 @@ import Darwin
 /// `DNSDeepDiveEvaluator`. Nothing here opens a web page; it only sends DNS questions,
 /// TLS handshakes and two registry lookups.
 enum DNSDeepDiveRunner {
-    static func run(progress: @escaping @Sendable (String) -> Void = { _ in }) async -> DNSDeepDiveReport {
-        await DNSDeepDiveEvaluator.evaluate(observe(progress: progress))
+    /// - Parameter askLocalServer: also ask the router's DNS server which software it runs.
+    ///   That's a connection to the local network, which makes iOS show its Local Network
+    ///   permission prompt, so only the deep dive the user starts themselves does it.
+    static func run(askLocalServer: Bool = false, progress: @escaping @Sendable (String) -> Void = { _ in }) async -> DNSDeepDiveReport {
+        await DNSDeepDiveEvaluator.evaluate(observe(askLocalServer: askLocalServer, progress: progress))
     }
 
     /// - Parameters:
@@ -15,7 +18,7 @@ enum DNSDeepDiveRunner {
     ///     the HTTPS interception check already does them in every scan).
     ///   - knownOwner: reuse an owner already looked up for this resolver address instead of
     ///     asking the registry again.
-    static func observe(includeSites: Bool = true, knownOwner: (ip: String, owner: String)? = nil,
+    static func observe(includeSites: Bool = true, askLocalServer: Bool = false, knownOwner: (ip: String, owner: String)? = nil,
                         progress: @escaping @Sendable (String) -> Void = { _ in }) async -> DNSDeepDiveObservation {
         var o = DNSDeepDiveObservation()
         let session = Probe.makeSession(timeout: 6)
@@ -29,7 +32,11 @@ enum DNSDeepDiveRunner {
         async let cloudflare = timed { await UDPDNSProbe.ask(server: "1.1.1.1", name: "id.server", type: .txt, class: .chaos) }
         async let google = timed { await UDPDNSProbe.ask(server: "8.8.8.8", name: "o-o.myaddr.l.google.com", type: .txt, class: .internet) }
         async let interceptorBanner = UDPDNSProbe.ask(server: "1.1.1.1", name: "version.bind", type: .txt, class: .chaos)
-        let firstServer = o.configuredServers.first
+        // Only a server on the local network needs the prompt; a provider's public server doesn't.
+        let firstServer = o.configuredServers.first.flatMap { server -> String? in
+            let local = [.privateNetwork, .linkLocal, .carrierGradeNAT].contains(IPClassifier.classify(server))
+            return local && !askLocalServer ? nil : server
+        }
         async let localBanner: DNSTransitObservation = {
             guard let firstServer else { return .noResponse }
             return await UDPDNSProbe.ask(server: firstServer, name: "version.bind", type: .txt, class: .chaos)
