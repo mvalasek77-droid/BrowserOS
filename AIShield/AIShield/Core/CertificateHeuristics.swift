@@ -73,6 +73,17 @@ enum CertificateHeuristics {
         return baselineHosts + flagged.filter { !baselineHosts.contains($0) }
     }
 
+    /// Who signed a certificate iOS rejected, when the chain was captured. For an interception
+    /// tool it also explains why iOS refused it even if its root was trusted: iOS doesn't accept
+    /// user-installed roots for some sites, Apple's among them.
+    static func rejectedIssuerNote(_ obs: TLSObservation) -> String {
+        guard let issuer = obs.chainSubjects.dropFirst().first, !issuer.isEmpty, issuer != "?" else { return "" }
+        let isTool = interceptionMarkers.contains { issuer.lowercased().contains($0) }
+        return isTool
+            ? " It was issued by \"\(issuer)\", an interception proxy. iOS refuses such certificates for some sites even when the proxy's root is trusted on this iPhone."
+            : " It was issued by \"\(issuer)\"."
+    }
+
     static func probeHosts(sample: Int = 6) -> [String] {
         var rng = SystemRandomNumberGenerator()
         return probeHosts(sample: sample, using: &rng)
@@ -92,7 +103,7 @@ enum CertificateHeuristics {
                     id: "\(checkID).rejected.\(obs.host)",
                     category: .network,
                     title: "Fake certificate presented for \(obs.host)",
-                    detail: "iOS rejected the certificate offered for \(obs.host)\(obs.error.map { ": \($0.hasSuffix(".") ? String($0.dropLast()) : $0)" } ?? ""). Major sites always have valid certificates, so something on this network is impersonating them.",
+                    detail: "iOS rejected the certificate offered for \(obs.host)\(obs.error.map { ": \($0.hasSuffix(".") ? String($0.dropLast()) : $0)" } ?? "").\(rejectedIssuerNote(obs)) Major sites always have valid certificates, so something on this network is impersonating them.",
                     severity: .critical,
                     recommendation: "Disconnect from this network now. Never tap \"Continue\" or \"Trust\" on certificate warnings.",
                     aiContext: "Automated MITM tools offer forged certificates and hope the user accepts the warning."

@@ -71,6 +71,18 @@ final class CertificateHeuristicsTests: XCTestCase {
     /// The confirmation pass must re-test the sampled sites the first pass flagged, not draw a
     /// new random sample (seen on a real iPhone behind mitmproxy: every sampled site came out
     /// "not seen on re-test" because it was never re-tested).
+    /// Behind a trusted mitmproxy root, iOS still rejected www.apple.com. The finding now names
+    /// the issuer and explains why, so it doesn't read as a contradiction.
+    func testRejectedCertificateNamesItsIssuer() {
+        let obs = TLSObservation(host: "www.apple.com", chainSubjects: ["www.apple.com", "mitmproxy"], trusted: false,
+                                 error: "The certificate for this server is invalid.", certificateFailure: true)
+        let f = CertificateHeuristics.evaluate([obs]).first { $0.id.hasSuffix("rejected.www.apple.com") }
+        XCTAssertTrue(f?.detail.contains("issued by \"mitmproxy\", an interception proxy") == true)
+        XCTAssertFalse(f?.detail.contains("..") == true)
+        let unknown = TLSObservation(host: "www.chase.com", chainSubjects: [], trusted: false, error: "x", certificateFailure: true)
+        XCTAssertEqual(CertificateHeuristics.rejectedIssuerNote(unknown), "")
+    }
+
     func testConfirmationRetestsTheFlaggedSampledSites() {
         let sampled = CertificateHeuristics.highValueHosts.filter { !CertificateHeuristics.baselineHosts.contains($0) }.prefix(2)
         let first = sampled.map { Finding(id: "network.tls.intercepted.\($0)", category: .network, title: "t", detail: "d", severity: .critical) }
