@@ -134,10 +134,13 @@ struct SettingsView: View {
                     Text("iOS doesn't let apps inspect other apps, read call audio, list installed profiles or capture traffic. AI Shield detects the observable traces an attack leaves on the network and device; a clean result is reassurance, not a guarantee. Nothing you scan is sent anywhere unless you turn on a cloud AI provider, and then only the cases you investigate. AI verdicts can be wrong.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                    NavigationLink { TermsSettingsView() } label: {
+                        Label("Terms & Limitations", systemImage: "doc.text.magnifyingglass")
+                    }
                 }
 
                 Section {
-                    Button("Show Introduction Again") { hasCompletedOnboarding = false }
+                    Button("Show Tutorial Again") { hasCompletedOnboarding = false }
                     LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–")
                 }
             }

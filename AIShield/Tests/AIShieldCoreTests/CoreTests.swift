@@ -944,3 +944,19 @@ final class PwnedPasswordsTests: XCTestCase {
         XCTAssertTrue(PwnedPasswords.verdict(count: 1).title.contains("once"))
     }
 }
+
+final class TermsTests: XCTestCase {
+    func testAcceptanceIsRequiredUntilTheCurrentVersion() {
+        XCTAssertTrue(Terms.needsAcceptance(acceptedVersion: 0), "never accepted")
+        XCTAssertTrue(Terms.needsAcceptance(acceptedVersion: Terms.currentVersion - 1), "older terms")
+        XCTAssertFalse(Terms.needsAcceptance(acceptedVersion: Terms.currentVersion))
+    }
+
+    func testLimitationsCoverTheEssentials() {
+        let text = Terms.limitations.map { $0.title + " " + $0.detail }.joined(separator: " ").lowercased()
+        for essential in ["guarantee", "ios", "spyware", "vpn", "ai can be wrong", "bill", "bank"] {
+            XCTAssertTrue(text.contains(essential), "limitations should mention \(essential)")
+        }
+        XCTAssertEqual(Set(Terms.limitations.map(\.title)).count, Terms.limitations.count)
+    }
+}

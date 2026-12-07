@@ -16,6 +16,7 @@ struct RootView: View {
     @EnvironmentObject private var engine: ScanEngine
     @StateObject private var router = AppRouter()
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+    @AppStorage(Terms.acceptedVersionKey) private var acceptedTermsVersion = 0
 
     var body: some View {
         TabView(selection: $router.tab) {
@@ -40,6 +41,11 @@ struct RootView: View {
                 hasCompletedOnboarding = true
                 Task { await engine.runFullScan() }
             }
+        }
+        // Onboarded before the current terms: ask again before anything else.
+        .fullScreenCover(isPresented: .init(get: { hasCompletedOnboarding && Terms.needsAcceptance(acceptedVersion: acceptedTermsVersion) },
+                                            set: { _ in })) {
+            TermsUpdateView {}
         }
     }
 }

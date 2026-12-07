@@ -8,16 +8,14 @@ final class AIShieldUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-UITestReset"]
+        // Fresh onboarding, and the Free plan whatever this device has purchased (DEBUG builds only).
+        app.launchArguments = ["-UITestReset", "-UITestPlan", "free"]
         app.launch()
     }
 
     func testOnboardingThenScanThenOpenFinding() {
-        // Onboarding: three pages, skip alerts.
         XCTAssertTrue(app.staticTexts["Spot attacks as they happen"].waitForExistence(timeout: 5))
-        app.buttons["Continue"].tap()
-        app.buttons["Continue"].tap()
-        app.buttons["Not Now"].tap()
+        completeOnboarding()
 
         // First scan starts automatically and finishes with a verdict.
         let verdicts = ["No attack detected", "Elevated risk", "Possible active attack"]
@@ -69,7 +67,9 @@ final class AIShieldUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'AI Investigator'")).firstMatch.tap()
         XCTAssertTrue(app.navigationBars["AI Investigator"].waitForExistence(timeout: 5))
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Claude'")).firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Ultra & Max"].waitForExistence(timeout: 10))
+        let paywall = app.staticTexts["Ultra & Max"].waitForExistence(timeout: 10)
+        if !paywall { add(XCTAttachment(screenshot: app.screenshot())) } // shows where the tap landed
+        XCTAssertTrue(paywall, "on the Free plan, tapping Claude must open the paywall")
     }
 
     func testHistoryAndSettingsReachable() {
@@ -77,17 +77,59 @@ final class AIShieldUITests: XCTestCase {
         app.tabBars.buttons["History"].tap()
         XCTAssertTrue(app.navigationBars["History"].waitForExistence(timeout: 3))
         app.tabBars.buttons["Settings"].tap()
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'DNS Deep Dive'")).firstMatch.waitForExistence(timeout: 3))
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 3))
         // The toggles sit below the plan and VPN sections, off screen on a phone.
         for _ in 0..<5 where !app.switches.firstMatch.isHittable { app.swipeUp() }
         XCTAssertTrue(app.switches.firstMatch.waitForExistence(timeout: 3))
     }
 
+    func testTermsMustBeAcceptedBeforeContinuing() {
+        let continueButton = app.buttons["onboarding.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+        // Tutorial pages up to the terms.
+        while continueButton.waitForExistence(timeout: 2) { tapWhenReady(continueButton) }
+
+        let accept = app.buttons["onboarding.accept"]
+        let checkbox = app.buttons["onboarding.acceptTerms"]
+        XCTAssertTrue(accept.waitForExistence(timeout: 3), "terms page did not appear")
+        XCTAssertTrue(app.staticTexts["A clean result isn't a guarantee"].exists, "limitations are not shown")
+        XCTAssertFalse(accept.isEnabled, "terms can be accepted without ticking the box")
+
+        tapWhenReady(checkbox)
+        XCTAssertTrue(accept.isEnabled)
+        tapWhenReady(accept)
+        XCTAssertTrue(app.buttons["onboarding.notNow"].waitForExistence(timeout: 3))
+    }
+
+    // MARK: Helpers
+
+    /// Tutorial pages, the terms (ticks the box and accepts), then skips alerts. Every tap
+    /// waits for its element, so page animations can't race the next tap.
+    private func completeOnboarding() {
+        let continueButton = app.buttons["onboarding.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5), "onboarding did not start")
+        while continueButton.waitForExistence(timeout: 2) { tapWhenReady(continueButton) }
+
+        let checkbox = app.buttons["onboarding.acceptTerms"]
+        XCTAssertTrue(checkbox.waitForExistence(timeout: 3), "terms page did not appear")
+        tapWhenReady(checkbox)
+        tapWhenReady(app.buttons["onboarding.accept"])
+
+        let notNow = app.buttons["onboarding.notNow"]
+        XCTAssertTrue(notNow.waitForExistence(timeout: 3), "alerts page did not appear")
+        tapWhenReady(notNow)
+    }
+
     private func skipOnboarding() {
-        if app.buttons["Continue"].waitForExistence(timeout: 3) {
-            app.buttons["Continue"].tap()
-            app.buttons["Continue"].tap()
-            app.buttons["Not Now"].tap()
-        }
+        if app.buttons["onboarding.continue"].waitForExistence(timeout: 3) { completeOnboarding() }
+    }
+
+    /// Waits until the element exists and is enabled, then taps it.
+    private func tapWhenReady(_ element: XCUIElement, timeout: TimeInterval = 5) {
+        // Not isHittable: tap() scrolls an off-screen element (the terms checkbox) into view itself.
+        let ready = NSPredicate(format: "exists == true AND isEnabled == true")
+        let expectation = XCTNSPredicateExpectation(predicate: ready, object: element)
+        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: timeout), .completed, "\(element) never became tappable")
+        element.tap()
     }
 }

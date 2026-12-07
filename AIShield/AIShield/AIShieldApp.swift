@@ -12,6 +12,7 @@ struct AIShieldApp: App {
     init() {
         if ProcessInfo.processInfo.arguments.contains("-UITestReset") {
             UserDefaults.standard.removeObject(forKey: "hasCompletedOnboarding")
+            UserDefaults.standard.removeObject(forKey: Terms.acceptedVersionKey)
             HistoryStore().clear()
         }
         let store = HistoryStore()
@@ -32,6 +33,7 @@ struct AIShieldApp: App {
                     watcher.start(engine: engine)
                     // First launch scans when onboarding finishes; afterwards, refresh a stale result on open.
                     let onboarded = UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
+                        && !Terms.needsAcceptance(acceptedVersion: UserDefaults.standard.integer(forKey: Terms.acceptedVersionKey))
                     let stale = engine.latest.map { Date().timeIntervalSince($0.date) > 6 * 3600 } ?? true
                     if onboarded && stale { await engine.runFullScan() }
                 }

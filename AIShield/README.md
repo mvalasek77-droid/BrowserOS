@@ -38,6 +38,12 @@ When a message or scan looks suspicious, an AI investigator takes over and **dec
 | `attacker_playbook` | Red-team briefing from `Core/AttackPlaybook.swift`: the attack paths that fit the case's clues, each with the attacker's goal and moves, the traces left behind, how to hunt them with the other tools, and (by depth) next moves and evasion tricks. |
 | Web search (Claude only) | Looks up scam reports, phone numbers, companies and domains. |
 
+### First launch: tutorial and terms
+
+Onboarding (`Views/OnboardingView.swift`) is a six-page tutorial: what the app does, how to scan and read the score, checking messages, the plans, **Before you start** (the stated limitations from `Core/Terms.swift`, with links to the Terms of Use and Privacy Policy, and a checkbox that must be ticked before **Accept & Continue** enables; swiping can't skip past it), then the alerts opt-in. Acceptance is stored as `acceptedTermsVersion` plus a date. Raising `Terms.currentVersion` makes existing users accept again (`TermsUpdateView`) before the app scans. Settings > Terms & Limitations re-shows them, and Settings > Show Tutorial Again replays the tutorial.
+
+UI tests launch with `-UITestReset -UITestPlan free`; `-UITestPlan` (DEBUG builds only) pins the plan regardless of StoreKit purchases or `debug.forceTier`.
+
 ### Tests by plan
 
 `Core/TierTests.swift` is the single catalog (plan comparison, Settings > What Each Plan Tests, guide). None of the tests use AI.
