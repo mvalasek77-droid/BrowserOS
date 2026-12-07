@@ -4,6 +4,7 @@ struct SettingsView: View {
     @AppStorage(AppSettings.alertsEnabled) private var alertsEnabled = true
     @AppStorage(AppSettings.monitorNetworkChanges) private var monitorNetworkChanges = true
     @AppStorage(AppSettings.backgroundScans) private var backgroundScans = true
+    @AppStorage(AppSettings.vpnAnswer) private var vpnAnswer: String = ""
 
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
@@ -60,6 +61,20 @@ struct SettingsView: View {
                     }
                 } footer: {
                     Text("Free: every scan, the message checker and Apple Intelligence investigations. Ultra (monthly): connect Claude, Gemini, Grok or Apex AI for deeper investigations. Max (monthly): Claude Fable investigates with obsessive rigor; Anthropic bills its usage, usually $0.50–$4 per investigation.")
+                }
+
+                Section {
+                    Picker(selection: $vpnAnswer) {
+                        Text("Not asked yet").tag("")
+                        Text("It's mine").tag(VPNAnswer.mine.rawValue)
+                        Text("I don't know it").tag(VPNAnswer.notMine.rawValue)
+                    } label: {
+                        Label("The VPN on this iPhone", systemImage: "network.badge.shield.half.filled")
+                    }
+                } header: {
+                    Text("VPN")
+                } footer: {
+                    Text("VPNs like ExpressVPN, NordVPN and Mullvad send DNS through their own servers, which looks like interception. If the VPN is yours, those results are marked as expected while it's on. Forged certificates and redirected sites are always reported.")
                 }
 
                 Section {

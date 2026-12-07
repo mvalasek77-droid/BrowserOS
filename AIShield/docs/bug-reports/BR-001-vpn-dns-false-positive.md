@@ -1,0 +1,69 @@
+# BR-001: ExpressVPN reported as "DNS hijacking"
+
+| | |
+|---|---|
+| **Status** | Fixed in code. Needs on-device verification |
+| **Severity** | High: a false alarm in a security app teaches users to ignore real alarms |
+| **Component** | Network scan → DNS integrity (`network.dns.transit`) |
+| **Introduced in** | 3658763 "Harden scans…" (new DNS-interception-in-transit check) |
+| **Reported** | 2026-12-07, first device install (Xcode 26.1 build, team UDM4W27W9V) |
+
+## Summary
+
+With ExpressVPN connected, a scan reported a problem under **DNS hijacking**. The user was not under attack: the VPN caused it.
+
+## Environment
+
+- iPhone, AI Shield debug build installed from Xcode 26.1
+- ExpressVPN connected
+- Exact iOS version, network (Wi-Fi or cellular) and finding title: **to be filled in from the device**
+
+## Steps to reproduce
+
+1. Connect ExpressVPN.
+2. Open AI Shield and tap **Scan Now**.
+3. Open **What we checked** on the scan summary card.
+
+**Expected:** no warning, or a clear note that the VPN explains the result.
+**Actual:** "DNS hijacking" shows a problem, and the overall result is no longer green.
+
+## Root cause
+
+The DNS check sends a raw UDP query (`id.server`, CHAOS class) straight to Cloudflare's resolver at 1.1.1.1 and 1.0.0.1. It expects a three-letter data-center code back. If anything else answers, it reports **"DNS requests are being intercepted"** (warning).
+
+ExpressVPN, like NordVPN, Mullvad, Proton VPN and others, deliberately captures every DNS packet inside the tunnel and answers it from its own resolver, so lookups can't leak to the local network. The query addressed to 1.1.1.1 is therefore answered by ExpressVPN's server. From inside the phone this is byte-for-byte the same as a hostile network intercepting DNS, so the check cannot tell them apart on its own.
+
+Other DNS checks a VPN can trip:
+- "A site is blocked by this network's DNS": VPN ad, tracker or threat blocking.
+- "Resolver invents answers for nonexistent domains": some VPN resolvers do this.
+
+None of the critical DNS checks (rewritten canary addresses, public sites resolving to private addresses) should be affected. A VPN must never do those.
+
+*Most likely trigger:* `network.dns.transit`. Confirm by reading the finding title on the device. If it was a **critical** DNS finding instead, this analysis is incomplete and the report must be reopened.
+
+## Fix
+
+- **Ask the user.** If a scan contains a finding a VPN can explain, the Scan tab shows **"Is this VPN yours?"** (when a VPN tunnel is detected) or **"Are you using a VPN?"** (when none is detected). The answers are *Yes* / *No* / *Not sure*.
+- **Yes:** the VPN-explainable findings become informational ("Expected with your VPN: …") and the scan can be green again.
+- **No:** the VPN itself becomes a warning ("A VPN you don't recognize is on"), with steps to remove it. Rogue VPN profiles are a real attack.
+- **Not sure:** severities are unchanged, and the user is told how to check which VPN is on.
+- **Remembered per VPN, not globally.** A "Yes" or "No" is stored only when a tunnel was actually seen. It is applied automatically to later foreground and background scans only while a tunnel is detected. With the VPN off, the same DNS behavior has no innocent explanation and is reported normally. It can be changed in **Settings › VPN**.
+- **Never excused:** forged or unlogged certificates, connection relays, rewritten canaries and private-address answers stay critical whatever the user says.
+- **Wording:** the DNS finding and the scan summary's "Could be harmless" box now name VPNs as a likely innocent cause.
+- **AI investigator:** the investigator is told the user's answer.
+
+Code: `Core/VPNContext.swift`, `Views/VPNQuestionCard.swift`, `VPNTrust` in `Services/AlertService.swift`, `ScanEngine.answerVPNQuestion`, `HistoryStore.replace`. Tests: `VPNContextTests` (8 tests, passing). These cover the ExpressVPN case, the guarantee that real attacks are never excused, unknown VPNs, and decoding old history files.
+
+## Verification still needed (on device)
+
+1. With ExpressVPN on, scan. The question card should appear. Tap **Yes, it's mine**: the result should turn green, and DNS should read "Expected with your VPN".
+2. Scan again with ExpressVPN still on. There should be no question and no warning.
+3. Turn ExpressVPN off and scan. There should be no VPN-related changes. If you're on a normal network, DNS should pass.
+4. In Settings › VPN, choose **I don't know it** and scan with the VPN on. "A VPN you don't recognize is on" should appear as a warning.
+5. Check background scans no longer send alert notifications for the VPN's DNS behavior.
+6. Optional: repeat with NordVPN or Mullvad.
+
+## Follow-ups
+
+- **Tunnel detection:** `ProxyVPNCheck` detects VPNs from proxy-setting interface names (utun, ipsec, ppp). Confirm ExpressVPN (Lightway or IKEv2) is detected. If it isn't, the user gets the "Are you using a VPN?" wording and the answer isn't remembered.
+- **Field test:** collect the raw `id.server` reply seen through ExpressVPN for the README.

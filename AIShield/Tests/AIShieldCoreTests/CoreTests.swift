@@ -497,3 +497,72 @@ final class FindingConfirmationTests: XCTestCase {
         XCTAssertEqual(out.map(\.severity), [.warning, .info])
     }
 }
+
+/// Regression: ExpressVPN (and other VPNs that force their own DNS) caused a
+/// "DNS requests are being intercepted" warning. See docs/bug-reports/BR-001.
+final class VPNContextTests: XCTestCase {
+    private func f(_ id: String, _ s: Severity) -> Finding {
+        Finding(id: id, category: .network, title: "DNS requests are being intercepted", detail: "D.", severity: s)
+    }
+    private var vpnScan: ScanReport {
+        ScanReport(kind: .full, findings: [f("network.dns.transit", .warning), f("network.vpn", .info), f("network.tls", .pass)])
+    }
+
+    func testAsksWhenAVPNCouldExplainAFinding() {
+        XCTAssertTrue(VPNContext.shouldAsk(vpnScan))
+        XCTAssertFalse(VPNContext.shouldAsk(ScanReport(kind: .full, findings: [f("network.tls", .pass)])))
+    }
+
+    func testOwnVPNMakesDNSInterceptionExpected() {
+        let r = vpnScan.applyingVPNAnswer(.mine)
+        XCTAssertEqual(r.assessment.level, .secure)
+        XCTAssertEqual(r.findings.first { $0.id == "network.dns.transit" }?.severity, .info)
+        XCTAssertTrue(r.findings.contains { $0.title.hasPrefix("Expected with your VPN") })
+        XCTAssertFalse(VPNContext.shouldAsk(r))
+    }
+
+    func testReportIdentityIsPreserved() {
+        let original = vpnScan
+        let r = original.applyingVPNAnswer(.mine)
+        XCTAssertEqual(r.id, original.id)
+        XCTAssertEqual(r.date, original.date)
+        XCTAssertEqual(r.vpnAnswer, .mine)
+    }
+
+    /// A trusted VPN must never excuse forged certificates or rewritten DNS canaries.
+    func testOwnVPNNeverExplainsRealAttacks() {
+        let r = ScanReport(kind: .full, findings: [
+            f("network.tls.validity.www.chase.com", .critical),
+            f("network.dns.canary.dns.google", .critical),
+            f("network.dns.bogon.www.paypal.com", .critical),
+            f("network.vpn", .info),
+        ]).applyingVPNAnswer(.mine)
+        XCTAssertEqual(r.assessment.criticalCount, 3)
+    }
+
+    func testUnknownVPNBecomesAWarning() {
+        let r = vpnScan.applyingVPNAnswer(.notMine)
+        XCTAssertEqual(r.findings.first { $0.id == "network.vpn" }?.severity, .warning)
+        XCTAssertEqual(r.findings.first { $0.id == "network.dns.transit" }?.severity, .warning)
+    }
+
+    func testNotSureChangesNoSeverity() {
+        let r = vpnScan.applyingVPNAnswer(.notSure)
+        XCTAssertEqual(r.findings.map(\.severity), vpnScan.findings.map(\.severity))
+        XCTAssertFalse(VPNContext.shouldAsk(r))
+    }
+
+    func testSummaryMentionsVPNAsInnocentExplanation() {
+        let s = ScanSummaryBuilder.build(vpnScan)
+        XCTAssertTrue(s.innocentExplanations.contains { $0.contains("VPN") })
+    }
+
+    /// Old history files have no vpnAnswer key and must still decode.
+    func testDecodesHistoryWithoutVPNAnswer() throws {
+        let data = try JSONEncoder().encode(vpnScan)
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        json.removeValue(forKey: "vpnAnswer")
+        let decoded = try JSONDecoder().decode(ScanReport.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(decoded.vpnAnswer)
+    }
+}

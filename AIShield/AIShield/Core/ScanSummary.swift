@@ -103,6 +103,9 @@ enum ScanSummaryBuilder {
         if findings.contains(where: { ($0.id.hasPrefix("network.tls") && $0.severity >= .warning) || $0.id.hasPrefix("network.proxy") || $0.id == "device.managed" }) {
             innocent.append("Work or school iPhones often inspect traffic on purpose. If your device is managed by an organization, ask its IT team.")
         }
+        if findings.contains(where: { VPNContext.isExplainable($0) && $0.severity >= .warning }) {
+            innocent.append("VPNs such as ExpressVPN, NordVPN and Mullvad send all DNS through their own servers and block some sites, which looks like DNS interception. If you're using one, tell AI Shield and it will take that into account.")
+        }
         if findings.contains(where: { $0.id.hasPrefix("network.tls.rejected") }) {
             innocent.append("Some Wi-Fi sign-in pages interfere with secure sites until you log in. Sign in, then scan again.")
         }

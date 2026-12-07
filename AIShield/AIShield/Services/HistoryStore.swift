@@ -20,6 +20,13 @@ final class HistoryStore: ObservableObject {
         save()
     }
 
+    /// Replaces a stored report with an updated version of itself (same id).
+    func replace(_ report: ScanReport) {
+        guard let i = reports.firstIndex(where: { $0.id == report.id }) else { return }
+        reports[i] = report
+        save()
+    }
+
     func delete(at offsets: IndexSet) {
         reports.remove(atOffsets: offsets)
         save()
