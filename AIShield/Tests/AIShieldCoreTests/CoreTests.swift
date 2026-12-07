@@ -1010,3 +1010,40 @@ final class TermsTests: XCTestCase {
         XCTAssertEqual(Set(Terms.limitations.map(\.title)).count, Terms.limitations.count)
     }
 }
+
+final class KeyTestTests: XCTestCase {
+    private func err(_ message: String, type: String? = nil) -> [String: Any] {
+        var e: [String: Any] = ["message": message]
+        if let type { e["type"] = type }
+        return ["error": e]
+    }
+
+    func testSuccess() {
+        XCTAssertEqual(KeyTest.classify(status: 200, body: [:]), .works)
+        XCTAssertTrue(KeyTest.message(.works, provider: "Anthropic", model: "claude-opus-5-5", milliseconds: 820).contains("0.8 s"))
+    }
+
+    /// Real error shapes from each provider.
+    func testProviderErrors() {
+        // Anthropic
+        XCTAssertEqual(KeyTest.classify(status: 401, body: err("invalid x-api-key", type: "authentication_error")), .keyRejected)
+        XCTAssertEqual(KeyTest.classify(status: 400, body: err("Your credit balance is too low to access the Anthropic API.", type: "invalid_request_error")), .noCredit)
+        XCTAssertEqual(KeyTest.classify(status: 404, body: err("model: claude-nope", type: "not_found_error")), .modelNotFound)
+        XCTAssertEqual(KeyTest.classify(status: 529, body: err("Overloaded", type: "overloaded_error")), .providerDown(529))
+        XCTAssertEqual(KeyTest.classify(status: 429, body: err("Number of request tokens has exceeded your per-minute rate limit", type: "rate_limit_error")), .rateLimited)
+        // Gemini: a bad key is a 400
+        XCTAssertEqual(KeyTest.classify(status: 400, body: ["error": ["message": "API key not valid. Please pass a valid API key.", "status": "INVALID_ARGUMENT"]]), .keyRejected)
+        XCTAssertEqual(KeyTest.classify(status: 429, body: ["error": ["message": "Resource has been exhausted (e.g. check quota).", "status": "RESOURCE_EXHAUSTED"]]), .rateLimited)
+        // OpenAI-compatible (xAI, Apex)
+        XCTAssertEqual(KeyTest.classify(status: 400, body: ["error": "Incorrect API key provided: xai-****", "code": "Client specified an invalid argument"]), .keyRejected)
+        XCTAssertEqual(KeyTest.classify(status: 403, body: ["error": "Your newly created team doesn't have any credits yet."]), .noCredit)
+        XCTAssertEqual(KeyTest.classify(status: 429, body: ["error": ["message": "You exceeded your current quota", "code": "insufficient_quota"]]), .noCredit)
+        XCTAssertEqual(KeyTest.classify(status: 400, body: ["error": ["message": "The model `grok-9` does not exist"]]), .modelNotFound)
+    }
+
+    func testMessagesNameTheFix() {
+        XCTAssertTrue(KeyTest.message(.noCredit, provider: "Anthropic", model: "m", milliseconds: 0).contains("credit"))
+        XCTAssertTrue(KeyTest.message(.modelNotFound, provider: "Google", model: "gemini-x", milliseconds: 0).contains("gemini-x"))
+        XCTAssertFalse(KeyTest.prompt.isEmpty)
+    }
+}

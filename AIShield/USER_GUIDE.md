@@ -263,7 +263,7 @@ Each provider's setup screen in AI Shield repeats these steps, the fees and a li
 2. Paste your key into **API Key**. It's stored only in this iPhone's Keychain.
 3. Leave **Model** as it is unless your provider tells you otherwise. For Apex AI, also enter the base URL.
 4. Read **Your Data** and turn on the agreement toggle. Nothing is sent until you do.
-5. Tap **Test Connection** and wait for the green check.
+5. Tap **Test Key**. A green line means it works; a red line says exactly what to fix (wrong key, no credit, wrong model). **Check All Keys** in AI Investigator tests every saved key at once.
 6. Tap **Save**. The provider is now active, and investigations show **Ultra Protection**.
 
 > 💡 **Tip:** Set a monthly spending limit in your provider's billing settings for peace of mind.
