@@ -113,7 +113,7 @@ extension DNSIntegrityEvaluator {
                 title: "DNS requests are being intercepted",
                 detail: "AI Shield sent a lookup straight to Cloudflare's resolver (1.1.1.1), but something else answered (\"\(reply)\"). Something is redirecting DNS traffic to its own server, which lets it control where your apps connect. VPNs such as ExpressVPN, NordVPN and Mullvad do exactly this on purpose to stop DNS leaks, so if you use one, this is expected.",
                 severity: .warning,
-                recommendation: "If you use a VPN, tell AI Shield so on the Scan tab. Otherwise this is expected on some work, school and hotel networks; anywhere else, use cellular data on this network.",
+                recommendation: "If you use a VPN, find out whether it's the cause:\n" + VPNContext.selfTestText + "\nWithout a VPN, this is expected on some work, school and hotel networks; anywhere else, use cellular data instead of this network.",
                 aiContext: "Intercepted DNS is the groundwork for sending you to AI-generated clone sites without changing the address you see.")
         }
         return Finding(

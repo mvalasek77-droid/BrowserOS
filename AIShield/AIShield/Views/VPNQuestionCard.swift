@@ -25,6 +25,29 @@ struct VPNQuestionCard: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
+            DisclosureGroup("Not sure? Check in two minutes") {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(Array(VPNContext.selfTestSteps.enumerated()), id: \.offset) { index, step in
+                        HStack(alignment: .top, spacing: 8) {
+                            Text("\(index + 1)")
+                                .font(.caption.weight(.bold))
+                                .frame(width: 20, height: 20)
+                                .glassSurface(cornerRadius: 10, tint: .blue.opacity(0.15))
+                                .accessibilityHidden(true)
+                            Text(step)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("Step \(index + 1). \(step)")
+                    }
+                }
+                .padding(.top, 6)
+            }
+            .font(.subheadline.weight(.medium))
+            .tint(.blue)
+
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { buttons }
                 VStack(spacing: 8) { buttons }

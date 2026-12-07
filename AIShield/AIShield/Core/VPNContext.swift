@@ -34,6 +34,17 @@ enum VPNContext {
         report.vpnAnswer == nil && report.findings.contains { isExplainable($0) && $0.severity >= .warning }
     }
 
+    /// The two-minute self-test that tells a VPN apart from a hostile network, shown wherever
+    /// a VPN-explainable finding appears. It's how BR-001 was confirmed on a real phone.
+    static let selfTestSteps: [String] = [
+        "Check the VPN is yours: open Settings > General > VPN & Device Management. The VPN listed should be one you installed (for example ExpressVPN), with no profile you don't recognize.",
+        "Turn your VPN off and scan again on the same network. If the warning goes away, your VPN caused it: turn it back on and tell AI Shield it's yours. If the warning stays with the VPN off, this network is intercepting your DNS, so don't log in to anything on it.",
+    ]
+
+    static var selfTestText: String {
+        selfTestSteps.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")
+    }
+
     static let expectedNote = " You told AI Shield you're using your own VPN. VPNs route DNS through their own servers (to stop leaks) and often block tracking sites, which is what this check saw."
 
     static func apply(_ answer: VPNAnswer, to findings: [Finding]) -> [Finding] {
@@ -58,8 +69,8 @@ enum VPNContext {
                     g.aiContext = "Scam scripts talk victims into installing VPN profiles that route all traffic through the attacker."
                 }
             case .notSure:
-                if f.id == tunnelID {
-                    g.recommendation = "Open Settings > VPN to see which VPN is on. If you don't recognize it, turn it off and delete it under Settings > General > VPN & Device Management."
+                if f.id == tunnelID || (isExplainable(f) && f.severity >= .warning) {
+                    g.recommendation = "Find out in two minutes:\n" + selfTestText
                 }
             }
             return g
