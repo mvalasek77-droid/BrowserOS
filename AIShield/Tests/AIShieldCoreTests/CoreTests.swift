@@ -468,6 +468,28 @@ final class DNSWireTests: XCTestCase {
         XCTAssertEqual(DNSIntegrityEvaluator.evaluateTransit([.noResponse, .noResponse])?.severity, .info)
     }
 
+    /// Regression: with no VPN, a home router or ISP that answers DNS itself (honestly) was
+    /// reported as "DNS requests are being intercepted". It's context, not an attack.
+    func testHonestInterceptionIsInformational() {
+        let f = DNSIntegrityEvaluator.evaluate(canaries: ["dns.google": ["8.8.8.8"]], observations: [],
+                                               nxProbeHost: "x.com", nxProbeAnswers: [],
+                                               transit: [.answered(rcode: 0, texts: ["dnsmasq-2.89"])])
+        let transit = f.first { $0.id == "network.dns.transit" }
+        XCTAssertEqual(transit?.severity, .info)
+        XCTAssertEqual(transit?.title, "This network answers DNS itself")
+        XCTAssertTrue(transit?.detail.contains("dnsmasq-2.89") == true)
+        XCTAssertEqual(ThreatAssessment.assess(f).level, .secure)
+    }
+
+    /// Interception together with a lying resolver stays a warning (and the lie is reported).
+    func testInterceptionWithTamperingStaysAWarning() {
+        let f = DNSIntegrityEvaluator.evaluate(canaries: [:], observations: [], nxProbeHost: "zz.com",
+                                               nxProbeAnswers: ["93.1.1.1"],
+                                               transit: [.answered(rcode: 0, texts: ["evil"])])
+        XCTAssertEqual(f.first { $0.id == "network.dns.transit" }?.severity, .warning)
+        XCTAssertEqual(f.first { $0.id == "network.dns.nxdomain" }?.severity, .warning)
+    }
+
     func testTransitInterceptionDoesNotHidePassForOtherDNSChecks() {
         let f = DNSIntegrityEvaluator.evaluate(canaries: [:], observations: [], nxProbeHost: "x.com", nxProbeAnswers: [],
                                                transit: [.noResponse])
