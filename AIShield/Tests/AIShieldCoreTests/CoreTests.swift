@@ -678,6 +678,12 @@ final class DNSDeepDiveTests: XCTestCase {
         XCTAssertEqual(r.verdict, .handledLocally)
         XCTAssertTrue(r.headline.hasPrefix("Your VPN"))
         XCTAssertTrue(r.sections[0].rows[0].value.contains("your VPN's DNS server"))
+        // iOS often hides the VPN's DNS server address: say so instead of "couldn't read".
+        o.configuredServers = []
+        let hidden = DNSDeepDiveEvaluator.evaluate(o)
+        XCTAssertTrue(hidden.sections[0].rows[0].value.contains("iOS doesn't show its address"))
+        XCTAssertEqual(hidden.sections[0].rows[0].status, .neutral)
+        XCTAssertTrue(hidden.sections[1].rows[0].value.contains("refused the request"))
     }
 
     func testFakeCertificateMeansTampering() {

@@ -1,9 +1,6 @@
 import Foundation
 import Network
 import Darwin
-#if canImport(resolv)
-import resolv
-#endif
 
 /// Takes every measurement for the DNS deep dive (about 10 seconds), then hands them to
 /// `DNSDeepDiveEvaluator`. Nothing here opens a web page; it only sends DNS questions,
@@ -143,31 +140,43 @@ enum DNSDeepDiveRunner {
         }
     }
 
-    /// The DNS servers in the system resolver configuration (libresolv's res_getservers).
+    /// The DNS servers in the system resolver configuration, via libresolv's res_getservers.
+    /// The functions are looked up at run time (libresolv is linked in project.yml) so this
+    /// never depends on whether the SDK exposes a `resolv` module to Swift. The resolver state
+    /// is an opaque, zeroed buffer far larger than `struct __res_9_state`, and each server slot
+    /// is a 128-byte `union res_9_sockaddr_union`.
     static func configuredServers() -> [String] {
-        #if canImport(resolv)
-        var state = __res_9_state()
-        guard res_9_ninit(&state) == 0 else { return [] }
-        defer { res_9_ndestroy(&state) }
-        var servers = [res_9_sockaddr_union](repeating: res_9_sockaddr_union(), count: 8)
-        let count = Int(res_9_getservers(&state, &servers, Int32(servers.count)))
+        typealias NInit = @convention(c) (UnsafeMutableRawPointer) -> Int32
+        typealias GetServers = @convention(c) (UnsafeMutableRawPointer, UnsafeMutableRawPointer, Int32) -> Int32
+        typealias NDestroy = @convention(c) (UnsafeMutableRawPointer) -> Void
+        let handle = UnsafeMutableRawPointer(bitPattern: -2) // RTLD_DEFAULT
+        guard let initSym = dlsym(handle, "res_9_ninit"), let getSym = dlsym(handle, "res_9_getservers"),
+              let destroySym = dlsym(handle, "res_9_ndestroy") else { return [] }
+        let ninit = unsafeBitCast(initSym, to: NInit.self)
+        let getServers = unsafeBitCast(getSym, to: GetServers.self)
+        let ndestroy = unsafeBitCast(destroySym, to: NDestroy.self)
+
+        let stateSize = 8192, slotSize = 128, slots = 8
+        let state = UnsafeMutableRawPointer.allocate(byteCount: stateSize, alignment: 16)
+        let buffer = UnsafeMutableRawPointer.allocate(byteCount: slotSize * slots, alignment: 16)
+        state.initializeMemory(as: UInt8.self, repeating: 0, count: stateSize)
+        buffer.initializeMemory(as: UInt8.self, repeating: 0, count: slotSize * slots)
+        defer { state.deallocate(); buffer.deallocate() }
+
+        guard ninit(state) == 0 else { return [] }
+        defer { ndestroy(state) }
+        let count = min(Int(getServers(state, buffer, Int32(slots))), slots)
         var out: [String] = []
-        for var server in servers.prefix(max(0, count)) {
+        for i in 0..<max(0, count) {
+            let sa = (buffer + i * slotSize).assumingMemoryBound(to: sockaddr.self)
+            let length = socklen_t(sa.pointee.sa_len)
+            guard length > 0 else { continue }
             var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
-            let ok = withUnsafePointer(to: &server) { pointer in
-                pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { sa in
-                    getnameinfo(sa, socklen_t(sa.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0
-                }
-            }
-            if ok {
-                // Drop an IPv6 scope suffix ("fe80::1%en0").
-                let address = String(cString: host).split(separator: "%").first.map(String.init) ?? ""
-                if !address.isEmpty && !out.contains(address) { out.append(address) }
-            }
+            guard getnameinfo(sa, length, &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0 else { continue }
+            // Drop an IPv6 scope suffix ("fe80::1%en0").
+            let address = String(cString: host).split(separator: "%").first.map(String.init) ?? ""
+            if !address.isEmpty && !out.contains(address) { out.append(address) }
         }
         return out
-        #else
-        return []
-        #endif
     }
 }
