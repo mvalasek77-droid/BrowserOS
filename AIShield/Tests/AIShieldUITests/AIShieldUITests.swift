@@ -67,7 +67,9 @@ final class AIShieldUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'AI Investigator'")).firstMatch.tap()
         XCTAssertTrue(app.navigationBars["AI Investigator"].waitForExistence(timeout: 5))
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Claude'")).firstMatch.tap()
-        let paywall = app.staticTexts["Ultra & Max"].waitForExistence(timeout: 10)
+        // The Close button is ours and always present; "Ultra & Max" is inside StoreKit's view,
+        // which hides it when the App Store can't load products (as under xcodebuild test).
+        let paywall = app.buttons["paywall.close"].waitForExistence(timeout: 10)
         if !paywall { add(XCTAttachment(screenshot: app.screenshot())) } // shows where the tap landed
         XCTAssertTrue(paywall, "on the Free plan, tapping Claude must open the paywall")
     }
