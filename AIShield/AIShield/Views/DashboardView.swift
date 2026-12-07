@@ -379,6 +379,15 @@ struct FindingDetailView: View {
                     if let ai = finding.aiContext {
                         block("Why it matters for AI-driven attacks", symbol: "brain", text: ai)
                     }
+                    if finding.id.hasPrefix("network.dns") {
+                        NavigationLink {
+                            DNSDeepDiveView()
+                        } label: {
+                            Label("Deep dive into your DNS", systemImage: "magnifyingglass").frame(maxWidth: .infinity)
+                        }
+                        .primaryGlassButton()
+                        .controlSize(.large)
+                    }
                     block("Check", symbol: finding.category.symbol, text: "\(finding.category.rawValue) · \(finding.id)")
                 }
                 .padding()

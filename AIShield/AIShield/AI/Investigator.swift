@@ -142,6 +142,7 @@ final class Investigator: ObservableObject {
         3. Rule each path in or out based on evidence, not on how the message looks.
         - Inspect every link, domain and sender domain with inspect_link.
         - If the case involves Wi-Fi, certificates, profiles, proxies, a VPN or a "security update", run run_security_scan, and use get_scan_history to see when it started.
+        - If any DNS finding is involved, or you suspect redirection, run dns_deep_dive to see who answers lookups and whether the answers are honest.
         """
         if webSearch {
             hunt += "\n- Search the web for the attacker's infrastructure: every phone number, domain, company, payment handle and distinctive phrase, and whether the claimed organization really contacts people this way."

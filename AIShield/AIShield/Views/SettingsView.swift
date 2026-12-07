@@ -36,6 +36,11 @@ struct SettingsView: View {
                     } label: {
                         Label("How AI Shield Works", systemImage: "book.pages")
                     }
+                    NavigationLink {
+                        DNSDeepDiveView()
+                    } label: {
+                        Label("DNS Deep Dive", systemImage: "signpost.right.and.left")
+                    }
                     if subscriptions.isUltra {
                         Link(destination: AppLinks.manageSubscriptions) {
                             LabeledContent {

@@ -88,6 +88,9 @@ AI Shield opens a secure test connection and compares what your iPhone negotiate
 **DNS hijacking**  
 DNS is the internet's phone book. AI Shield looks up addresses that never change (Google's 8.8.8.8, for example), compares the network's answers with an encrypted lookup, checks that made-up names aren't answered, and sends a lookup straight to Cloudflare's resolver to see whether someone else intercepts and answers it.
 
+**DNS Deep Dive**  
+For the full picture, open **Settings > DNS Deep Dive**, or tap **Deep dive into your DNS** on any DNS result. In about 10 seconds it shows which DNS servers your iPhone uses, who actually does the lookups (and which company owns that address), whether apps can reach Cloudflare and Google directly or your router answers in their place, whether encrypted DNS is blocked, and whether the answers are honest: fixed addresses, made-up names, signature checking (DNSSEC) and banking sites that must prove who they are. It ends with a plain verdict: honest, handled by your router or provider but honest, inventing answers, or giving false answers.
+
 **Traffic redirection**  
 A proxy or proxy script routes all your browsing through another computer. Workplaces use them, and so do attackers who trick people into installing a profile.
 
@@ -351,7 +354,7 @@ Ultra pays for the app features that connect to and run those AI models. The pro
 No. iOS doesn't allow that, and AI Shield only sees what you paste in.
 
 **AI Shield flagged DNS while my VPN was on. Am I being attacked?**  
-Probably not. VPNs such as ExpressVPN, NordVPN and Mullvad send all DNS through their own servers to stop leaks, which looks like interception from inside your iPhone. To be sure: 1) check Settings > General > VPN & Device Management lists only a VPN you installed, then 2) turn the VPN off and scan again on the same network. If the warning goes away, your VPN caused it: turn it back on and answer **Yes, it's mine** when AI Shield asks. If it stays with the VPN off, the network is intercepting your DNS, so avoid logging in to anything on it.
+Probably not. VPNs such as ExpressVPN, NordVPN and Mullvad send all DNS through their own servers to stop leaks, which looks like interception from inside your iPhone. To be sure: 1) check Settings > General > VPN & Device Management lists only a VPN you installed, then 2) turn the VPN off and scan again on the same network. If the warning goes away, your VPN caused it: turn it back on and answer **Yes, it's mine** when AI Shield asks. If it stays with the VPN off, your router or internet provider is answering DNS itself. Run **Settings > DNS Deep Dive** to see who it is and whether the answers are honest. Many routers do this harmlessly; only false answers are dangerous.
 
 **Can AI Shield detect government-grade spyware like Pegasus?**  
 Honestly, no app can reliably. iOS walls every app off from the rest of the system, and the most advanced spyware hides below that wall. AI Shield catches the attacks most people actually face: hostile networks, interception, jailbreaks and scams. If you could be personally targeted, turn on **Lockdown Mode**, keep iOS updated, take Apple's threat notifications seriously, and ask a digital-security organization to run a forensic check (such as Amnesty's Mobile Verification Toolkit) from a computer.
