@@ -853,6 +853,32 @@ final class DNSWatchTests: XCTestCase {
         XCTAssertNil(kept["n39"])
     }
 
+    /// iOS hides a VPN's DNS address, so all VPN locations share a key. Switching location
+    /// moves lookups to a new owner: that's the user's choice, not an attack on the network.
+    func testVPNLocationChangeIsLearnedNotWarned() {
+        let vpnKey = DNSWatch.networkKey(interface: "wifi", servers: [], vpn: true)
+        var first = DNSProfile(networkKey: vpnKey, observation: observation(owner: "VPN Consumer Vancouver", cloudflare: ["unbound"]),
+                               date: Date().addingTimeInterval(-86_400))
+        first.networkKey = vpnKey
+        let now = DNSProfile(networkKey: vpnKey, observation: observation(owner: "M247 Europe SRL", cloudflare: ["unbound"]))
+        let out = DNSWatch.check(previous: first, current: now)
+        XCTAssertEqual(out.findings.first?.severity, .info)
+        XCTAssertEqual(out.findings.first?.title, "Your VPN's DNS changed")
+        XCTAssertNil(out.pending)
+        XCTAssertEqual(out.stored.egressOwner, "M247 Europe SRL")
+    }
+
+    func testSoftwareUpdateIsNotAChange() {
+        XCTAssertEqual(DNSWatch.softwareFamily("unbound 1.17.1"), DNSWatch.softwareFamily("Unbound 1.19.0"))
+        XCTAssertEqual(DNSWatch.softwareFamily("dnsmasq-2.89"), DNSWatch.softwareFamily("dnsmasq-2.90"))
+        XCTAssertNotEqual(DNSWatch.softwareFamily("dnsmasq-2.90"), DNSWatch.softwareFamily("unbound 1.19.0"))
+        var a = profile(observation(), daysAgo: 3); a.interceptorSoftware = "unbound 1.17.1"
+        var b = profile(observation()); b.interceptorSoftware = "unbound 1.19.0"
+        XCTAssertEqual(DNSWatch.compare(previous: a, current: b).first?.severity, .pass)
+        b.interceptorSoftware = "dnsmasq-2.90"
+        XCTAssertEqual(DNSWatch.compare(previous: a, current: b).first?.severity, .warning)
+    }
+
     func testForwardingNoteExplainsIPhoneFeatures() {
         var o = observation(owner: "Cloudflare, Inc.")
         XCTAssertTrue(DNSDeepDiveEvaluator.forwardingNote(o)?.contains("iCloud Private Relay") == true)

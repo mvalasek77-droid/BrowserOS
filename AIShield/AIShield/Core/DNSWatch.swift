@@ -41,6 +41,19 @@ enum DNSWatch {
         "\(interface)|\(servers.sorted().joined(separator: ","))|\(vpn ? "vpn" : "direct")"
     }
 
+    /// Whether a profile was recorded with a VPN on. iOS hides a VPN's DNS address, so every VPN
+    /// app and location shares one key, and its picture changes whenever the user switches.
+    static func isVPN(_ key: String) -> Bool { key.hasSuffix("|vpn") }
+
+    /// The product a DNS server's banner names, without its version: "unbound 1.17.1" and
+    /// "unbound 1.19.0" are the same software after an update, "dnsmasq-2.90" is not.
+    static func softwareFamily(_ banner: String) -> String {
+        let lower = banner.lowercased()
+        let name = lower.prefix { $0.isLetter || $0 == " " || $0 == "_" }
+            .trimmingCharacters(in: .whitespaces)
+        return name.split(separator: " ").first.map(String.init) ?? lower
+    }
+
     /// The first meaningful word of an organisation name, so "ROGERS-CABLE" and "Rogers
     /// Communications Canada Inc." (different address blocks of one provider) count as the same.
     static func ownerToken(_ owner: String) -> String {
@@ -70,7 +83,7 @@ enum DNSWatch {
             better.append("DNS requests to other services are no longer intercepted.")
         }
         if let was = previous.interceptorSoftware, let now = current.interceptorSoftware,
-           was.lowercased() != now.lowercased() {
+           softwareFamily(was) != softwareFamily(now) {
             worse.append("The software answering DNS changed from \(was) to \(now).")
         }
         if previous.inventsAnswers == false && current.inventsAnswers == true {
@@ -86,6 +99,15 @@ enum DNSWatch {
         }
 
         let since = previous.firstSeen.formatted(date: .abbreviated, time: .omitted)
+        // With a VPN on, the VPN app decides all of this, and it changes when the user picks
+        // another location or app. The network itself can't touch DNS inside the tunnel, so
+        // report the change without the warning and learn it.
+        if !worse.isEmpty && isVPN(current.networkKey) {
+            return [Finding(id: findingID, category: .network,
+                            title: "Your VPN's DNS changed",
+                            detail: (worse + better).joined(separator: " ") + " That's normal after switching VPN location or app. The network you're on can't see or change lookups inside the VPN.",
+                            severity: .info)]
+        }
         if !worse.isEmpty {
             return [Finding(id: findingID + ".changed", category: .network,
                             title: "This network's DNS changed",

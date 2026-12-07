@@ -76,7 +76,9 @@ enum DNSDeepDiveRunner {
         let local = await localBanner
         let viaCloudflare = await interceptorBanner
         o.softwareBanner = banner(local) ?? (DNSDeepDiveEvaluator.isGenuineCloudflare(o.cloudflare) ? nil : banner(viaCloudflare))
-        let dohAnswers = await doh
+        var dohAnswers = await doh
+        // One failed request can be a slow network. Only call encrypted DNS blocked if it fails twice.
+        if dohAnswers == nil { dohAnswers = await DoHResolver.resolve("www.apple.com", session: session) }
         o.dohWorks = dohAnswers.map { !$0.isEmpty } ?? false
         o.dotReachable = await dot
         o.canariesCorrect = DNSDeepDiveEvaluator.canariesCorrect(await canaries)
