@@ -626,7 +626,8 @@ final class VPNInterfaceDetectorTests: XCTestCase {
 
     /// Records copied from a real iPhone (iOS 26) probe: iOS keeps dozens of utun interfaces,
     /// two of them with 192.0.0.6 and an fd74:6572:6d6e:7573:: ULA. None of those is a VPN.
-    /// (utun18's address below is illustrative; the probe showed it only in __SCOPED__.)
+    /// utun18 is ExpressVPN's tunnel from the same phone. It shares the link-local address with
+    /// the system tunnels, so only its 100.64/10 and fd00:cafe:face:: addresses identify it.
     func testRealIPhoneSystemTunnelsAreNotAVPN() {
         let interfaces = [
             InterfaceRecord(name: "utun0", isUp: true, addresses: ["192.0.0.6", "fd74:6572:6d6e:7573:d:987e:d78b:e0c9", "fe80::2ad5:b1ff:fe5a:7dcc%utun0"]),
@@ -637,8 +638,11 @@ final class VPNInterfaceDetectorTests: XCTestCase {
         ]
         XCTAssertTrue(VPNInterfaceDetector.activeTunnels(interfaces).isEmpty)
         // ...while a real VPN tunnel next to them is still found.
-        let withVPN = interfaces + [InterfaceRecord(name: "utun18", isUp: true, addresses: ["100.64.100.6"])]
+        let withVPN = interfaces + [InterfaceRecord(name: "utun18", isUp: true, addresses: ["100.64.100.2", "fe80::2ad5:b1ff:fe5a:7dcc%utun18", "fd00:cafe:face::2"])]
         XCTAssertEqual(VPNInterfaceDetector.activeTunnels(withVPN), ["utun18"])
+        // Either of its addresses alone is enough; the shared link-local never is.
+        XCTAssertEqual(VPNInterfaceDetector.activeTunnels([InterfaceRecord(name: "utun18", isUp: true, addresses: ["fd00:cafe:face::2"])]), ["utun18"])
+        XCTAssertTrue(VPNInterfaceDetector.activeTunnels([InterfaceRecord(name: "utun18", isUp: true, addresses: ["fe80::2ad5:b1ff:fe5a:7dcc%utun18"])]).isEmpty)
     }
 
     func testRoutableAddresses() {
