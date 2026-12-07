@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "2026.12.07.2",
+  "contentVersion": "2026.12.07.3",
   "updated": "2026-12-07",
   "sources": {
     "rockstar": {
@@ -478,9 +478,192 @@
     "gamesggcash": {
       "name": "games.gg — Best early money spots",
       "url": "https://games.gg/grand-theft-auto-vi/guides/best-early-money-spots-in-gta-6/"
+    },
+    "gamesradarcast": {
+      "name": "GamesRadar+ — Characters and cast",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-characters-cast/"
+    },
+    "fandomchars": {
+      "name": "GTA Wiki (fan wiki) — Characters in GTA VI",
+      "url": "https://gta.fandom.com/wiki/Characters_in_GTA_VI"
+    },
+    "outputlagchars": {
+      "name": "Outputlag — Every main character",
+      "url": "https://outputlag.com/guides/gta-6-characters/"
+    },
+    "mobalyticsback": {
+      "name": "Mobalytics — Jason & Lucia backstory",
+      "url": "https://mobalytics.gg/gamebase/guides/grand-theft-auto-6-jason-lucia-backstory"
+    },
+    "rockstarleonida": {
+      "name": "Rockstar Games — Only in Leonida",
+      "url": "https://www.rockstargames.com/VI/only-in-leonida"
+    },
+    "pushsquareperez": {
+      "name": "Push Square — Lucia actress thanks fans",
+      "url": "https://www.pushsquare.com/news/2026/11/life-has-been-a-whirlwind-gta-6s-lucia-actress-says-thank-you-to-fans"
+    },
+    "viceperez": {
+      "name": "VICE — Lucia actress breaks silence",
+      "url": "https://www.vice.com/en/article/gta-6s-lucia-actress-breaks-her-silence-following-the-games-record-breaking-launch/"
+    },
+    "ranker": {
+      "name": "Ranker — Fan-voted GTA VI quotes",
+      "url": "https://www.ranker.com/list/quotes-from-grand-theft-auto-vi"
+    },
+    "gamebriefstealth": {
+      "name": "Gamebrief — Stealth guide",
+      "url": "https://www.gamebrief.net/gta-6/gta-6-stealth-guide"
+    },
+    "wikigtavistealth": {
+      "name": "WikiGTAVI — Stealth guide",
+      "url": "https://www.wikigtavi.com/guides/gta-6-stealth"
+    },
+    "redbullfishing": {
+      "name": "Red Bull — Fishing guide",
+      "url": "https://www.redbull.com/int-en/gta-6-fishing-guide"
+    },
+    "gtabasefishing": {
+      "name": "GTABase — How to fish, all 35 fish",
+      "url": "https://www.gtabase.com/gta-6/articles/how-to-fish-in-gta-6"
+    },
+    "gtabossanimals": {
+      "name": "GTA Boss — Animals guide",
+      "url": "https://www.gtaboss.gg/gta-6/guides/gta-6-animals"
+    },
+    "pcgamerradio": {
+      "name": "PC Gamer — Every radio station",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-radio-songs/"
+    },
+    "pushsquareradio": {
+      "name": "Push Square — Radio songs",
+      "url": "https://www.pushsquare.com/guides/gta-6-radio-songs-all-music-radio-stations-and-artists"
+    },
+    "keengamerkolt": {
+      "name": "KeenGamer — Kolt & Associates hideouts",
+      "url": "https://www.keengamer.com/articles/guides/gta-6-all-kolt-associates-robbery-locations-safe-codes-and-loot/"
+    },
+    "outputlaghideouts": {
+      "name": "Outputlag — Gang hideout valuables",
+      "url": "https://outputlag.com/guides/gta-6-gang-hideouts-key-valuables/"
+    },
+    "timesavergangs": {
+      "name": "Timesaver — All gangs and hideouts",
+      "url": "https://timesaver.gg/blog/gta-6-gangs"
+    },
+    "gamespotdiff": {
+      "name": "GameSpot — Difficulty options",
+      "url": "https://www.gamespot.com/articles/what-are-the-gta-6-difficulty-options/"
+    },
+    "gta6houseeasy": {
+      "name": "gta6.house — Easy mode settings",
+      "url": "https://gta6.house/guides/gta-6-easy-mode-accessibility-settings"
+    },
+    "gtaguideplanes": {
+      "name": "gta.guide — Planes and helicopters",
+      "url": "https://gta.guide/gta-6/guides/gta-6-planes-helicopters"
+    },
+    "dotesportsair": {
+      "name": "Dot Esports — Aircraft guide",
+      "url": "https://dotesports.com/gta/guides/all-types-of-aircraft-in-gta-6-planes-jets-choppers"
+    },
+    "gtabasecars": {
+      "name": "GTABase — How to acquire vehicles",
+      "url": "https://www.gtabase.com/gta-6/articles/can-you-buy-cars-in-gta-6-how-to-acquire-vehicles"
+    },
+    "vgceditions": {
+      "name": "VGC — Ultimate vs Standard",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-ultimate-edition-vs-standard-edition-all-ultimate-edition-pre-order-benefits/"
+    },
+    "pcgamereditions": {
+      "name": "PC Gamer — Editions explained",
+      "url": "https://pcgamer.com/games/grand-theft-auto/gta-6-pre-order-editions-standard-ultimate/"
+    },
+    "gmtreksvc": {
+      "name": "GMTreks — Vice City neighborhoods",
+      "url": "https://gmtreks.com/gta6/page/01M7SM4TCSHQKV5PGWJ9HG65TF"
+    },
+    "allthingsmap": {
+      "name": "AllThings.how — Official map & counties",
+      "url": "https://allthings.how/gta-6-map-leonida-official/"
+    },
+    "thegamerhidden": {
+      "name": "TheGamer — 21 hidden features",
+      "url": "https://www.thegamer.com/grand-theft-auto-6-best-hidden-features/"
+    },
+    "outputlagphoto": {
+      "name": "Outputlag — Photo mode & Snapmatic",
+      "url": "https://outputlag.com/guides/gta-6-photo-mode-snapmatic/"
+    },
+    "kotakusales": {
+      "name": "Kotaku — 32.5M copies pre-release",
+      "url": "https://kotaku.com/gta-6-sold-32-5-milion-copies-in-pre-lease-as-take-two-crowns-it-the-biggest-entertainment-launch-in-history-2000758965"
+    },
+    "ggreconsales": {
+      "name": "GGRecon — $3.79B day one",
+      "url": "https://www.ggrecon.com/articles/gta-6-3-79-billion-day-one-official/"
+    },
+    "gamespotdog": {
+      "name": "GameSpot — You can pet the dog",
+      "url": "https://www.gamespot.com/articles/you-can-pet-and-scold-you-monster-the-dog-in-gta-6/"
+    },
+    "gameswikiinteract": {
+      "name": "The Games Wiki — Interaction system",
+      "url": "https://thegameswiki.com/gta6/wiki/interaction-system"
+    },
+    "redbullfence": {
+      "name": "Red Bull — Fence locations",
+      "url": "https://www.redbull.com/int-en/gta-6-fence-locations-guide"
+    },
+    "gameswikifence": {
+      "name": "The Games Wiki — Fences",
+      "url": "https://thegameswiki.com/gta6/wiki/fences"
+    },
+    "alcaststrangers": {
+      "name": "AlcastHQ — Strangers and Freaks",
+      "url": "https://alcasthq.com/gta-6-strangers-and-freaks/"
+    },
+    "gta6housebeginner": {
+      "name": "gta6.house — Beginner mistakes",
+      "url": "https://gta6.house/guides/gta-6-beginner-mistakes-to-avoid"
+    },
+    "gtasixbeginner": {
+      "name": "GTA Six Guide — First two hours",
+      "url": "https://gtasixguide.com/guides/gta-6-beginners-guide/"
+    },
+    "meteorite": {
+      "name": "gta6.house — Meteorites",
+      "url": "https://gta6.house/library/items/meteorite"
+    },
+    "conquestcollect": {
+      "name": "ConquestCapped — Collectibles overview",
+      "url": "https://conquestcapped.com/guides/gta-6/collectibles/"
+    },
+    "pcgamernopc": {
+      "name": "PC Gamer — No PC release date",
+      "url": "https://www.pcgamer.com/no-gta-6-pc-release-announced"
+    },
+    "forbesstars": {
+      "name": "Forbes — Wanted stars and red icons",
+      "url": "https://www.forbes.com/sites/paultassi/2026/11/20/what-the-gta-6-wanted-level-stars-and-red-icons-mean/"
+    },
+    "conquestprofile": {
+      "name": "ConquestCapped — Criminal profile & 6 stars",
+      "url": "https://conquestcapped.com/guides/gta-6/criminal-profile/"
+    },
+    "redbullwanted": {
+      "name": "Red Bull — Wanted & Heat levels",
+      "url": "https://www.redbull.com/in-en/gta-6-wanted-heat-levels"
     }
   },
   "categories": [
+    {
+      "id": "starter",
+      "title": "First Hours",
+      "subtitle": "Settings and mistakes to avoid",
+      "symbol": "flag.fill",
+      "tint": "green"
+    },
     {
       "id": "lucia",
       "title": "Lucia Dossier",
@@ -494,6 +677,13 @@
       "subtitle": "Mia, Lorena, and the people she's fighting for",
       "symbol": "house.fill",
       "tint": "mint"
+    },
+    {
+      "id": "cast",
+      "title": "Cast & Characters",
+      "subtitle": "Everyone in Lucia's orbit",
+      "symbol": "person.3.fill",
+      "tint": "pink"
     },
     {
       "id": "duo",
@@ -566,6 +756,13 @@
       "tint": "brown"
     },
     {
+      "id": "activities",
+      "title": "Activities & Wildlife",
+      "subtitle": "Fishing, hunting, radio and downtime",
+      "symbol": "fish.fill",
+      "tint": "teal"
+    },
+    {
       "id": "secrets",
       "title": "Easter Eggs",
       "subtitle": "What players have dug up so far",
@@ -602,6 +799,122 @@
     }
   ],
   "tips": [
+    {
+      "id": "start-no-difficulty",
+      "category": "starter",
+      "title": "There's no difficulty setting",
+      "summary": "Accessibility toggles do the job instead.",
+      "body": [
+        "There's no difficulty selector. Under Settings › Gameplay › Accessibility, 'Accessible Combat' lowers the damage you take and raises the damage enemies take, and 'Reduced Vehicle Damage' makes cars tougher. Simplified minigames, auto driving and a high-contrast shader are also available.",
+        "You can change these at any time. One guide says they don't disable trophies, but cheats do."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "gamespotdiff",
+        "gta6houseeasy"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "start-classic-controls",
+      "category": "starter",
+      "title": "Coming from GTA V? Switch the controls",
+      "summary": "A Classic control scheme is in Settings.",
+      "body": [
+        "If GTA V muscle memory keeps tripping you up, guides point to a Classic control scheme in the settings. Also check aim assist (one guide lists levels from 0 to 5) and HUD text size."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gta6housebeginner",
+        "gtasixbeginner"
+      ]
+    },
+    {
+      "id": "start-save-slots",
+      "category": "starter",
+      "title": "Use more than one save slot",
+      "summary": "There's no mission replay.",
+      "body": [
+        "Make a fresh manual save before major missions and before every chapter ends. Cheats are reported to disable saving and trophies for the whole session, so save before you try any."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gta6housebeginner",
+        "gtasixbeginner",
+        "gamerantmiss"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "start-register-cars",
+      "category": "starter",
+      "title": "Stolen cars aren't yours",
+      "summary": "Register a car or it can disappear.",
+      "body": [
+        "In Chapter 1, stolen cars aren't registered to you and can vanish. Registering a car for a fee to keep it opens up from Chapter 2."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtasixbeginner",
+        "gtabasecars"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "start-talk-not-shoot",
+      "category": "starter",
+      "title": "At one star, try talking",
+      "summary": "A conversation doesn't add Heat. A body does.",
+      "body": [
+        "One guide says that at one star you can often defuse a police encounter instead of fighting, and talking doesn't add Heat the way a body does. Escaping a chase also doesn't erase what police know about your look, clothes, car or weapons."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtasixbeginner"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "start-airport-gun",
+      "category": "starter",
+      "title": "Check your pockets at the airport",
+      "summary": "Security will catch a forgotten gun.",
+      "body": [
+        "A player reports getting caught at airport security with a gun they forgot was in their inventory. Separately, crossing the restricted gate at Vice City International reportedly gives you three stars on the spot."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gta6housebeginner",
+        "dotesportsair"
+      ]
+    },
+    {
+      "id": "start-dont-rush",
+      "category": "starter",
+      "title": "Don't sprint across the map on hour one",
+      "summary": "The opening teaches systems you'll need.",
+      "body": [
+        "Reviewers say the opening hours teach jobs, money and controls. Heading straight across Leonida first means arriving with systems still locked. Let Chapter 1 do its job."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtasixbeginner"
+      ]
+    },
     {
       "id": "lucia-official-bio",
       "category": "lucia",
@@ -932,6 +1245,73 @@
       ]
     },
     {
+      "id": "lucia-how-met",
+      "category": "lucia",
+      "title": "How she met Jason",
+      "summary": "Over a stolen car, two years before the story.",
+      "body": [
+        "Rockstar only says meeting Lucia could be the best or worst thing ever to happen to Jason. Guides fill in the rest: they met in Vice City about two years before the story, over a stolen car. One version has Jason trying to take a car Lucia had already stolen for her mother, before the pair ended up fighting off police together.",
+        "They became a couple, then split after arguing about how deep into crime to go."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "mobalyticsback",
+        "rockstarleonida"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "lucia-decade",
+      "category": "lucia",
+      "title": "A decade in the making",
+      "summary": "Perez says she spent almost ten years on Lucia.",
+      "body": [
+        "Manni L. Perez has said she dedicated almost a decade to bringing Lucia to life. She's also said her biggest fear was playing a woman who needs to be saved by a man — and Lucia is anything but."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "viceperez",
+        "pushsquareperez"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "lucia-quotes",
+      "category": "lucia",
+      "title": "Fan-favourite Lucia lines",
+      "summary": "From a fan-voted ranking.",
+      "body": [
+        "Lines that rank high in a fan vote include 'The only thing that matters is who you know and what you got' and the shared 'Vice City, baby!'. This is a popularity vote, not an editorial pick."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "ranker"
+      ]
+    },
+    {
+      "id": "lucia-little-cuba",
+      "category": "lucia",
+      "title": "The rooftops from her prologue",
+      "summary": "Little Cuba is where she ran.",
+      "body": [
+        "The rooftops Lucia runs across in the prologue flashback are in Little Cuba, just west of Downtown Vice City. It's also where you'll find Rosita's Cuban Cafe — and later, Yasmani the fence."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gmtreksvc",
+        "gameswikifence"
+      ],
+      "hiddenGem": true
+    },
+    {
       "id": "family-overview",
       "category": "family",
       "title": "Who's who in her family",
@@ -1032,6 +1412,136 @@
       "spoiler": true,
       "sources": [
         "gtabasemeditate"
+      ]
+    },
+    {
+      "id": "cast-brian",
+      "category": "cast",
+      "title": "Brian Heder",
+      "summary": "The Keys smuggler who gives Jason a roof.",
+      "body": [
+        "Rockstar describes Brian as a classic drug runner from the golden age of smuggling in the Keys. He lets Jason live rent-free in a Key Lento property in exchange for shakedowns, rent collection and drug drops, and he gives out most of the Chapter 1 missions. Guides credit Stephen Root as his voice."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "rockstar",
+        "gamesradarcast",
+        "outputlagchars"
+      ]
+    },
+    {
+      "id": "cast-cal",
+      "category": "cast",
+      "title": "Cal Hampton",
+      "summary": "Jason's friend who listens to the Coast Guard.",
+      "body": [
+        "Cal is Jason's friend and another of Brian's associates, known for listening in on Coast Guard radio. He has his own fishing strand and trophy, 'Baited My Tackle'. Guides disagree on who voices him."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamesradarcast",
+        "alcaststrangers"
+      ]
+    },
+    {
+      "id": "cast-boobie",
+      "category": "cast",
+      "title": "Boobie Ike",
+      "summary": "Real estate, a strip club and a recording studio.",
+      "body": [
+        "Boobie Ike built a Vice City empire spanning real estate, a club and a recording studio, reportedly funded by the drug trade. He co-runs Only Raw Records."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamesradarcast",
+        "rockstar"
+      ]
+    },
+    {
+      "id": "cast-drequan",
+      "category": "cast",
+      "title": "Dre'Quan Priest and the Real Dimez",
+      "summary": "Only Raw Records' rising stars.",
+      "body": [
+        "Dre'Quan is a former street dealer turned music mogul who runs Only Raw Records with Boobie Ike and signed the Real Dimez, the rap duo Bae-Luxe and Roxy — high-school friends whose music is built on viral hooks."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamesradarcast",
+        "fandomchars"
+      ]
+    },
+    {
+      "id": "cast-raul",
+      "category": "cast",
+      "title": "Raul Bautista",
+      "summary": "The bank robber behind the big scores.",
+      "body": [
+        "Raul is the veteran bank robber who plans the major heists. One guide says he brings in Karim, Andrea and Valentina for his Vice City crew. From Chapter 3 he joins Dre'Quan and Boobie Ike at the centre of the Vice City story."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "outputlagchars",
+        "gameswiki"
+      ]
+    },
+    {
+      "id": "cast-donnie",
+      "category": "cast",
+      "title": "Donnie",
+      "summary": "Pilot, trafficker, fence.",
+      "body": [
+        "Donnie is a drug trafficker, pilot and fence working for Brian in the Keys. His fence service stops buying after the mission 'Swamped', so sell to him while you can."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "outputlagchars",
+        "gamerantmiss"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "cast-andy",
+      "category": "cast",
+      "title": "Andy Lee-Scott",
+      "summary": "Lucia's friend — and her own questline.",
+      "body": [
+        "Andy is Lucia's friend, the one who holds her clothes before her release and later pulls her into the Cellerica storyline. Her driver's license reportedly makes her slightly younger than Lucia and taller."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gfinity",
+        "keengamerandy"
+      ]
+    },
+    {
+      "id": "cast-official-count",
+      "category": "cast",
+      "title": "Who Rockstar officially profiled",
+      "summary": "Six profiles, seven people.",
+      "body": [
+        "Rockstar published official profiles for the core supporting cast: Brian Heder, Cal Hampton, Boobie Ike, Dre'Quan Priest, the Real Dimez (one profile, two people) and Raul Bautista. That's why counts vary between six and seven."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "fandomchars",
+        "gamesradarcast"
       ]
     },
     {
@@ -1188,6 +1698,23 @@
         "gtabasetrophies",
         "gamerantrophies"
       ]
+    },
+    {
+      "id": "duo-pet-animals",
+      "category": "duo",
+      "title": "Pet the dog — it actually does something",
+      "summary": "A Focus buff and Criminal Profile points.",
+      "body": [
+        "You can pet, scold or study animals. Guides report that petting gives a Focus buff and affects your Criminal Profile. You can buy treats at grocery and convenience-store registers and feed an animal up to two. Jason also keeps a pet snake at home."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamespotdog",
+        "gameswikiinteract"
+      ],
+      "hiddenGem": true
     },
     {
       "id": "stats-separate",
@@ -1724,6 +2251,40 @@
       "hiddenGem": true
     },
     {
+      "id": "heat-five-stars",
+      "category": "heat",
+      "title": "What five stars brings",
+      "summary": "Helicopters, armour, roadblocks — and a tank.",
+      "body": [
+        "Five stars is described as the highest level you can still escape. Expect helicopters, armoured vehicles, Humvees and roadblocks, and one report says a tank joins. Entering a military base gives you five stars instantly."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "forbesstars",
+        "redbullwanted"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "heat-six-stars",
+      "category": "heat",
+      "title": "Six stars: the point of no escape",
+      "summary": "The whole map becomes the search zone.",
+      "body": [
+        "At six stars the entire map becomes the wanted area, and the military brings tanks, attack helicopters and jets. Guides describe it as effectively unescapable: it ends in Wasted, Busted or a reload."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "conquestprofile",
+        "forbesstars"
+      ],
+      "hiddenGem": true
+    },
+    {
       "id": "heist-order",
       "category": "heists",
       "title": "The perfect robbery order",
@@ -1825,6 +2386,115 @@
       ],
       "hiddenGem": true,
       "chapter": "Chapter 3"
+    },
+    {
+      "id": "gang-clear-rule",
+      "category": "heists",
+      "title": "A hideout only counts when it's empty",
+      "summary": "Take everything, including the safe.",
+      "body": [
+        "A gang hideout only registers as cleared when you've taken all its valuables, safe included. Cleared hideouts show 'Gang temporarily disbanded' and respawn after the gang regroups, so they're repeatable income. Guides count 39–40 illegal operations."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "keengamerkolt",
+        "outputlaghideouts",
+        "timesavergangs"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "gang-kolt",
+      "category": "heists",
+      "title": "Kolt & Associates: five Port Gellhorn hideouts",
+      "summary": "Bowling alley, warehouse, motel, boatyard, stash house.",
+      "body": [
+        "Kolt & Associates run five hideouts in Port Gellhorn: Kingpin Bowling, June Warehouse, La Cascara Motel, Brooks Boatworks and a Stash House north of town. Key valuables include unique guns (the Kolt & Associates Vatra SMG, the Clunker 556), a Crowex watch, and cars such as the Firebug Dominator."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "keengamerkolt",
+        "outputlaghideouts"
+      ]
+    },
+    {
+      "id": "gang-kolt-codes",
+      "category": "heists",
+      "title": "The Brooks Boatworks wall map",
+      "summary": "One map gives you three safe codes.",
+      "body": [
+        "Guides report that the wall map inside Brooks Boatworks gives the safe codes for three Kolt hideouts: 6823 for Brooks Boatworks itself, 0300 for Kingpin Bowling and 6969 for La Cascara Motel. Stash House and June Warehouse only give hints on site.",
+        "Some guides say safe codes are randomised elsewhere, so confirm in your own game."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "keengamerkolt",
+        "outputlaghideouts"
+      ],
+      "hiddenGem": true,
+      "proTip": "Hit Brooks Boatworks first: it hands you the codes for two other hideouts."
+    },
+    {
+      "id": "heist-stealth-basics",
+      "category": "heists",
+      "title": "Stealth: crouch, grab, takedown",
+      "summary": "Hold the trigger from behind, then tap the attack button.",
+      "body": [
+        "Crouch to reduce noise (guides disagree on the button: Circle/B or L3/LS — check Pause › Help). Approach from behind, hold R2/RT to grab, then tap Square/X for the takedown. A bar fills above a guard's head as they notice you."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamebriefstealth",
+        "wikigtavistealth"
+      ],
+      "input": {
+        "playstation": "Hold R2, tap □",
+        "xbox": "Hold RT, tap X"
+      }
+    },
+    {
+      "id": "heist-whistle",
+      "category": "heists",
+      "title": "Whistle to pull one guard away",
+      "summary": "Hold the aim button while looking at them.",
+      "body": [
+        "Holding L2/LT while looking at a guard whistles them away from the group, so you can take them one at a time. Move bodies out of sight, because other guards react to someone who's down."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamebriefstealth",
+        "wikigtavistealth"
+      ],
+      "hiddenGem": true,
+      "input": {
+        "playstation": "Hold L2 (looking at guard)",
+        "xbox": "Hold LT (looking at guard)"
+      }
+    },
+    {
+      "id": "heist-nonlethal-caveat",
+      "category": "heists",
+      "title": "Takedowns aren't always non-lethal",
+      "summary": "Check the objective if someone has to survive.",
+      "body": [
+        "The takedown animation doesn't guarantee a non-lethal result. If a mission needs a guard alive, check the objective rather than trusting the animation."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "wikigtavistealth"
+      ]
     },
     {
       "id": "money-cars",
@@ -2035,6 +2705,58 @@
       "proTip": "Bank cash before risky jobs. It's the only money death can't touch."
     },
     {
+      "id": "money-fence-best",
+      "category": "money",
+      "title": "Which fence pays best",
+      "summary": "Tyrone for drugs, Yasmani for jewellery and marked bills.",
+      "body": [
+        "From Chapter 3, guides agree: Tyrone in La Perle pays the best rate for narcotics, and Yasmani in Little Cuba pays High for jewellery and marked bills. Dunk in Port Gellhorn is a fallback. Donnie and Brian in Key Lento pay low rates early on.",
+        "One comparison found Tyrone paid $3,250 more for a drug haul and Yasmani $900 more for jewellery, so splitting a big stash between them pays off."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbullfence",
+        "gameswikifence"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "money-fence-map",
+      "category": "money",
+      "title": "Hover over a fence before you drive",
+      "summary": "The map shows what each one pays.",
+      "body": [
+        "Fences pay by tier rather than fixed prices. Hover over a fence on the map to see what they buy and their rate before you make the trip. Marked bills reportedly sell at full value, while drugs can sell for less than the bag shows."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gameswikifence"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "money-pawn",
+      "category": "money",
+      "title": "Pawn shops only buy collectibles",
+      "summary": "Cards, doubloons and meteorites — not stolen loot.",
+      "body": [
+        "Pawn shops buy cards, doubloons and meteorites, not stolen jewellery. One report: a Leroy Rook (Silver) card sold for $6,000 at Hamlet Pawn — and selling a card doesn't remove it from your collection.",
+        "Doubloons reportedly fetch about $400 from Kenton versus $200 at a pawn shop."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gameswikifence",
+        "conquestcollect"
+      ],
+      "hiddenGem": true
+    },
+    {
       "id": "gear-attachments",
       "category": "gear",
       "title": "How weapon upgrades work",
@@ -2166,6 +2888,55 @@
       "sources": [
         "redbullgarage",
         "gtabaseprops"
+      ]
+    },
+    {
+      "id": "gear-no-pilot-license",
+      "category": "gear",
+      "title": "No pilot's license needed",
+      "summary": "Just take a plane or helicopter.",
+      "body": [
+        "There's no flight school or license: take any plane or helicopter. Your first plane comes at the end of the Chapter 1 mission 'Gone Fishing'. Southwind has early seaplanes and a helicopter, Mile Zero Air Station has jets, and Vice City rooftops have helipads."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtaguideplanes",
+        "dotesportsair"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "gear-boats-aircraft-ownership",
+      "category": "gear",
+      "title": "You can't own boats or aircraft",
+      "summary": "Use them, don't plan to keep them.",
+      "body": [
+        "Boats and aircraft can't be registered as personal vehicles, so treat them as temporary. Only cars can be registered and stored."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtabasecars",
+        "dotesportsair"
+      ]
+    },
+    {
+      "id": "gear-jet",
+      "category": "gear",
+      "title": "Stealing a jet",
+      "summary": "A military base means instant five stars.",
+      "body": [
+        "Jets are at Mile Zero Air Station. Entering a military base gives an automatic five-star wanted level, and the military responds with Humvees."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "dotesportsair",
+        "forbesstars"
       ]
     },
     {
@@ -2377,6 +3148,22 @@
       ]
     },
     {
+      "id": "style-editions",
+      "category": "style",
+      "title": "What the Ultimate Edition adds",
+      "summary": "Extra items, two side quests, exclusive salons.",
+      "body": [
+        "Every edition got the Vintage Vice City Pack pre-order bonus. The Ultimate Edition ($99.99 vs $79.99) adds 16 extra items and activities tied to Jason and Lucia's story, plus two side quests: the Classic Car Collection and the PTT Youngin$ Scores. Standard owners can upgrade later."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "vgceditions",
+        "pcgamereditions"
+      ]
+    },
+    {
       "id": "phone-waink",
       "category": "phone",
       "title": "WAiNK tells you everything about a car",
@@ -2444,6 +3231,139 @@
       "sources": [
         "gta6how"
       ]
+    },
+    {
+      "id": "phone-photo-studio",
+      "category": "phone",
+      "title": "Photo Studio and selfies",
+      "summary": "Photo mode from the pause menu; poses on the phone.",
+      "body": [
+        "Photo Studio opens from the pause menu and works from the very first prologue scene. Poses and expressions aren't in Photo Studio; use the phone's selfie camera for those. Snapmatic is reported to be browse-only at launch."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "outputlagphoto",
+        "thegamerhidden"
+      ]
+    },
+    {
+      "id": "phone-snap-location",
+      "category": "phone",
+      "title": "Find where a photo was taken",
+      "summary": "Mark Snapmatic locations on your map.",
+      "body": [
+        "Some Snapmatic posts let you view where the photo was taken and mark it on your map — useful for tracking down scenic spots and secrets."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "thegamerhidden"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "act-fishing-basics",
+      "category": "activities",
+      "title": "Fishing: 35 species, catch-and-release",
+      "summary": "It grows Focus rather than your wallet.",
+      "body": [
+        "There are 35 fish species. Fishing is catch-and-release, so you can't keep or sell fish, but it grows your Focus bar and counts toward Cal's challenges and 'Baited My Tackle'.",
+        "Use Focus to spot fish: they show up as lighter patches in the water. Lure size matters, with small lures for small fish and medium lures for species such as lionfish."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "redbullfishing",
+        "gtabasefishing"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "act-no-legendary-fish",
+      "category": "activities",
+      "title": "No legendary fish (yet)",
+      "summary": "Don't waste nights hunting myths.",
+      "body": [
+        "Launch-week guides report no legendary or unique fish, and Rockstar hasn't mentioned any. Ignore sites that promise a 'legendary' list with nothing in it."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbullfishing",
+        "gtabasefishing"
+      ]
+    },
+    {
+      "id": "act-hunting",
+      "category": "activities",
+      "title": "Hunting and the animal checklist",
+      "summary": "255 entries; 100 count toward completion.",
+      "body": [
+        "Hunting with rifles is available. The wildlife checklist has 255 entries, and 100 of them count toward completion. Challenges include killing three wild alligators."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtabossanimals"
+      ]
+    },
+    {
+      "id": "act-radio",
+      "category": "activities",
+      "title": "The radio lineup",
+      "summary": "A star-studded set of hosts.",
+      "body": [
+        "Guides count 21–24 stations. Hosts include Bad Bunny on Cocoteo FM, Emilio and Gloria Estefan on Radio La Ola, Buddy Guy and Keith Richards on Gloriana Blues Radio, Morgan Wallen and Lana Del Rey on Back Country Radio, Chilli and T-Boz on Honey FM, and Trina and Trick Daddy on Dirty South Classics."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "pcgamerradio",
+        "pushsquareradio"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "act-strangers-list",
+      "category": "activities",
+      "title": "The eight Strangers & Freaks",
+      "summary": "Who counts toward the trophy.",
+      "body": [
+        "The eight strands that count: Dr. Merle, Freddie, Kirk, Kyle, Alvan, Yago, Papa Audacity and Pilot Pete. Shirley's missions vanish after Chapter 1 and don't count. Cal has his own separate trophy."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "alcaststrangers"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "act-idle-poses",
+      "category": "activities",
+      "title": "Lean on walls and cars",
+      "summary": "A hidden idle pose for photos.",
+      "body": [
+        "Hold Circle/B near a wall or car and your character leans into an idle pose. It's great for Photo Studio shots."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "thegamerhidden"
+      ],
+      "input": {
+        "playstation": "Hold ○ near wall/car",
+        "xbox": "Hold B near wall/car"
+      }
     },
     {
       "id": "egg-yacht",
@@ -2575,6 +3495,23 @@
       ],
       "hiddenGem": true,
       "chapter": "Chapter 2"
+    },
+    {
+      "id": "egg-meteorites",
+      "category": "secrets",
+      "title": "Meteorites that glow at night",
+      "summary": "Mount Kalaga, Belpoint Island, the Permit Keys.",
+      "body": [
+        "Reported meteorite spots include a crashed rock on Mount Kalaga, a purple-glowing one on Belpoint Island, one beside a beached boat in the Permit Keys, and one in a safe in an underwater research facility. They reportedly glow at night. They don't count toward 100%."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "meteorite",
+        "conquestcollect"
+      ],
+      "hiddenGem": true
     },
     {
       "id": "miss-ponr",
@@ -2894,6 +3831,22 @@
       ]
     },
     {
+      "id": "comp-doubloons",
+      "category": "completion",
+      "title": "41 treasures across seven wrecks",
+      "summary": "Every wreck has at least one doubloon.",
+      "body": [
+        "Kenton's dives cover 41 treasures across seven shipwreck sites off Key Lento, and every wreck holds at least one doubloon. Doubloons and meteorites don't count toward 100% — they're purely income."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "conquestcollect",
+        "gamespotmoney"
+      ]
+    },
+    {
       "id": "end-three-factors",
       "category": "endings",
       "title": "Three things decide your ending",
@@ -3028,6 +3981,53 @@
       "sources": [
         "gtabasemissions",
         "game8missions"
+      ]
+    },
+    {
+      "id": "leonida-vice-districts",
+      "category": "leonida",
+      "title": "Vice City's districts",
+      "summary": "Little Cuba, Ocean Beach, Downtown and more.",
+      "body": [
+        "Little Cuba sits just west of Downtown, standing in for real-life Little Havana. Ocean Beach, with its pastel art deco hotels, is on the Vice Beach barrier island across the bay, modelled on South Beach. Guides count anywhere from 11 to 16 named districts."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gmtreksvc",
+        "allthingsmap"
+      ]
+    },
+    {
+      "id": "leonida-sales",
+      "category": "leonida",
+      "title": "The biggest entertainment launch ever",
+      "summary": "32.5M copies before launch; $3.79B on day one.",
+      "body": [
+        "Take-Two reported 32.5 million copies sold before release and an estimated $3.79 billion in day-one retail sales — billed as the biggest entertainment launch in history. Third-party estimates put weekend sales near 45 million."
+      ],
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "kotakusales",
+        "ggreconsales"
+      ]
+    },
+    {
+      "id": "leonida-pc",
+      "category": "leonida",
+      "title": "No PC version yet",
+      "summary": "Consoles only for now.",
+      "body": [
+        "GTA VI launched on PS5 and Xbox Series X|S. As of December 2026 Rockstar hasn't dated a PC version; reports point to 2027, in line with Rockstar's usual gap of about a year."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "pcgamernopc"
       ]
     }
   ]
