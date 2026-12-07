@@ -12,6 +12,7 @@ struct PaywallView: View {
     private var tipCount: Int { library.content?.tips.count ?? 0 }
     private var categoryCount: Int { library.content?.categories.count ?? 0 }
     private var gemCount: Int { library.content?.tips.filter(\.hiddenGem).count ?? 0 }
+    private var checklistCount: Int { library.content?.checklists.count ?? 0 }
 
     var body: some View {
         NavigationStack {
@@ -71,7 +72,8 @@ struct PaywallView: View {
     private var features: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 14) {
-                feature("text.book.closed.fill", "\(tipCount) researched tips", "Across \(categoryCount) categories, with every source linked.", .pink)
+                feature("book.closed.fill", "\(tipCount) numbered sections", "\(categoryCount) chapters with an A–Z index and every source linked.", .pink)
+                feature("checklist", "\(checklistCount) checklists", "Missables, 100% completion and the best-ending steps.", .yellow)
                 feature("diamond.fill", "\(gemCount) hidden gems", "Mechanics and details most players never find.", .orange)
                 feature("checkmark.seal.fill", "Confidence on every claim", "Official, confirmed, reported or theory — never hype.", .green)
                 feature("eye.slash.fill", "Spoiler-safe", "Story reveals stay hidden until you ask.", .purple)

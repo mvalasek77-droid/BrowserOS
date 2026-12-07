@@ -6,6 +6,7 @@ struct HomeView: View {
     @Environment(ProgressStore.self) private var progress
     @Environment(PurchaseManager.self) private var purchases
     @State private var showPaywall = false
+    @State private var showSettings = false
 
     private let columns = [GridItem(.adaptive(minimum: 160), spacing: Theme.spacing)]
 
@@ -31,7 +32,13 @@ struct HomeView: View {
             .background(AmbientBackground())
             .navigationTitle("Lucia")
             .guideDestinations(content: content)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Settings", systemImage: "gearshape") { showSettings = true }
+                }
+            }
             .sheet(isPresented: $showPaywall) { PaywallView() }
+            .sheet(isPresented: $showSettings) { SettingsView(content: content) }
         }
     }
 
@@ -72,7 +79,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: "Tip of the day", subtitle: "A new one every morning")
             TipLink(tip: tip) {
-                TipRow(tip: tip, tint: Theme.tint(named: content.category(for: tip)?.tint ?? ""))
+                TipRow(tip: tip, tint: Theme.tint(named: content.category(for: tip)?.tint ?? ""), section: content.sectionNumber(of: tip))
             }
         }
     }
@@ -136,6 +143,7 @@ struct HomeView: View {
                     ForEach(content.categories) { category in
                         NavigationLink(value: category) {
                             CategoryTile(
+                                number: content.chapterNumber(of: category),
                                 category: category,
                                 count: content.tips(in: category).count,
                                 progress: progress.progress(of: content.tips(in: category))
@@ -159,6 +167,7 @@ struct HomeView: View {
 // MARK: - Tiles
 
 private struct CategoryTile: View {
+    let number: Int
     let category: GuideCategory
     let count: Int
     let progress: Double
@@ -179,13 +188,13 @@ private struct CategoryTile: View {
                 Text(category.title)
                     .font(.headline)
                     .lineLimit(2, reservesSpace: true)
-                Text("\(count) tips")
+                Text("Chapter \(number) · \(count) tips")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(category.title). \(count) tips. \(Int(progress * 100)) percent read.")
+        .accessibilityLabel("Chapter \(number), \(category.title). \(count) tips. \(Int((progress * 100).rounded())) percent read.")
         .accessibilityAddTraits(.isButton)
     }
 }

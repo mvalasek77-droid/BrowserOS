@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "2026.12.07.6",
+  "contentVersion": "2026.12.07.7",
   "updated": "2026-12-07",
   "sources": {
     "rockstar": {
@@ -1091,6 +1091,20 @@
       "tint": "orange"
     },
     {
+      "id": "missables",
+      "title": "Don't Miss These",
+      "subtitle": "Points of no return and missable content",
+      "symbol": "exclamationmark.triangle.fill",
+      "tint": "red"
+    },
+    {
+      "id": "endings",
+      "title": "Endings",
+      "subtitle": "What decides how it all ends",
+      "symbol": "flag.checkered",
+      "tint": "red"
+    },
+    {
       "id": "progression",
       "title": "Stats & Upgrades",
       "subtitle": "Train smarter, not longer",
@@ -1147,13 +1161,6 @@
       "tint": "blue"
     },
     {
-      "id": "cheats",
-      "title": "Cheats & Glitches",
-      "subtitle": "Codes, exploits and their patch status",
-      "symbol": "wand.and.stars",
-      "tint": "teal"
-    },
-    {
       "id": "style",
       "title": "Style & Looks",
       "subtitle": "Salons, tattoos and outfits",
@@ -1189,13 +1196,6 @@
       "tint": "yellow"
     },
     {
-      "id": "missables",
-      "title": "Don't Miss These",
-      "subtitle": "Points of no return and missable content",
-      "symbol": "exclamationmark.triangle.fill",
-      "tint": "red"
-    },
-    {
       "id": "completion",
       "title": "100% Completion",
       "subtitle": "Collectibles and trophy targets",
@@ -1203,11 +1203,11 @@
       "tint": "yellow"
     },
     {
-      "id": "endings",
-      "title": "Endings",
-      "subtitle": "What decides how it all ends",
-      "symbol": "flag.checkered",
-      "tint": "red"
+      "id": "cheats",
+      "title": "Cheats & Glitches",
+      "subtitle": "Codes, exploits and their patch status",
+      "symbol": "wand.and.stars",
+      "tint": "teal"
     },
     {
       "id": "leonida",
@@ -6104,6 +6104,489 @@
         "fandomtomas"
       ],
       "chapter": "Chapter 5"
+    }
+  ],
+  "parts": [
+    {
+      "id": "meet",
+      "numeral": "I",
+      "title": "Meet Lucia",
+      "subtitle": "Who she is and who she runs with",
+      "categories": [
+        "starter",
+        "lucia",
+        "personality",
+        "family",
+        "cast",
+        "duo"
+      ]
+    },
+    {
+      "id": "story",
+      "numeral": "II",
+      "title": "The Story",
+      "subtitle": "Walkthrough, missables and endings",
+      "categories": [
+        "walkthrough",
+        "missables",
+        "endings"
+      ]
+    },
+    {
+      "id": "systems",
+      "numeral": "III",
+      "title": "Playing as Lucia",
+      "subtitle": "Stats, controls, Heat and money",
+      "categories": [
+        "progression",
+        "controls",
+        "heat",
+        "heists",
+        "money"
+      ]
+    },
+    {
+      "id": "gear",
+      "numeral": "IV",
+      "title": "Gear & Style",
+      "subtitle": "Weapons, rides, wardrobe and phone",
+      "categories": [
+        "gear",
+        "arsenal",
+        "garage",
+        "style",
+        "phone",
+        "radio"
+      ]
+    },
+    {
+      "id": "world",
+      "numeral": "V",
+      "title": "Leonida",
+      "subtitle": "Activities, secrets and 100%",
+      "categories": [
+        "activities",
+        "secrets",
+        "completion",
+        "cheats",
+        "leonida"
+      ]
+    }
+  ],
+  "checklists": [
+    {
+      "id": "ch1-before-ponr",
+      "title": "Before Recalibration",
+      "subtitle": "Finish Chapter 1 with nothing left behind",
+      "symbol": "1.circle.fill",
+      "tint": "green",
+      "isFree": true,
+      "spoiler": false,
+      "items": [
+        {
+          "id": "ch1-before-ponr-1",
+          "text": "Buy the Moreland 850 during Gear Up while it's half price",
+          "tip": "walk-ch1-open"
+        },
+        {
+          "id": "ch1-before-ponr-2",
+          "text": "Grab the free Thrax at Boone Speedway",
+          "tip": "car-thrax-free"
+        },
+        {
+          "id": "ch1-before-ponr-3",
+          "text": "Meditate with Lucia at least once",
+          "tip": "miss-meditation"
+        },
+        {
+          "id": "ch1-before-ponr-4",
+          "text": "Finish the Chapter 1 side jobs",
+          "tip": "miss-side-jobs"
+        },
+        {
+          "id": "ch1-before-ponr-5",
+          "text": "Spend your cash — your balance resets at the chapter break",
+          "tip": "miss-money-reset"
+        },
+        {
+          "id": "ch1-before-ponr-6",
+          "text": "Make a separate manual save before Recalibration",
+          "tip": "miss-ponr"
+        }
+      ],
+      "chapter": "Chapter 1"
+    },
+    {
+      "id": "ch2-before-checkout",
+      "title": "Before Checking Out",
+      "subtitle": "Port Gellhorn errands that may not wait",
+      "symbol": "2.circle.fill",
+      "tint": "orange",
+      "isFree": false,
+      "spoiler": false,
+      "items": [
+        {
+          "id": "ch2-before-checkout-1",
+          "text": "Recover the necklace through Linda",
+          "tip": "walk-ch2-ponr"
+        },
+        {
+          "id": "ch2-before-checkout-2",
+          "text": "Finish Lucia's hair, clothing and gun errands",
+          "tip": "walk-ch2-ponr"
+        },
+        {
+          "id": "ch2-before-checkout-3",
+          "text": "Collect the impounded vehicle",
+          "tip": "walk-ch2-ponr"
+        },
+        {
+          "id": "ch2-before-checkout-4",
+          "text": "Do Ambulance Chaser before Slam Dunk",
+          "tip": "walk-ch2-ponr"
+        },
+        {
+          "id": "ch2-before-checkout-5",
+          "text": "Buy Arthur Morgan's $35 hat at the yard sale",
+          "tip": "walk-ch2-ponr"
+        },
+        {
+          "id": "ch2-before-checkout-6",
+          "text": "Check the couch hanging in the Tanglewood Lane tree",
+          "tip": "arm-couch"
+        },
+        {
+          "id": "ch2-before-checkout-7",
+          "text": "Have $15,000 saved for the move",
+          "tip": "walk-ch2-ponr"
+        }
+      ],
+      "chapter": "Chapter 2"
+    },
+    {
+      "id": "ch3-vice-city",
+      "title": "Vice City arrival",
+      "subtitle": "First things to do in Chapter 3",
+      "symbol": "3.circle.fill",
+      "tint": "pink",
+      "isFree": false,
+      "spoiler": false,
+      "items": [
+        {
+          "id": "ch3-vice-city-1",
+          "text": "Scan the Jack of Hearts poster for the secret playlist",
+          "tip": "walk-ch3-sniper"
+        },
+        {
+          "id": "ch3-vice-city-2",
+          "text": "Take Mia's real estate missions",
+          "tip": "family-mia"
+        },
+        {
+          "id": "ch3-vice-city-3",
+          "text": "Re-fit attachments on Lucia's favourite guns",
+          "tip": "arm-attach-separate"
+        },
+        {
+          "id": "ch3-vice-city-4",
+          "text": "Register a car you want to keep",
+          "tip": "car-tracker-register"
+        }
+      ],
+      "chapter": "Chapter 3"
+    },
+    {
+      "id": "ch5-before-custody",
+      "title": "Before Protective Custody",
+      "subtitle": "Last chance before the ending locks in",
+      "symbol": "5.circle.fill",
+      "tint": "red",
+      "isFree": false,
+      "spoiler": false,
+      "items": [
+        {
+          "id": "ch5-before-custody-1",
+          "text": "Sell every treasure to Kenton",
+          "tip": "comp-kenton-sets"
+        },
+        {
+          "id": "ch5-before-custody-2",
+          "text": "Top up Family Savings toward $2M",
+          "tip": "end-savings"
+        },
+        {
+          "id": "ch5-before-custody-3",
+          "text": "Bring both Criminal Profiles to Professional",
+          "tip": "end-profile"
+        },
+        {
+          "id": "ch5-before-custody-4",
+          "text": "Max the relationship meter",
+          "tip": "duo-relationship-meter"
+        },
+        {
+          "id": "ch5-before-custody-5",
+          "text": "Make a fresh save in a new slot",
+          "tip": "walk-ch5-ponr"
+        }
+      ],
+      "chapter": "Chapter 5"
+    },
+    {
+      "id": "best-ending",
+      "title": "Best ending",
+      "subtitle": "What the guides say decides it",
+      "symbol": "heart.fill",
+      "tint": "pink",
+      "isFree": false,
+      "spoiler": true,
+      "items": [
+        {
+          "id": "best-ending-1",
+          "text": "Keep the relationship at the top tier",
+          "tip": "duo-relationship-meter"
+        },
+        {
+          "id": "best-ending-2",
+          "text": "Reply to her texts after missions",
+          "tip": "phone-whatup-replies"
+        },
+        {
+          "id": "best-ending-3",
+          "text": "Reach the Family Savings target",
+          "tip": "end-savings"
+        },
+        {
+          "id": "best-ending-4",
+          "text": "Keep both Criminal Profiles clean",
+          "tip": "end-profile"
+        },
+        {
+          "id": "best-ending-5",
+          "text": "Choose 'Swim for It' on the bridge",
+          "tip": "end-final-choices"
+        }
+      ]
+    },
+    {
+      "id": "secret-radio",
+      "title": "Secret radio stations",
+      "subtitle": "Two hidden stations, five posters",
+      "symbol": "radio.fill",
+      "tint": "indigo",
+      "isFree": true,
+      "spoiler": false,
+      "items": [
+        {
+          "id": "secret-radio-1",
+          "text": "Scan the poster inside The Vault nightclub",
+          "tip": "radio-vault"
+        },
+        {
+          "id": "secret-radio-2",
+          "text": "Scan the first La Perle poster in Drip Drops",
+          "tip": "radio-sniper"
+        },
+        {
+          "id": "secret-radio-3",
+          "text": "Scan the second La Perle poster",
+          "tip": "radio-sniper"
+        },
+        {
+          "id": "secret-radio-4",
+          "text": "Scan the third La Perle poster",
+          "tip": "radio-sniper"
+        },
+        {
+          "id": "secret-radio-5",
+          "text": "Scan the Jack of Hearts poster (Chapter 3)",
+          "tip": "walk-ch3-sniper"
+        }
+      ]
+    },
+    {
+      "id": "free-guns",
+      "title": "Free weapons run",
+      "subtitle": "Arm her without spending a dollar",
+      "symbol": "scope",
+      "tint": "red",
+      "isFree": false,
+      "spoiler": false,
+      "items": [
+        {
+          "id": "free-guns-1",
+          "text": "Check your pockets at the airport",
+          "tip": "start-airport-gun"
+        },
+        {
+          "id": "free-guns-2",
+          "text": "SM-69 sniper on the Key Lento lookout tower",
+          "tip": "arm-free-early"
+        },
+        {
+          "id": "free-guns-3",
+          "text": "Kalinga .50 in the South Vice-Dale warehouse",
+          "tip": "arm-free-early"
+        },
+        {
+          "id": "free-guns-4",
+          "text": "Hauners H-AT in the bunker near Griffin Shooting Range",
+          "tip": "arm-free-early"
+        },
+        {
+          "id": "free-guns-5",
+          "text": "The Pelican Valley cabin guns",
+          "tip": "arm-pelican"
+        },
+        {
+          "id": "free-guns-6",
+          "text": "The Assassin Nipper .38 under the shipwreck hatch",
+          "tip": "arm-shipwreck-pistol"
+        }
+      ]
+    },
+    {
+      "id": "lucia-looks",
+      "title": "Lucia's signature looks",
+      "subtitle": "Unlockable outfits and cuts",
+      "symbol": "tshirt.fill",
+      "tint": "cyan",
+      "isFree": false,
+      "spoiler": false,
+      "items": [
+        {
+          "id": "lucia-looks-1",
+          "text": "Her Vice City dress",
+          "tip": "style-story-dress"
+        },
+        {
+          "id": "lucia-looks-2",
+          "text": "The matching couple outfit",
+          "tip": "style-vintage-couple"
+        },
+        {
+          "id": "lucia-looks-3",
+          "text": "Tommy Vercetti's shirt from the portal",
+          "tip": "style-tommy-shirt"
+        },
+        {
+          "id": "lucia-looks-4",
+          "text": "Collect the Style Magazines",
+          "tip": "style-magazines"
+        },
+        {
+          "id": "lucia-looks-5",
+          "text": "Pick up a budget outfit under $200",
+          "tip": "style-budget"
+        }
+      ]
+    },
+    {
+      "id": "hundred-percent",
+      "title": "100% completion",
+      "subtitle": "The big counters",
+      "symbol": "checkmark.seal.fill",
+      "tint": "yellow",
+      "isFree": false,
+      "spoiler": false,
+      "items": [
+        {
+          "id": "hundred-percent-1",
+          "text": "15 of 18 trading-card sets",
+          "tip": "comp-cards"
+        },
+        {
+          "id": "hundred-percent-2",
+          "text": "100 WAiNK location scans",
+          "tip": "comp-waink-rules"
+        },
+        {
+          "id": "hundred-percent-3",
+          "text": "100 Cocaine Flamingos",
+          "tip": "comp-flamingos"
+        },
+        {
+          "id": "hundred-percent-4",
+          "text": "33 Underwater Discoveries",
+          "tip": "comp-scuba"
+        },
+        {
+          "id": "hundred-percent-5",
+          "text": "42 shooting-range gold medals",
+          "tip": "act-range-golds"
+        },
+        {
+          "id": "hundred-percent-6",
+          "text": "Two mini-golf courses",
+          "tip": "act-mini-golf"
+        },
+        {
+          "id": "hundred-percent-7",
+          "text": "Every Strangers & Freaks story",
+          "tip": "comp-strangers"
+        },
+        {
+          "id": "hundred-percent-8",
+          "text": "Every meditation spot",
+          "tip": "comp-meditation"
+        },
+        {
+          "id": "hundred-percent-9",
+          "text": "Both secret radio stations",
+          "tip": "radio-sniper"
+        },
+        {
+          "id": "hundred-percent-10",
+          "text": "Kenton's treasure sets",
+          "tip": "comp-kenton-sets"
+        }
+      ]
+    },
+    {
+      "id": "cheat-challenges",
+      "title": "Cheat challenges",
+      "subtitle": "Post-story unlocks to work toward early",
+      "symbol": "wand.and.stars",
+      "tint": "teal",
+      "isFree": false,
+      "spoiler": false,
+      "items": [
+        {
+          "id": "cheat-challenges-1",
+          "text": "100 workouts (Body Armor)",
+          "tip": "cheat-player-unlocks"
+        },
+        {
+          "id": "cheat-challenges-2",
+          "text": "Survive a 40-foot fall 20 times (No Fall Damage)",
+          "tip": "cheat-player-unlocks"
+        },
+        {
+          "id": "cheat-challenges-3",
+          "text": "25 range gold medals (No Reload)",
+          "tip": "cheat-combat-unlocks"
+        },
+        {
+          "id": "cheat-challenges-4",
+          "text": "Destroy 100 vehicles (rocket launcher)",
+          "tip": "cheat-combat-unlocks"
+        },
+        {
+          "id": "cheat-challenges-5",
+          "text": "50 stunt jumps (Unlimited Nitrous)",
+          "tip": "cheat-vehicle-unlocks"
+        },
+        {
+          "id": "cheat-challenges-6",
+          "text": "Win 10 races (Repair Vehicle)",
+          "tip": "cheat-vehicle-unlocks"
+        },
+        {
+          "id": "cheat-challenges-7",
+          "text": "Rob 50 stores with your partner (Faded Glory)",
+          "tip": "cheat-faded-glory"
+        }
+      ]
     }
   ]
 }

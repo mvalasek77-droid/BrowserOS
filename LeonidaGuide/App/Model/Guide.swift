@@ -11,8 +11,109 @@ struct GuideContent: Decodable, Sendable {
     let contentVersion: String
     let updated: String
     let sources: [String: Source]
+    let parts: [GuidePart]
     let categories: [GuideCategory]
     let tips: [Tip]
+    let checklists: [Checklist]
+
+    // Lookup tables built once at decode time so list rows never scan the
+    // whole tip array to find their section number.
+    private let tipsByID: [String: Tip]
+    private let tipsByCategory: [String: [Tip]]
+    private let chapterNumbers: [String: Int]
+    private let sectionNumbers: [String: String]
+
+    private enum CodingKeys: String, CodingKey {
+        case schemaVersion, contentVersion, updated, sources, parts, categories, tips, checklists
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try c.decode(Int.self, forKey: .schemaVersion)
+        contentVersion = try c.decode(String.self, forKey: .contentVersion)
+        updated = try c.decode(String.self, forKey: .updated)
+        sources = try c.decode([String: Source].self, forKey: .sources)
+        // Decode into locals first: a struct can't read its own stored
+        // properties until every one of them is initialised.
+        let categories = try c.decode([GuideCategory].self, forKey: .categories)
+        let tips = try c.decode([Tip].self, forKey: .tips)
+        self.categories = categories
+        self.tips = tips
+        checklists = try c.decodeIfPresent([Checklist].self, forKey: .checklists) ?? []
+        // Older content without a table of contents still renders as one part.
+        let decodedParts = try c.decodeIfPresent([GuidePart].self, forKey: .parts) ?? []
+        parts = decodedParts.isEmpty
+            ? [GuidePart(id: "guide", numeral: "I", title: "The Guide", subtitle: "", categories: categories.map(\.id))]
+            : decodedParts
+
+        tipsByID = Dictionary(tips.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let grouped = Dictionary(grouping: tips, by: \.category)
+        tipsByCategory = grouped
+        var chapters: [String: Int] = [:]
+        var sections: [String: String] = [:]
+        for (index, category) in categories.enumerated() {
+            let number = index + 1
+            chapters[category.id] = number
+            for (offset, tip) in (grouped[category.id] ?? []).enumerated() {
+                sections[tip.id] = "\(number).\(offset + 1)"
+            }
+        }
+        chapterNumbers = chapters
+        sectionNumbers = sections
+    }
+}
+
+/// A top-level division of the book ("Part II · The Story").
+struct GuidePart: Decodable, Identifiable, Hashable, Sendable {
+    let id: String
+    let numeral: String
+    let title: String
+    let subtitle: String
+    let categories: [String]
+}
+
+/// A tickable list, like the "before you leave" pages in a printed guide.
+struct Checklist: Decodable, Identifiable, Hashable, Sendable {
+    let id: String
+    let title: String
+    let subtitle: String
+    let symbol: String
+    let tint: String
+    let isFree: Bool
+    let spoiler: Bool
+    let chapter: String?
+    let items: [ChecklistItem]
+
+    private enum CodingKeys: String, CodingKey {
+        case id, title, subtitle, symbol, tint, isFree, spoiler, chapter, items
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        title = try c.decode(String.self, forKey: .title)
+        subtitle = try c.decode(String.self, forKey: .subtitle)
+        symbol = try c.decode(String.self, forKey: .symbol)
+        tint = try c.decode(String.self, forKey: .tint)
+        isFree = try c.decodeIfPresent(Bool.self, forKey: .isFree) ?? false
+        spoiler = try c.decodeIfPresent(Bool.self, forKey: .spoiler) ?? false
+        chapter = try c.decodeIfPresent(String.self, forKey: .chapter)
+        items = try c.decode([ChecklistItem].self, forKey: .items)
+    }
+}
+
+/// One letter of the A–Z index.
+struct IndexGroup: Identifiable, Hashable, Sendable {
+    let letter: String
+    let tips: [Tip]
+    var id: String { letter }
+}
+
+struct ChecklistItem: Decodable, Identifiable, Hashable, Sendable {
+    let id: String
+    let text: String
+    /// Optional tip that explains the item in depth.
+    let tip: String?
 }
 
 struct Source: Decodable, Hashable, Sendable {
@@ -138,7 +239,43 @@ extension GuideContent {
     }
 
     func tips(in category: GuideCategory) -> [Tip] {
-        tips.filter { $0.category == category.id }
+        tipsByCategory[category.id] ?? []
+    }
+
+    func tip(withID id: String) -> Tip? { tipsByID[id] }
+
+    func categories(in part: GuidePart) -> [GuideCategory] {
+        part.categories.compactMap { id in categories.first { $0.id == id } }
+    }
+
+    /// 1-based chapter number in book order ("Chapter 7").
+    func chapterNumber(of category: GuideCategory) -> Int {
+        chapterNumbers[category.id] ?? 0
+    }
+
+    /// Section number like "7.3": chapter, then position within the chapter.
+    func sectionNumber(of tip: Tip) -> String {
+        sectionNumbers[tip.id] ?? ""
+    }
+
+    /// Every tip, alphabetised and grouped by first letter, for the index.
+    func alphabeticalIndex() -> [IndexGroup] {
+        let sorted = tips.sorted {
+            $0.title.localizedStandardCompare($1.title) == .orderedAscending
+        }
+        let grouped = Dictionary(grouping: sorted) { tip -> String in
+            let first = tip.title.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+                .first
+            guard let first, first.isLetter else { return "#" }
+            return String(first).uppercased()
+        }
+        return grouped.keys.sorted { lhs, rhs in
+            // "#" (titles starting with digits or symbols) goes last.
+            if lhs == "#" { return false }
+            if rhs == "#" { return true }
+            return lhs < rhs
+        }
+        .map { IndexGroup(letter: $0, tips: grouped[$0] ?? []) }
     }
 
     func category(for tip: Tip) -> GuideCategory? {

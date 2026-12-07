@@ -82,4 +82,67 @@ struct GuideContentTests {
             _ = try GuideContent.decode(Data("{\"nope\": true}".utf8))
         }
     }
+
+    // MARK: Guidebook structure
+
+    @Test func partsCoverEveryChapterOnceInBookOrder() {
+        let flattened = content.parts.flatMap(\.categories)
+        #expect(flattened == content.categories.map(\.id))
+        #expect(Set(flattened).count == flattened.count)
+        for part in content.parts {
+            #expect(content.categories(in: part).count == part.categories.count, "\(part.id) names a missing chapter")
+        }
+    }
+
+    @Test func chapterAndSectionNumbersAreSequential() throws {
+        for (index, category) in content.categories.enumerated() {
+            #expect(content.chapterNumber(of: category) == index + 1)
+            for (offset, tip) in content.tips(in: category).enumerated() {
+                #expect(content.sectionNumber(of: tip) == "\(index + 1).\(offset + 1)")
+            }
+        }
+        let numbers = content.tips.map { content.sectionNumber(of: $0) }
+        #expect(Set(numbers).count == numbers.count, "section numbers must be unique")
+        #expect(!numbers.contains(""))
+    }
+
+    @Test func checklistsAreWellFormed() {
+        #expect(!content.checklists.isEmpty)
+        #expect(content.checklists.contains(where: \.isFree), "at least one checklist must be free")
+        let itemIDs = content.checklists.flatMap { $0.items.map(\.id) }
+        #expect(Set(itemIDs).count == itemIDs.count, "checklist item ids must be unique")
+        for list in content.checklists {
+            #expect(!list.items.isEmpty, "\(list.id) is empty")
+            for item in list.items {
+                if let id = item.tip {
+                    #expect(content.tip(withID: id) != nil, "\(item.id) links to missing tip \(id)")
+                }
+            }
+        }
+    }
+
+    @Test func indexListsEveryTipOnceAlphabetically() {
+        let groups = content.alphabeticalIndex()
+        let all = groups.flatMap(\.tips)
+        #expect(all.count == content.tips.count)
+        #expect(Set(all.map(\.id)).count == content.tips.count)
+        let letters = groups.map(\.letter)
+        #expect(letters.filter { $0 != "#" } == letters.filter { $0 != "#" }.sorted())
+        if let hash = letters.firstIndex(of: "#") { #expect(hash == letters.count - 1) }
+        for group in groups {
+            let titles = group.tips.map(\.title)
+            #expect(titles == titles.sorted { $0.localizedStandardCompare($1) == .orderedAscending })
+        }
+    }
+
+    @Test func contentWithoutPartsFallsBackToOnePart() throws {
+        let json = """
+        {"schemaVersion":1,"contentVersion":"t","updated":"t","sources":{},
+         "categories":[{"id":"a","title":"A","subtitle":"s","symbol":"star","tint":"pink"}],"tips":[]}
+        """
+        let decoded = try GuideContent.decode(Data(json.utf8))
+        #expect(decoded.parts.count == 1)
+        #expect(decoded.parts.first?.categories == ["a"])
+        #expect(decoded.checklists.isEmpty)
+    }
 }

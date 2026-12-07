@@ -31,6 +31,11 @@ enum LegalDocument: String, Identifiable, CaseIterable {
 }
 
 enum AppInfo {
+    /// Bump when the Terms of Use or Privacy Policy change materially; users
+    /// are asked to accept again on next launch. Matches the documents'
+    /// effective date.
+    static let legalVersion = "2026-12-07"
+
     // Hosted via GitHub Pages from /docs/leonida-guide. Update if you host elsewhere.
     static let termsURL = URL(string: "https://mvalasek77-droid.github.io/BrowserOS/leonida-guide/terms-of-use.html")!
     static let privacyURL = URL(string: "https://mvalasek77-droid.github.io/BrowserOS/leonida-guide/privacy-policy.html")!

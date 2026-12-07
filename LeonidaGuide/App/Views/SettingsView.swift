@@ -8,6 +8,7 @@ struct SettingsView: View {
     @State private var showPaywall = false
     @State private var confirmReset = false
     @State private var legal: LegalDocument?
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         @Bindable var store = progress
@@ -63,6 +64,9 @@ struct SettingsView: View {
                     }
                     Button("Terms of Use", systemImage: "doc.text") { legal = .terms }
                     Button("Privacy Policy", systemImage: "hand.raised") { legal = .privacy }
+                    if let accepted = progress.acceptedLegalVersion {
+                        LabeledContent("Terms accepted", value: accepted)
+                    }
                     Link(destination: AppInfo.supportURL) {
                         Label("Support", systemImage: "questionmark.circle")
                     }
@@ -81,12 +85,18 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(AmbientBackground())
             .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
             .sheet(isPresented: $showPaywall) { PaywallView() }
             .sheet(item: $legal) { LegalDocumentView(document: $0) }
             .confirmationDialog("Reset progress?", isPresented: $confirmReset, titleVisibility: .visible) {
                 Button("Reset", role: .destructive) { progress.resetProgress() }
             } message: {
-                Text("This clears read tips and saved bookmarks on this device. Your purchase isn't affected.")
+                Text("This clears read tips, saved bookmarks and checklist ticks on this device. Your purchase isn't affected.")
             }
         }
     }

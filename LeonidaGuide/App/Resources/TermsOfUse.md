@@ -2,7 +2,7 @@
 
 Effective December 7, 2026
 
-These Terms of Use ("Terms") govern your use of the Leonida Field Guide app (the "App"). By downloading or using the App you agree to these Terms. If you don't agree, don't use the App.
+These Terms of Use ("Terms") govern your use of the Leonida Field Guide app (the "App"). The App asks you to accept these Terms when you first open it. By accepting them, or by otherwise using the App, you agree to these Terms. If you don't agree, don't use the App.
 
 ## 1. Unofficial fan guide
 
@@ -51,7 +51,7 @@ The game discussed in the App is rated for mature audiences. The App itself cont
 
 ## 10. Changes
 
-We may update these Terms. The effective date above shows when they last changed. Continuing to use the App after a change means you accept the updated Terms.
+We may update these Terms. The effective date above shows when they last changed. If a change is material, the App will ask you to accept the updated Terms before you continue using it.
 
 ## 11. Contact
 

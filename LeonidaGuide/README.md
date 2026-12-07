@@ -4,7 +4,10 @@ An unofficial, source-linked iOS 26 guide to **Lucia Caminos** and the world of 
 
 - **286 tips in 25 categories, citing 259 sources.** Every tip carries a confidence label (Official / Confirmed / Reported / Theory) and links to its sources.
 - **120 "hidden gems"**: details most players miss, such as the cash-revealing parrot, the hidden prologue details, the free bunker rifle, the Chapter 1 money reset, the shared-workout trick, the parole cover-up, the stash-bag limit, the 100-of-112 WAiNK rule, the turn-signal input, the free Chapter 1 Thrax and the one-scan secret radio station.
+- **Laid out like a printed strategy guide.** Five parts and 25 numbered chapters. Every tip is a numbered section (for example "7.3"). Chapter openers carry key figures, with Strategy, Secret and Caution callouts and an A–Z index.
+- **10 tickable checklists (60 items):** Before Recalibration, Before Checking Out, Before Protective Custody, best ending, 100% completion, free weapons, secret radio, cheat challenges and more. Each item links to the section that explains it.
 - **Full walkthrough** of every chapter with each point of no return, plus Weapons, Garage and Radio & Music sections.
+- **Terms acceptance.** Onboarding ends with a required "I agree" checkbox. Acceptance is tied to `AppInfo.legalVersion`, so changing the documents asks users to agree again.
 - **Spoiler-safe.** Story reveals stay hidden until the reader opts in.
 - **Free preview.** At least one free tip in every category. The rest unlocks with **Full Guide** (`com.leonidaguide.app.fullguide`, non-consumable, $1.99 / Tier 2).
 - **Private by design.** No accounts, analytics, ads or network calls. Progress lives in `UserDefaults` on the device.
@@ -33,6 +36,7 @@ Content checks also run without Xcode:
 ```sh
 python3 Scripts/validate_content.py            # schema, sources, free preview per category, guideline 1.1 guard
 python3 Scripts/validate_content.py --release  # also fails on unfilled legal placeholders
+python3 Scripts/simulate_flows.py              # walks free/paid flows, consent gate, gating, search, index, perf budget
 python3 Scripts/build_legal_pages.py           # regenerates docs/leonida-guide/*.html from the bundled Markdown
 ```
 
@@ -45,13 +49,15 @@ App/
   Model/ProgressStore.swift @Observable on-device progress & preferences
   Store/PurchaseManager.swift StoreKit 2: entitlement derived from verified transactions only
   Design/Theme.swift        Glass card, ambient mesh background, badges, progress ring
-  Views/                    Home, Category, TipDetail, Search, Saved, Settings, Paywall, Onboarding, Legal
+  Views/                    Home, Guidebook (contents + index), Checklists, Category (chapter opener),
+                            TipDetail, Search, Saved, Settings, Paywall, Onboarding (+ consent), Legal
   Resources/guide.json      All guide content (edit this, then run the validator)
   Resources/*.md            Terms of Use & Privacy Policy (bundled + rendered to docs/)
 Tests/                      Swift Testing: content integrity, search, progress persistence, legal parser
 ```
 
-- **Gating lives in one place.** `TipLink` sends free or unlocked tips to the detail screen and locked tips to the paywall.
+- **Gating lives in one place.** `TipLink` and `ChecklistLink` send free or unlocked content to its screen and locked content to the paywall.
+- **Book numbering is derived, not authored.** Chapter and section numbers come from the order of `parts` and `categories` in `guide.json`, computed once at decode time. Reordering content renumbers the book automatically, and the validator rejects a table of contents that skips or repeats a chapter.
 - **Entitlement is never a stored flag.** It is rebuilt on every launch from `Transaction.currentEntitlements` and kept current by `Transaction.updates`, which covers refunds, Ask to Buy approvals and purchases on other devices. Unverified transactions are ignored.
 - **Accessibility.** Dynamic Type text styles throughout, a VoiceOver label on every card that summarises it (title, confidence, locked/read state), header traits, and Reduce Motion (the background mesh freezes). Reduce Transparency and Increase Contrast are handled by system glass.
 - **Haptics.** `sensoryFeedback` on tab and filter changes, save, spoiler reveal and purchase success.
@@ -75,7 +81,9 @@ The app is a guide *about* a Rockstar game. It uses the game's names descriptive
 | Check | Status |
 |---|---|
 | Content schema, sources, free previews, guideline 1.1 guard | ✅ `validate_content.py` passes |
-| Swift syntax (all 18 files) | ✅ parsed with tree-sitter-swift, 0 errors |
+| Flow simulation (free/paid, consent gate, gating, spoilers, search, index, perf) | ✅ `simulate_flows.py` passes |
+| Legal version ↔ document effective dates | ✅ checked by `validate_content.py` |
+| Swift syntax (all 20 files) | ✅ parsed with tree-sitter-swift, 0 errors |
 | Swift type-check / compile | ⚠️ **Not run** — needs Xcode 26 on macOS |
 | Unit tests | ⚠️ Written (Swift Testing), **not executed** |
 | Simulator / device flows, performance, VoiceOver pass | ⚠️ **Not done** — do this before submitting |

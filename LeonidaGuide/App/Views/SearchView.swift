@@ -24,7 +24,7 @@ struct SearchView: View {
                             .foregroundStyle(.secondary)
                         ForEach(results) { tip in
                             TipLink(tip: tip) {
-                                TipRow(tip: tip, tint: Theme.tint(named: content.category(for: tip)?.tint ?? ""))
+                                TipRow(tip: tip, tint: Theme.tint(named: content.category(for: tip)?.tint ?? ""), section: content.sectionNumber(of: tip))
                             }
                         }
                     }

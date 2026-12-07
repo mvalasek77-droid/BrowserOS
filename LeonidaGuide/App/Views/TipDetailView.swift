@@ -27,6 +27,7 @@ struct TipDetailView: View {
 
                 confidenceCard
                 sourcesCard
+                relatedChecklists
                 nextTip
             }
             .padding(.horizontal)
@@ -62,6 +63,9 @@ struct TipDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if let category {
+                Eyebrow(text: "Chapter \(content.chapterNumber(of: category)) · Section \(content.sectionNumber(of: tip))", color: tint)
+            }
             Text(tip.title)
                 .font(.largeTitle.weight(.bold))
                 .fixedSize(horizontal: false, vertical: true)
@@ -95,6 +99,13 @@ struct TipDetailView: View {
                 .font(.title3.weight(.medium))
                 .foregroundStyle(.secondary)
 
+            if tip.hiddenGem {
+                GuideCallout(kind: .secret, text: "Most players miss this one.")
+            }
+            if tip.category == "missables" {
+                GuideCallout(kind: .caution, text: "This can be missed for good. Check it before the chapter's point of no return.")
+            }
+
             if let input = tip.input {
                 inputCard(input)
             }
@@ -107,14 +118,7 @@ struct TipDetailView: View {
             }
 
             if let pro = tip.proTip {
-                GlassCard(tint: tint) {
-                    Label {
-                        Text(pro).font(.callout.weight(.medium))
-                    } icon: {
-                        Image(systemName: "lightbulb.max.fill").foregroundStyle(tint)
-                    }
-                }
-                .accessibilityLabel("Pro tip: \(pro)")
+                GuideCallout(kind: .strategy, text: pro)
             }
         }
         .textSelection(.enabled)
@@ -190,11 +194,42 @@ struct TipDetailView: View {
         }
     }
 
+    /// Checklists that reference this tip — the cross-references printed
+    /// guides put in the margin.
+    @ViewBuilder private var relatedChecklists: some View {
+        let lists = content.checklists.filter { list in list.items.contains { $0.tip == tip.id } }
+        if !lists.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionHeader(title: "On your checklists")
+                ForEach(lists) { list in
+                    ChecklistLink(checklist: list) {
+                        GlassCard(interactive: true) {
+                            HStack(spacing: 12) {
+                                Image(systemName: list.symbol)
+                                    .foregroundStyle(Theme.tint(named: list.tint))
+                                    .accessibilityHidden(true)
+                                Text(list.title)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.primary)
+                                Spacer(minLength: 0)
+                                Text("\(progress.checkedCount(in: list))/\(list.items.count)")
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @ViewBuilder private var nextTip: some View {
         if let category, let next = followingTip(in: category) {
             VStack(alignment: .leading, spacing: 8) {
                 SectionHeader(title: "Up next")
-                TipLink(tip: next) { TipRow(tip: next, tint: tint) }
+                TipLink(tip: next) {
+                    TipRow(tip: next, tint: tint, section: content.sectionNumber(of: next))
+                }
             }
         }
     }

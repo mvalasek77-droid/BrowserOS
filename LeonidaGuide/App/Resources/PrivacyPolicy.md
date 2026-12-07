@@ -6,7 +6,8 @@ This policy explains how the Leonida Field Guide app (the "App") handles informa
 
 ## What the App stores, and where
 
-- **Reading progress, saved tips, and preferences** (spoiler setting, controller layout) are stored only on your device, in the App's local storage. They never leave your device and are removed when you delete the App.
+- **Reading progress, saved tips, checklist ticks, and preferences** (spoiler setting, controller layout) are stored only on your device, in the App's local storage. They never leave your device and are removed when you delete the App.
+- **Your acceptance of these documents.** When you tick "I agree" during setup, the App stores the version date of the Terms and this Policy you accepted, on your device only, so it can ask again if they change.
 - **Guide content** is bundled inside the App. The App does not download content or contact our servers.
 
 ## What the App does not do
@@ -30,7 +31,7 @@ The App is not directed to children under 13 and doesn't knowingly collect infor
 
 ## Your rights
 
-Because the App doesn't collect personal data, there is no personal data held by us to access, correct, export, or delete. You can clear everything the App stores locally with Settings › Reset reading progress, or by deleting the App.
+Because the App doesn't collect personal data, there is no personal data held by us to access, correct, export, or delete. You can clear your reading progress, bookmarks and checklist ticks with Settings › Reset reading progress, or remove everything by deleting the App.
 
 ## Changes
 

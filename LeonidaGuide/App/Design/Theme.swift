@@ -161,3 +161,133 @@ struct ProgressRing: View {
         .accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))
     }
 }
+
+// MARK: - Guidebook typography
+//
+// The small, letter-spaced "eyebrow" and the big chapter numeral are what make
+// a printed strategy guide feel like a book rather than a feed.
+
+struct Eyebrow: View {
+    let text: String
+    var color: Color = .secondary
+
+    var body: some View {
+        Text(text.uppercased())
+            .font(.caption.weight(.bold))
+            .tracking(1.2)
+            .foregroundStyle(color)
+    }
+}
+
+/// Two-digit chapter numeral ("07") set in a rounded monospaced face.
+struct ChapterNumeral: View {
+    let number: Int
+    var tint: Color = .accentColor
+    var size: CGFloat = 34
+
+    var body: some View {
+        Text(number, format: .number.precision(.integerLength(2)))
+            .font(.system(size: size, weight: .heavy, design: .rounded).monospacedDigit())
+            .foregroundStyle(tint.gradient)
+            .accessibilityLabel("Chapter \(number)")
+    }
+}
+
+// MARK: - Callouts
+
+/// The boxed asides found in printed guides: strategy notes, secrets and
+/// warnings about things that can be missed for good.
+struct GuideCallout: View {
+    enum Kind {
+        case strategy, secret, caution
+
+        var label: String {
+            switch self {
+            case .strategy: "Strategy"
+            case .secret: "Secret"
+            case .caution: "Caution"
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .strategy: "lightbulb.max.fill"
+            case .secret: "diamond.fill"
+            case .caution: "exclamationmark.triangle.fill"
+            }
+        }
+
+        var tint: Color {
+            switch self {
+            case .strategy: .teal
+            case .secret: .pink
+            case .caution: .orange
+            }
+        }
+    }
+
+    let kind: Kind
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: kind.symbol)
+                .font(.title3)
+                .foregroundStyle(kind.tint)
+                .frame(width: 26)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Eyebrow(text: kind.label, color: kind.tint)
+                Text(text)
+                    .font(.callout.weight(.medium))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(Theme.spacing)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .leading) {
+            // Coloured spine down the left edge, like a printed sidebar.
+            UnevenRoundedRectangle(topLeadingRadius: Theme.smallCornerRadius, bottomLeadingRadius: Theme.smallCornerRadius)
+                .fill(kind.tint)
+                .frame(width: 4)
+        }
+        .glassEffect(.regular.tint(kind.tint.opacity(0.14)), in: .rect(cornerRadius: Theme.smallCornerRadius))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(kind.label): \(text)")
+    }
+}
+
+// MARK: - Stat strip
+
+/// A row of figures ("25 chapters · 286 sections"), used on the cover and on
+/// chapter openers.
+struct StatStrip: View {
+    struct Item: Identifiable {
+        let value: Int
+        let label: String
+        var id: String { label }
+    }
+
+    let items: [Item]
+    var tint: Color = .accentColor
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(items) { item in
+                VStack(spacing: 2) {
+                    Text(item.value, format: .number)
+                        .font(.title3.weight(.bold).monospacedDigit())
+                        .foregroundStyle(tint)
+                        .contentTransition(.numericText(value: Double(item.value)))
+                    Text(item.label)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}

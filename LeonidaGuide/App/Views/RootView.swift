@@ -9,7 +9,9 @@ struct RootView: View {
             if let content = library.content {
                 MainTabs(content: content)
                     .fullScreenCover(isPresented: onboardingBinding) {
-                        OnboardingView()
+                        // Returning users only see the consent step when the
+                        // legal documents changed.
+                        OnboardingView(startAtConsent: progress.hasCompletedOnboarding)
                     }
             } else {
                 ContentUnavailableView(
@@ -24,8 +26,10 @@ struct RootView: View {
 
     private var onboardingBinding: Binding<Bool> {
         Binding(
-            get: { !progress.hasCompletedOnboarding },
-            set: { presented in if !presented { progress.hasCompletedOnboarding = true } }
+            get: { !progress.hasCompletedOnboarding || !progress.hasAccepted(legalVersion: AppInfo.legalVersion) },
+            // Dismissal only happens from the consent button, which records
+            // acceptance first; nothing to do here.
+            set: { _ in }
         )
     }
 }
@@ -33,19 +37,22 @@ struct RootView: View {
 private struct MainTabs: View {
     let content: GuideContent
 
-    enum TabID: Hashable { case guide, saved, settings, search }
-    @State private var selection: TabID = .guide
+    enum TabID: Hashable { case home, guidebook, checklists, saved, search }
+    @State private var selection: TabID = .home
 
     var body: some View {
         TabView(selection: $selection) {
-            Tab("Guide", systemImage: "book.pages.fill", value: TabID.guide) {
+            Tab("Home", systemImage: "house.fill", value: TabID.home) {
                 HomeView(content: content)
+            }
+            Tab("Guidebook", systemImage: "book.closed.fill", value: TabID.guidebook) {
+                GuidebookView(content: content)
+            }
+            Tab("Checklists", systemImage: "checklist", value: TabID.checklists) {
+                ChecklistsView(content: content)
             }
             Tab("Saved", systemImage: "bookmark.fill", value: TabID.saved) {
                 SavedView(content: content)
-            }
-            Tab("Settings", systemImage: "gearshape.fill", value: TabID.settings) {
-                SettingsView(content: content)
             }
             Tab("Search", systemImage: "magnifyingglass", value: TabID.search, role: .search) {
                 SearchView(content: content)

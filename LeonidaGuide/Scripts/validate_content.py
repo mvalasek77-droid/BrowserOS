@@ -103,6 +103,49 @@ def main() -> int:
         if free_per_cat[cid] < 1:
             err(f"category {cid} has no free preview tip")
 
+    # Guidebook structure: every category sits in exactly one part, and the
+    # category array is in book order (the app numbers chapters from it).
+    parts = data.get("parts", [])
+    if not parts:
+        err("missing parts (table of contents)")
+    flat: list[str] = []
+    for part in parts:
+        for k in ("id", "numeral", "title", "subtitle", "categories"):
+            if not part.get(k):
+                err(f"part {part.get('id')} missing {k}")
+        flat.extend(part.get("categories", []))
+    if sorted(flat) != sorted(cat_ids) or len(flat) != len(set(flat)):
+        err("every category must appear in exactly one part")
+    elif flat != cat_ids:
+        err("categories array must follow part order")
+
+    checklists = data.get("checklists", [])
+    seen_cl: set[str] = set()
+    seen_items: set[str] = set()
+    for cl in checklists:
+        cid = cl.get("id", "<no id>")
+        if not ID_RE.match(cid) or cid in seen_cl:
+            err(f"checklist id invalid or duplicate: {cid}")
+        seen_cl.add(cid)
+        for k in ("title", "subtitle", "symbol", "tint", "items"):
+            if not cl.get(k):
+                err(f"checklist {cid} missing {k}")
+        if cl.get("tint") not in TINTS:
+            err(f"checklist {cid} has unknown tint {cl.get('tint')}")
+        for item in cl.get("items", []):
+            iid = item.get("id", "")
+            if not ID_RE.match(iid) or iid in seen_items:
+                err(f"checklist item id invalid or duplicate: {iid}")
+            seen_items.add(iid)
+            if not item.get("text", "").strip():
+                err(f"checklist item {iid} has no text")
+            if "tip" in item and item["tip"] not in tip_ids:
+                err(f"checklist item {iid} links to unknown tip {item['tip']}")
+        if BANNED.search(json.dumps(cl)):
+            err(f"checklist {cid} contains content outside App Store guideline 1.1")
+    if checklists and not any(cl.get("isFree") for cl in checklists):
+        err("at least one checklist must be free")
+
     unused = set(sources) - used_sources
     if unused:
         err(f"unused sources: {sorted(unused)}")
@@ -119,13 +162,31 @@ def main() -> int:
             else:
                 print(f"WARN {msg} (fill in before submitting; --release makes this fatal)")
 
+    # The in-app consent version must match the documents' effective date, so
+    # a doc update can't ship without re-prompting users (or vice versa).
+    from datetime import datetime
+    swift = (ROOT / "App" / "Views" / "LegalDocumentView.swift").read_text(encoding="utf-8")
+    m = re.search(r'legalVersion\s*=\s*"(\d{4}-\d{2}-\d{2})"', swift)
+    if not m:
+        err("AppInfo.legalVersion not found in LegalDocumentView.swift")
+    else:
+        for doc in ("TermsOfUse.md", "PrivacyPolicy.md"):
+            text = (ROOT / "App" / "Resources" / doc).read_text(encoding="utf-8")
+            eff = re.search(r"Effective ([A-Z][a-z]+ \d{1,2}, \d{4})", text)
+            if not eff:
+                err(f"{doc} effective date unreadable")
+            elif datetime.strptime(eff.group(1), "%B %d, %Y").strftime("%Y-%m-%d") != m.group(1):
+                err(f"{doc} effective date {eff.group(1)} != AppInfo.legalVersion {m.group(1)}")
+
     total = len(data["tips"])
     free = sum(1 for t in data["tips"] if t.get("isFree"))
     if errors:
         print("FAIL")
         print("\n".join(f"  - {e}" for e in errors))
         return 1
-    print(f"OK  {total} tips · {free} free · {len(cat_ids)} categories · {len(sources)} sources")
+    items = sum(len(cl.get("items", [])) for cl in checklists)
+    print(f"OK  {total} tips · {free} free · {len(parts)} parts · {len(cat_ids)} chapters · "
+          f"{len(checklists)} checklists ({items} items) · {len(sources)} sources")
     return 0
 
 

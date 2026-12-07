@@ -70,6 +70,53 @@ struct ProgressStoreTests {
         #expect(store.showSpoilers)
     }
 
+    @Test func checklistTicksToggleCountAndPersist() throws {
+        let list = try #require(content.checklists.first)
+        let item = try #require(list.items.first)
+        let store = ProgressStore(defaults: defaults)
+        #expect(store.progress(of: list) == 0)
+
+        store.toggleChecked(item)
+        #expect(store.isChecked(item))
+        #expect(store.checkedCount(in: list) == 1)
+        #expect(store.progress(of: list) == 1 / Double(list.items.count))
+
+        let reloaded = ProgressStore(defaults: defaults)
+        #expect(reloaded.isChecked(item))
+
+        store.toggleChecked(item)
+        #expect(!store.isChecked(item))
+    }
+
+    @Test func untickAllOnlyAffectsThatChecklist() throws {
+        #expect(content.checklists.count >= 2)
+        let first = content.checklists[0], second = content.checklists[1]
+        let store = ProgressStore(defaults: defaults)
+        for item in first.items + second.items { store.toggleChecked(item) }
+        store.uncheckAll(in: first)
+        #expect(store.checkedCount(in: first) == 0)
+        #expect(store.checkedCount(in: second) == second.items.count)
+        #expect(store.progress(of: second) == 1)
+    }
+
+    @Test func legalAcceptanceIsVersionedAndSurvivesReset() throws {
+        let tip = try #require(content.tips.first)
+        let item = try #require(content.checklists.first?.items.first)
+        let store = ProgressStore(defaults: defaults)
+        #expect(!store.hasAccepted(legalVersion: AppInfo.legalVersion))
+
+        store.acceptLegal(version: AppInfo.legalVersion)
+        #expect(store.hasAccepted(legalVersion: AppInfo.legalVersion))
+        #expect(!store.hasAccepted(legalVersion: "2099-01-01"), "a newer version must re-prompt")
+        #expect(ProgressStore(defaults: defaults).hasAccepted(legalVersion: AppInfo.legalVersion))
+
+        store.markRead(tip)
+        store.toggleChecked(item)
+        store.resetProgress()
+        #expect(store.checkedItemIDs.isEmpty)
+        #expect(store.hasAccepted(legalVersion: AppInfo.legalVersion), "reset must not revoke consent")
+    }
+
     @Test func markdownParserHandlesLegalDocs() {
         let blocks = MarkdownBlock.parse("# Title\n\nPara one\ncontinues.\n\n## Section\n- bullet")
         #expect(blocks == [.heading("Title"), .paragraph("Para one continues."), .subheading("Section"), .bullet("bullet")])

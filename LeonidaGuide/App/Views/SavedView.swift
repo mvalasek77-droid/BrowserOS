@@ -20,7 +20,7 @@ struct SavedView: View {
                         LazyVStack(spacing: 12) {
                             ForEach(saved) { tip in
                                 TipLink(tip: tip) {
-                                    TipRow(tip: tip, tint: Theme.tint(named: content.category(for: tip)?.tint ?? ""))
+                                    TipRow(tip: tip, tint: Theme.tint(named: content.category(for: tip)?.tint ?? ""), section: content.sectionNumber(of: tip))
                                 }
                                 .contextMenu {
                                     Button("Remove from Saved", systemImage: "bookmark.slash", role: .destructive) {

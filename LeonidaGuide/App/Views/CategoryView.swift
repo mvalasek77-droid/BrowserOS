@@ -42,7 +42,9 @@ struct CategoryView: View {
                 } else {
                     LazyVStack(spacing: 12) {
                         ForEach(tips) { tip in
-                            TipLink(tip: tip) { TipRow(tip: tip, tint: tint) }
+                            TipLink(tip: tip) {
+                                TipRow(tip: tip, tint: tint, section: content.sectionNumber(of: tip))
+                            }
                                 .transition(.blurReplace)
                         }
                     }
@@ -58,27 +60,52 @@ struct CategoryView: View {
         .sensoryFeedback(.selection, trigger: filter)
     }
 
+    private var part: GuidePart? {
+        content.parts.first { $0.categories.contains(category.id) }
+    }
+
+    /// Chapter opener: part and chapter number, title block, figures and
+    /// reading progress — the first page of a chapter in a printed guide.
     private var header: some View {
         let all = content.tips(in: category)
         let value = progress.progress(of: all)
-        return HStack(spacing: 14) {
-            Image(systemName: category.symbol)
-                .font(.largeTitle)
-                .foregroundStyle(tint)
-                .symbolRenderingMode(.hierarchical)
-                .frame(width: 56, height: 56)
-                .glassEffect(.regular.tint(tint.opacity(0.2)), in: .circle)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(category.subtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+        let readCount = all.filter { progress.isRead($0) }.count
+        return GlassCard(tint: tint) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        if let part {
+                            Eyebrow(text: "Part \(part.numeral) · \(part.title)")
+                        }
+                        Eyebrow(text: "Chapter", color: tint)
+                    }
+                    Spacer()
+                    ChapterNumeral(number: content.chapterNumber(of: category), tint: tint, size: 44)
+                }
+                HStack(spacing: 12) {
+                    Image(systemName: category.symbol)
+                        .font(.title)
+                        .foregroundStyle(tint)
+                        .symbolRenderingMode(.hierarchical)
+                        .frame(width: 48, height: 48)
+                        .glassEffect(.regular.tint(tint.opacity(0.2)), in: .circle)
+                        .accessibilityHidden(true)
+                    Text(category.subtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Divider()
+                StatStrip(items: [
+                    .init(value: all.count, label: "Sections"),
+                    .init(value: all.filter(\.hiddenGem).count, label: "Secrets"),
+                    .init(value: all.filter(\.isFree).count, label: "Free"),
+                    .init(value: readCount, label: "Read")
+                ], tint: tint)
                 ProgressView(value: value)
                     .tint(tint)
                     .accessibilityLabel("\(category.title) progress")
-                Text("\(all.filter { progress.isRead($0) }.count) of \(all.count) read")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .accessibilityValue("\(readCount) of \(all.count) read")
             }
         }
     }
