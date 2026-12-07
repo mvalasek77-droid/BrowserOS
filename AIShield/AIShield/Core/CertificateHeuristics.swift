@@ -85,7 +85,7 @@ enum CertificateHeuristics {
                     id: "\(checkID).rejected.\(obs.host)",
                     category: .network,
                     title: "Fake certificate presented for \(obs.host)",
-                    detail: "iOS rejected the certificate offered for \(obs.host)\(obs.error.map { ": \($0)" } ?? ""). Major sites always have valid certificates, so something on this network is impersonating them.",
+                    detail: "iOS rejected the certificate offered for \(obs.host)\(obs.error.map { ": \($0.hasSuffix(".") ? String($0.dropLast()) : $0)" } ?? ""). Major sites always have valid certificates, so something on this network is impersonating them.",
                     severity: .critical,
                     recommendation: "Disconnect from this network now. Never tap \"Continue\" or \"Trust\" on certificate warnings.",
                     aiContext: "Automated MITM tools offer forged certificates and hope the user accepts the warning."
