@@ -1,0 +1,78 @@
+import Foundation
+
+/// The user's answer to "Are you using a VPN?".
+enum VPNAnswer: String, Codable, CaseIterable, Sendable {
+    /// A VPN the user installed and trusts.
+    case mine
+    /// The user isn't using a VPN, or doesn't recognize the one that's on.
+    case notMine
+    case notSure
+}
+
+/// VPNs legitimately do some things that look like attacks from inside the phone, mostly
+/// around DNS: ExpressVPN, NordVPN, Mullvad, Proton and others send every DNS lookup to
+/// their own servers (even lookups addressed to 1.1.1.1) to prevent leaks, and many block
+/// ad or tracker domains. A VPN the user didn't install is itself a classic attack, so
+/// AI Shield asks rather than assuming either way.
+enum VPNContext {
+    static let tunnelID = "network.vpn"
+
+    /// Findings a trusted VPN can explain. Forged certificates, rewritten canaries and public
+    /// sites pointing at private addresses are never explained away: a VPN must not do those.
+    static let explainablePrefixes = ["network.dns.transit", "network.dns.blocked", "network.dns.nxdomain"]
+
+    static func isExplainable(_ f: Finding) -> Bool {
+        explainablePrefixes.contains { f.id.hasPrefix($0) }
+    }
+
+    static func tunnelDetected(_ findings: [Finding]) -> Bool {
+        findings.contains { $0.id == tunnelID }
+    }
+
+    /// Ask when the scan shows something a VPN could explain and nobody has answered yet.
+    static func shouldAsk(_ report: ScanReport) -> Bool {
+        report.vpnAnswer == nil && report.findings.contains { isExplainable($0) && $0.severity >= .warning }
+    }
+
+    static let expectedNote = " You told AI Shield you're using your own VPN. VPNs route DNS through their own servers (to stop leaks) and often block tracking sites, which is what this check saw."
+
+    static func apply(_ answer: VPNAnswer, to findings: [Finding]) -> [Finding] {
+        findings.map { f in
+            var g = f
+            switch answer {
+            case .mine:
+                if isExplainable(f) && f.severity >= .warning {
+                    g.severity = .info
+                    g.title = "Expected with your VPN: " + f.title.prefix(1).lowercased() + f.title.dropFirst()
+                    g.detail += expectedNote
+                    g.recommendation = "Nothing to do. If this still appears with your VPN turned off, scan again."
+                } else if f.id == tunnelID {
+                    g.detail += " You confirmed this VPN is one you installed."
+                }
+            case .notMine:
+                if f.id == tunnelID {
+                    g.severity = .warning
+                    g.title = "A VPN you don't recognize is on"
+                    g.detail = "Your traffic is going through a VPN you didn't set up. Whoever runs it can see where you go online and redirect your traffic. Unknown VPNs usually arrive with a configuration profile from a scam or a \"security\" app."
+                    g.recommendation = "Open Settings > VPN and turn it off, then Settings > General > VPN & Device Management and delete any profile or VPN you don't recognize. Scan again afterwards."
+                    g.aiContext = "Scam scripts talk victims into installing VPN profiles that route all traffic through the attacker."
+                }
+            case .notSure:
+                if f.id == tunnelID {
+                    g.recommendation = "Open Settings > VPN to see which VPN is on. If you don't recognize it, turn it off and delete it under Settings > General > VPN & Device Management."
+                }
+            }
+            return g
+        }
+    }
+}
+
+extension ScanReport {
+    /// The same report (same id and date) re-evaluated with the user's VPN answer.
+    func applyingVPNAnswer(_ answer: VPNAnswer) -> ScanReport {
+        var r = ScanReport(kind: kind, findings: VPNContext.apply(answer, to: findings), date: date)
+        r.id = id
+        r.vpnAnswer = answer
+        return r
+    }
+}

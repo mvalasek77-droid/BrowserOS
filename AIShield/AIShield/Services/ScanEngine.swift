@@ -61,11 +61,25 @@ final class ScanEngine: ObservableObject {
         if kind == .network, let previous {
             all += previous.findings(in: .device)
         }
-        let report = ScanReport(kind: kind, findings: all)
+        let report = VPNTrust.applyRemembered(to: ScanReport(kind: kind, findings: all))
         log.info("\(kind.rawValue, privacy: .public) finished: \(report.assessment.level.title, privacy: .public), \(report.assessment.criticalCount) critical, \(report.assessment.warningCount) warnings")
         withAnimation(.smooth(duration: 0.5)) { latest = report }
         history.add(report)
         await AlertService.shared.notifyIfNeeded(new: report, previous: previous)
+    }
+
+    /// Records the user's answer to "Are you using a VPN?" for the latest scan. The answer is
+    /// remembered for future scans only when a VPN tunnel was actually seen, so it attaches to
+    /// that VPN rather than excusing DNS interception on networks without one.
+    func answerVPNQuestion(_ answer: VPNAnswer) {
+        guard let report = latest else { return }
+        if VPNContext.tunnelDetected(report.findings), answer != .notSure {
+            VPNTrust.stored = answer
+        }
+        let updated = report.applyingVPNAnswer(answer)
+        withAnimation(.smooth(duration: 0.4)) { latest = updated }
+        history.replace(updated)
+        log.info("VPN answer \(answer.rawValue, privacy: .public) applied to latest scan")
     }
 
     /// Runs checks concurrently. Usable off the main actor (background refresh).

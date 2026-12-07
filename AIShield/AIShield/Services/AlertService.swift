@@ -31,7 +31,25 @@ final class AlertService: @unchecked Sendable {
 }
 
 enum AppSettings {
+    /// The user's remembered answer about the VPN that's on (a `VPNAnswer` raw value).
+    static let vpnAnswer = "vpnAnswer"
     static let alertsEnabled = "alertsEnabled"
     static let monitorNetworkChanges = "monitorNetworkChanges"
     static let backgroundScans = "backgroundScans"
+}
+
+
+/// Remembers whether the VPN the user runs is theirs, so they're asked once rather than on
+/// every scan. Applied only while a VPN tunnel is actually detected: with the VPN off, the
+/// same DNS behavior has no innocent explanation and is reported normally.
+enum VPNTrust {
+    static var stored: VPNAnswer? {
+        get { UserDefaults.standard.string(forKey: AppSettings.vpnAnswer).flatMap(VPNAnswer.init(rawValue:)) }
+        set { UserDefaults.standard.set(newValue?.rawValue, forKey: AppSettings.vpnAnswer) }
+    }
+
+    static func applyRemembered(to report: ScanReport) -> ScanReport {
+        guard let answer = stored, answer != .notSure, VPNContext.tunnelDetected(report.findings) else { return report }
+        return report.applyingVPNAnswer(answer)
+    }
 }

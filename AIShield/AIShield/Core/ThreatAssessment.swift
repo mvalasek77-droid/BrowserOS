@@ -65,6 +65,8 @@ struct ScanReport: Identifiable, Codable, Hashable {
     var kind: Kind
     var findings: [Finding]
     var assessment: ThreatAssessment
+    /// The user's answer to "Are you using a VPN?", when they were asked about this scan.
+    var vpnAnswer: VPNAnswer? = nil
 
     enum Kind: String, Codable {
         case full = "Full scan"

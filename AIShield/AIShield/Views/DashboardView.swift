@@ -24,6 +24,10 @@ struct DashboardView: View {
                     VStack(spacing: Metrics.spacing + 4) {
                         hero
                         if let report = engine.latest, !engine.isScanning {
+                            if VPNContext.shouldAsk(report) {
+                                VPNQuestionCard(report: report)
+                                    .transition(.opacity.combined(with: .move(edge: .top)))
+                            }
                             ScanSummaryCard(report: report)
                                 .id(report.id)
                                 .transition(.opacity.combined(with: .move(edge: .top)))

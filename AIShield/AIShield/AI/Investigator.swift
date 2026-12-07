@@ -240,8 +240,17 @@ final class Investigator: ObservableObject {
             <case>
             \(findings)
             </case>
-            Determine whether this phone or its network is actually under attack, or whether there's an innocent explanation (captive portal, work device, the user's own VPN). Re-run checks or look at history as needed, then report. In the report, the VERDICT line means: Likely scam = active attack, Suspicious = needs attention, Likely safe = no attack.
+            \(vpnNote(report.vpnAnswer))Determine whether this phone or its network is actually under attack, or whether there's an innocent explanation (captive portal, work device, the user's own VPN). Re-run checks or look at history as needed, then report. In the report, the VERDICT line means: Likely scam = active attack, Suspicious = needs attention, Likely safe = no attack.
             """
+        }
+    }
+
+    nonisolated static func vpnNote(_ answer: VPNAnswer?) -> String {
+        switch answer {
+        case .mine?: return "The user says the VPN on this phone is one they installed; DNS routed through a VPN's own servers is expected, but forged certificates or redirected sites are not.\n"
+        case .notMine?: return "The user says they are NOT using a VPN they recognize. Treat any VPN tunnel as a possible attacker-installed profile.\n"
+        case .notSure?: return "The user isn't sure whether they use a VPN.\n"
+        case nil: return ""
         }
     }
 
