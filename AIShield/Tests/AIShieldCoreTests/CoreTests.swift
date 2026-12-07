@@ -468,6 +468,28 @@ final class DNSWireTests: XCTestCase {
         XCTAssertEqual(DNSIntegrityEvaluator.evaluateTransit([.noResponse, .noResponse])?.severity, .info)
     }
 
+    /// Regression: with no VPN, a home router or ISP that answers DNS itself (honestly) was
+    /// reported as "DNS requests are being intercepted". It's context, not an attack.
+    func testHonestInterceptionIsInformational() {
+        let f = DNSIntegrityEvaluator.evaluate(canaries: ["dns.google": ["8.8.8.8"]], observations: [],
+                                               nxProbeHost: "x.com", nxProbeAnswers: [],
+                                               transit: [.answered(rcode: 0, texts: ["dnsmasq-2.89"])])
+        let transit = f.first { $0.id == "network.dns.transit" }
+        XCTAssertEqual(transit?.severity, .info)
+        XCTAssertEqual(transit?.title, "This network answers DNS itself")
+        XCTAssertTrue(transit?.detail.contains("dnsmasq-2.89") == true)
+        XCTAssertEqual(ThreatAssessment.assess(f).level, .secure)
+    }
+
+    /// Interception together with a lying resolver stays a warning (and the lie is reported).
+    func testInterceptionWithTamperingStaysAWarning() {
+        let f = DNSIntegrityEvaluator.evaluate(canaries: [:], observations: [], nxProbeHost: "zz.com",
+                                               nxProbeAnswers: ["93.1.1.1"],
+                                               transit: [.answered(rcode: 0, texts: ["evil"])])
+        XCTAssertEqual(f.first { $0.id == "network.dns.transit" }?.severity, .warning)
+        XCTAssertEqual(f.first { $0.id == "network.dns.nxdomain" }?.severity, .warning)
+    }
+
     func testTransitInterceptionDoesNotHidePassForOtherDNSChecks() {
         let f = DNSIntegrityEvaluator.evaluate(canaries: [:], observations: [], nxProbeHost: "x.com", nxProbeAnswers: [],
                                                transit: [.noResponse])
@@ -574,5 +596,39 @@ final class VPNContextTests: XCTestCase {
         json.removeValue(forKey: "vpnAnswer")
         let decoded = try JSONDecoder().decode(ScanReport.self, from: JSONSerialization.data(withJSONObject: json))
         XCTAssertNil(decoded.vpnAnswer)
+    }
+}
+
+/// Regression: ExpressVPN wasn't detected as a VPN (the app asked "Are you using a VPN?"
+/// instead of "Is this VPN yours?"), so the user's answer couldn't be remembered.
+final class VPNInterfaceDetectorTests: XCTestCase {
+    func testExpressVPNStyleTunnelIsDetected() {
+        let interfaces = [
+            InterfaceRecord(name: "en0", isUp: true, addresses: ["192.168.1.20", "fe80::1%en0"]),
+            InterfaceRecord(name: "utun0", isUp: true, addresses: ["fe80::a1b2%utun0"]),   // iOS system tunnel
+            InterfaceRecord(name: "utun1", isUp: true, addresses: ["fe80::c3d4%utun1"]),   // iOS system tunnel
+            InterfaceRecord(name: "utun4", isUp: true, addresses: ["10.123.0.5"]),          // the VPN
+        ]
+        XCTAssertEqual(VPNInterfaceDetector.activeTunnels(interfaces), ["utun4"])
+    }
+
+    func testSystemTunnelsAloneAreNotAVPN() {
+        let interfaces = (0..<4).map { InterfaceRecord(name: "utun\($0)", isUp: true, addresses: ["fe80::\($0 + 1)%utun\($0)"]) }
+        XCTAssertTrue(VPNInterfaceDetector.activeTunnels(interfaces).isEmpty)
+    }
+
+    func testDownTunnelIsIgnoredAndIPv6VPNCounts() {
+        XCTAssertTrue(VPNInterfaceDetector.activeTunnels([InterfaceRecord(name: "utun3", isUp: false, addresses: ["10.0.0.2"])]).isEmpty)
+        XCTAssertEqual(VPNInterfaceDetector.activeTunnels([InterfaceRecord(name: "utun5", isUp: true, addresses: ["fd00:1234::2"])]), ["utun5"])
+        // Wi-Fi Calling's ipsec tunnel must not count as a VPN.
+        XCTAssertTrue(VPNInterfaceDetector.activeTunnels([InterfaceRecord(name: "ipsec0", isUp: true, addresses: ["2607:fb90::7"])]).isEmpty)
+    }
+
+    func testRoutableAddresses() {
+        XCTAssertTrue(VPNInterfaceDetector.isRoutable("10.8.0.1"))
+        XCTAssertFalse(VPNInterfaceDetector.isRoutable("169.254.10.1"))
+        XCTAssertFalse(VPNInterfaceDetector.isRoutable("fe80::1%utun0"))
+        XCTAssertFalse(VPNInterfaceDetector.isRoutable("::"))
+        XCTAssertTrue(VPNInterfaceDetector.isRoutable("2001:db8::5"))
     }
 }

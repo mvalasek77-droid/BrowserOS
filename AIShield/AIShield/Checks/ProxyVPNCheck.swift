@@ -1,5 +1,6 @@
 import Foundation
 import CFNetwork
+import Darwin
 
 /// Reads the system proxy configuration. A global HTTP proxy or PAC file is how a
 /// malicious configuration profile silently routes all traffic through an attacker.
@@ -43,9 +44,14 @@ struct ProxyVPNCheck: SecurityCheck {
                 recommendation: "Remove it in Settings > Wi-Fi > ⓘ > Configure Proxy unless your organization set it up."))
         }
 
+        // Two independent signals: interfaces listed in the proxy configuration (older VPN
+        // types), and tunnel interfaces holding a routable address (NetworkExtension VPNs
+        // such as ExpressVPN, which may not appear in the proxy configuration at all).
         let scoped = (settings["__SCOPED__"] as? [String: Any])?.keys.map { $0 } ?? []
         let tunnelPrefixes = ["utun", "tun", "tap", "ppp", "ipsec"]
-        let tunnels = scoped.filter { name in tunnelPrefixes.contains { name.hasPrefix($0) } }
+        let scopedTunnels = scoped.filter { name in tunnelPrefixes.contains { name.hasPrefix($0) } }
+        let interfaceTunnels = VPNInterfaceDetector.activeTunnels(Self.interfaces())
+        let tunnels = Array(Set(scopedTunnels + interfaceTunnels))
         if !tunnels.isEmpty {
             findings.append(Finding(
                 id: "network.vpn", category: .network,
@@ -62,5 +68,34 @@ struct ProxyVPNCheck: SecurityCheck {
                                     severity: .pass))
         }
         return findings
+    }
+
+    /// The device's interfaces with their addresses, via getifaddrs().
+    static func interfaces() -> [InterfaceRecord] {
+        var head: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&head) == 0, let first = head else { return [] }
+        defer { freeifaddrs(first) }
+
+        var byName: [String: InterfaceRecord] = [:]
+        var cursor: UnsafeMutablePointer<ifaddrs>? = first
+        while let entry = cursor {
+            let name = String(cString: entry.pointee.ifa_name)
+            let flags = Int32(entry.pointee.ifa_flags)
+            var record = byName[name] ?? InterfaceRecord(
+                name: name, isUp: (flags & IFF_UP) != 0 && (flags & IFF_RUNNING) != 0, addresses: [])
+            if let sa = entry.pointee.ifa_addr {
+                let family = Int32(sa.pointee.sa_family)
+                if family == AF_INET || family == AF_INET6 {
+                    var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+                    let length = socklen_t(family == AF_INET ? MemoryLayout<sockaddr_in>.size : MemoryLayout<sockaddr_in6>.size)
+                    if getnameinfo(sa, length, &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0 {
+                        record.addresses.append(String(cString: host))
+                    }
+                }
+            }
+            byName[name] = record
+            cursor = entry.pointee.ifa_next
+        }
+        return Array(byName.values)
     }
 }

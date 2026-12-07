@@ -87,6 +87,17 @@ enum DNSIntegrityEvaluator {
             ))
         }
 
+        // Someone else answering DNS is a capability, not proof of misuse. If every answer we
+        // could verify was honest (no rewritten canaries, no private addresses, no invented or
+        // blocked names), report it as context instead of a warning. HTTPS checks still catch a
+        // resolver that lies only about specific sites, because a redirected site can't present
+        // a valid certificate.
+        let transitID = "\(checkID).transit"
+        let otherProblems = findings.contains { $0.id != transitID && $0.severity >= .warning }
+        if !otherProblems, let i = findings.firstIndex(where: { $0.id == transitID && $0.severity == .warning }) {
+            findings[i] = honestInterception(findings[i])
+        }
+
         if !findings.contains(where: { $0.severity >= .warning }) {
             let transitClean = !transit.isEmpty && !findings.contains(where: { $0.id == "\(checkID).transit" })
             let transitNote = transitClean ? " Direct lookups reach the real resolver without being intercepted." : ""
@@ -136,5 +147,17 @@ enum DNSIntegrityEvaluator {
         let head = hex[0..<bestStart].joined(separator: ":")
         let tail = hex[(bestStart + bestLen)...].joined(separator: ":")
         return head + "::" + tail
+    }
+
+    /// The interception finding when every DNS answer checked out.
+    static func honestInterception(_ f: Finding) -> Finding {
+        let reply = f.detail.range(of: #"\(\"[^"]*\"\)"#, options: .regularExpression).map { String(f.detail[$0]) } ?? ""
+        var g = f
+        g.severity = .info
+        g.title = "This network answers DNS itself"
+        g.detail = "Lookups AI Shield sent to Cloudflare (1.1.1.1) were answered by a different server\(reply.isEmpty ? "" : " \(reply)"). Your Wi-Fi router, internet provider or VPN is handling DNS on its own, which many do on purpose (parental controls, ad blocking, or the provider's own DNS service). Every answer AI Shield checked was correct, so there's no sign it's being misused."
+        g.recommendation = "Nothing urgent. On your home Wi-Fi, this is usually a router or provider setting (look for DNS, parental controls or security filtering in the router's app). On public Wi-Fi, prefer cellular data for banking. If you use a VPN, turning it off and scanning again shows whether it's the cause."
+        g.aiContext = "A resolver that answers honestly today could lie tomorrow; HTTPS certificate checks are what stop a lying resolver from impersonating real sites."
+        return g
     }
 }
