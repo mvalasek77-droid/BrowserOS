@@ -14,6 +14,8 @@ How to try it:
 
 Subscriptions (Ultra and Max, one group, monthly, with free trials) unlock extra checks: a full banking-site certificate sweep, DNS Deep Dive, a password breach check, watched sites and a full audit. They also let the user add their own API key for cloud AI investigations. The free plan is fully functional with on-device Apple Intelligence.
 
+If the paywall shows Apple's "Subscription Unavailable" screen, the products aren't live in that storefront or sandbox yet. The sheet still has a Close button, and the rest of the app works on the free plan. The two subscriptions are submitted with this version.
+
 Cloud AI (guideline 5.1.2): no personal data goes to a third-party AI unless the user adds their own API key for that provider and accepts a per-provider consent screen that names the provider and what will be sent. Requests go directly from the device to the provider under the user's own account. We operate no servers. Reviewers don't need an API key: the app works fully without one.
 
 Permissions:

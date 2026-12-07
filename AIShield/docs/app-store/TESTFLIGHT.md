@@ -1,0 +1,74 @@
+# TestFlight plan and checklist
+
+**Goal:** get AI Shield onto TestFlight. Real StoreKit purchases (free in TestFlight) and the AI investigator can then be tested on real devices, with no USB cable or Mac in the loop. You'll also find out early whether App Store processing rejects anything.
+
+**Who does what:** **You** = App Store Connect and Apple Developer website (needs your Apple ID). **DeepSeek** = the Mac: archive and upload. **Claude** = code and docs changes in the repo.
+
+---
+
+## Phase 0: Prerequisites (you, once)
+
+- [ ] **Apple Developer Program membership, paid ($99 a year).** A free personal team can install to your own phone but **cannot upload to TestFlight**. Check developer.apple.com → Account → Membership. The project's team ID is `UDM4W27W9V`, and it must be that paid team.
+- [ ] **Agreements:** App Store Connect → Business → accept the **Paid Apps** agreement and fill in tax and banking. Subscriptions can't be tested until this shows "Active".
+- [ ] **Bundle ID:** developer.apple.com → Identifiers → `com.aishield.app`, with **In-App Purchase** ticked. Automatic signing usually creates it. Just confirm it exists under the paid team.
+
+## Phase 1: App Store Connect setup (you)
+
+- [ ] **Create the app.** My Apps → + → New App: iOS, name "AI Shield" (if it's taken, try "AI Shield: Scam & Network"), primary language, bundle ID `com.aishield.app`, SKU `aishield-ios`.
+- [ ] **Subscriptions.** Monetization → Subscriptions → create a group "AI Shield Plans":
+  - `com.aishield.ultra.monthly`: Ultra, 1 month, $4.99, introductory offer free 1 week.
+  - `com.aishield.max.monthly`: Max, 1 month, $19.99, introductory offer free 3 days.
+  - Rank Max above Ultra in the group, so moving from Ultra to Max counts as an upgrade.
+  - Give each one a display name and a description. Their status needs to reach **"Ready to Submit"**, which is enough for TestFlight purchases. The review screenshot can wait until submission.
+- [ ] **TestFlight → Test Information:** a beta description, a feedback email (a support address, not your personal one) and the privacy policy URL. The URL is needed only for **external** testers.
+
+## Phase 2: Build and upload (DeepSeek, on the Mac)
+
+- [ ] Pull `claude/intelligent-sagan-e9xt98` (latest). `xcodegen generate`.
+- [ ] **Version numbers:** `MARKETING_VERSION` 1.0.0 is fine. **`CURRENT_PROJECT_VERSION` must go up with every upload** (1, 2, 3…), or the upload is rejected. Bump it in `project.yml`.
+- [ ] **Archive a Release build:**
+  ```
+  xcodebuild -project AIShield.xcodeproj -scheme AIShield -configuration Release \
+    -destination 'generic/platform=iOS' -archivePath build/AIShield.xcarchive \
+    -allowProvisioningUpdates archive
+  ```
+- [ ] **Upload:** Xcode → Window → Organizer → the archive → Distribute App → **App Store Connect** → Upload. Or on the command line, `xcodebuild -exportArchive` with an ExportOptions.plist (`method` = `app-store-connect`, `destination` = `upload`). Use your Apple ID signed into Xcode → Settings → Accounts. Never paste passwords or keys into chat.
+- [ ] Wait for the processing email (10 to 30 minutes). If it reports ITMS errors, send them to Claude word for word.
+
+**Already handled in the repo:** the 1024 px app icon (no transparency), the privacy manifest (UserDefaults reason CA92.1), `ITSAppUsesNonExemptEncryption` = NO (so no compliance question on each build), the Local Network wording, and the background task ID. Debug-only features (probe logging, `-UITestPlan`, `debug.forceTier`) are compiled out of Release builds.
+
+## Phase 3: Internal testing (you), with no Apple review needed
+
+- [ ] TestFlight → Internal Testing → create a group, add yourself (up to 100 people from your team), and enable the build.
+- [ ] Install the **TestFlight** app on the iPhone and accept the invite. **Delete the Xcode-installed copy first:** Debug and TestFlight builds share a bundle ID, and the debug build's settings would carry over.
+
+## Phase 4: What to test in TestFlight
+
+TestFlight purchases use the sandbox and **cost nothing**. Subscriptions renew fast (a monthly plan renews about daily, up to 6 times) so you can watch renewals and expiry.
+
+| # | Test | Expected |
+|---|---|---|
+| 1 | Fresh install: tutorial, then accept terms | "Accept & Continue" stays disabled until the box is ticked |
+| 2 | Scan Now, VPN off, home Wi-Fi | Green, "No attack detected" |
+| 3 | Scan Now, ExpressVPN on | "Is this VPN yours?" Answer "Mine": no repeat |
+| 4 | Message Check with the scam sample | Likely scam |
+| 5 | Settings → AI Investigator → Claude on Free | Paywall **with prices** (not "Unavailable") |
+| 6 | Start the Ultra trial | Purchase sheet says the 1-week trial is free; Ultra tests unlock right away |
+| 7 | DNS Deep Dive (Ultra) | Local Network prompt once, then a verdict |
+| 8 | Password breach check: try "password123" | Says it's been seen in breaches many times |
+| 9 | Upgrade Ultra → Max | Max unlocks; Watched sites and Full audit appear |
+| 10 | Delete the app, reinstall, Restore Purchases | Plan comes back |
+| 11 | Let the subscription lapse, or cancel it in Settings → Apple ID → Subscriptions | Back to Free; a cloud AI choice falls back to Apple Intelligence with a "subscription ended" note |
+| 12 | Add your Anthropic key (**with a spending limit set in the Anthropic Console**) and investigate the scam sample | Report with a verdict; cost shows in the Console, cents per run |
+| 13 | Leave it overnight with notifications on | Background scan ran (History shows it); no false alerts |
+
+Report anything odd with a screenshot, using TestFlight's own screenshot feedback (take a screenshot, then Share Beta Feedback).
+
+## Phase 5: External testing (optional, later)
+
+- [ ] Publish the privacy policy (docs/app-store/PRIVACY_POLICY.md) at a public URL and put it in Test Information.
+- [ ] Create an external group, add up to 10,000 people by email or public link, and submit the build for **Beta App Review** (usually under a day). Paste the App Review notes from APP_REVIEW_NOTES.md.
+
+## Then: App Store submission
+
+Follow the checklist in APP_REVIEW_NOTES.md: screenshots, App Privacy answers, the subscription review screenshot, and **submit the subscriptions together with the version**.
