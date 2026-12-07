@@ -6,6 +6,7 @@ struct DNSDeepDiveView: View {
     @State private var report: DNSDeepDiveReport?
     @State private var running = false
     @State private var step = ""
+    @State private var forgetConfirm = false
 
     var body: some View {
         ZStack {
@@ -29,6 +30,15 @@ struct DNSDeepDiveView: View {
                     } else {
                         intro
                     }
+                    Text("**DNS watch** runs a lighter version of this in every scan and warns you if a network's DNS changes.")
+                        .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    Button("Forget remembered networks", role: .destructive) { forgetConfirm = true }
+                        .font(.footnote)
+                        .confirmationDialog("Forget every network's DNS history?", isPresented: $forgetConfirm, titleVisibility: .visible) {
+                            Button("Forget networks", role: .destructive) { DNSProfileStore.reset() }
+                        } message: {
+                            Text("AI Shield will learn each network again from your next scan.")
+                        }
                 }
                 .padding()
             }

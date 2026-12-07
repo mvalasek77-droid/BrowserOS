@@ -745,3 +745,95 @@ final class DNSDeepDiveTests: XCTestCase {
         XCTAssertTrue(s.contains("Who answers your lookups") && s.contains("Are the answers honest?"))
     }
 }
+
+final class DNSWatchTests: XCTestCase {
+    private func observation(owner: String = "Rogers Communications Canada Inc.", cloudflare: [String] = ["YYZ"],
+                             invents: Bool = false, dnssec: Bool = true) -> DNSDeepDiveObservation {
+        var o = DNSDeepDiveObservation()
+        o.configuredServers = ["192.168.0.1"]
+        o.resolverEgressIP = "64.71.255.198"
+        o.resolverEgressOwner = owner
+        o.cloudflare = ResolverReply(answered: !cloudflare.isEmpty, rcode: 0, texts: cloudflare, milliseconds: 10)
+        o.inventsAnswers = invents
+        o.validatesDNSSEC = dnssec
+        o.dohWorks = true
+        return o
+    }
+    private let key = DNSWatch.networkKey(interface: "wifi", servers: ["192.168.0.1"], vpn: false)
+    private func profile(_ o: DNSDeepDiveObservation, daysAgo: Double = 0) -> DNSProfile {
+        DNSProfile(networkKey: key, observation: o, date: Date().addingTimeInterval(-daysAgo * 86_400))
+    }
+
+    func testFirstVisitLearns() {
+        let out = DNSWatch.check(previous: nil, current: profile(observation()))
+        XCTAssertEqual(out.findings.first?.severity, .info)
+        XCTAssertNil(out.pending)
+    }
+
+    func testUnchangedPasses() {
+        let first = profile(observation(), daysAgo: 10)
+        let out = DNSWatch.check(previous: first, current: profile(observation(owner: "ROGERS-CABLE")))
+        XCTAssertEqual(out.findings.first?.severity, .pass)
+        XCTAssertEqual(out.stored.firstSeen, first.firstSeen)
+    }
+
+    /// A router whose upstream was switched to an attacker's resolver.
+    func testOwnerChangeWarnsAndIsNotLearned() {
+        let first = profile(observation(), daysAgo: 10)
+        let out = DNSWatch.check(previous: first, current: profile(observation(owner: "Shady Hosting LLC")))
+        XCTAssertEqual(out.findings.first?.id, "network.watch.dns.changed")
+        XCTAssertEqual(out.findings.first?.severity, .warning)
+        XCTAssertEqual(out.stored.egressOwner, first.egressOwner, "the bad state must not become the baseline")
+        XCTAssertEqual(out.pending?.egressOwner, "Shady Hosting LLC")
+        // Next scan, same bad state: still warns.
+        let again = DNSWatch.check(previous: out.stored, current: profile(observation(owner: "Shady Hosting LLC")))
+        XCTAssertEqual(again.findings.first?.severity, .warning)
+    }
+
+    func testNewInterceptionAndWeakeningWarn() {
+        let first = profile(observation(), daysAgo: 3)
+        let intercepted = DNSWatch.compare(previous: first, current: profile(observation(cloudflare: ["dnsmasq-2.90"])))
+        XCTAssertEqual(intercepted.first?.severity, .warning)
+        XCTAssertEqual(DNSWatch.compare(previous: first, current: profile(observation(invents: true))).first?.severity, .warning)
+        XCTAssertEqual(DNSWatch.compare(previous: first, current: profile(observation(dnssec: false))).first?.severity, .warning)
+    }
+
+    func testPacketLossIsNotAChange() {
+        let first = profile(observation(), daysAgo: 3)
+        let out = DNSWatch.check(previous: first, current: profile(observation(cloudflare: [])))
+        XCTAssertEqual(out.findings.first?.severity, .pass)
+        XCTAssertEqual(out.stored.cloudflare, .direct)
+    }
+
+    func testImprovementIsInfo() {
+        let first = profile(observation(cloudflare: ["dnsmasq"], dnssec: false), daysAgo: 3)
+        let f = DNSWatch.compare(previous: first, current: profile(observation()))
+        XCTAssertEqual(f.first?.severity, .info)
+        XCTAssertEqual(f.first?.title, "This network's DNS improved")
+    }
+
+    func testNetworkKeySeparatesVPNAndPrunes() {
+        XCTAssertNotEqual(DNSWatch.networkKey(interface: "wifi", servers: ["a"], vpn: true),
+                          DNSWatch.networkKey(interface: "wifi", servers: ["a"], vpn: false))
+        var many: [String: DNSProfile] = [:]
+        for i in 0..<40 {
+            var p = profile(observation(), daysAgo: Double(i))
+            p.networkKey = "n\(i)"
+            many[p.networkKey] = p
+        }
+        let kept = DNSWatch.prune(many)
+        XCTAssertEqual(kept.count, 30)
+        XCTAssertNotNil(kept["n0"])
+        XCTAssertNil(kept["n39"])
+    }
+
+    func testForwardingNoteExplainsIPhoneFeatures() {
+        var o = observation(owner: "Cloudflare, Inc.")
+        XCTAssertTrue(DNSDeepDiveEvaluator.forwardingNote(o)?.contains("iCloud Private Relay") == true)
+        o.resolverEgressOwner = "Rogers Communications Canada Inc."
+        XCTAssertNil(DNSDeepDiveEvaluator.forwardingNote(o))
+        o.resolverEgressOwner = "Google LLC"
+        o.vpnActive = true
+        XCTAssertNil(DNSDeepDiveEvaluator.forwardingNote(o))
+    }
+}

@@ -13,7 +13,13 @@ enum DNSDeepDiveRunner {
         await DNSDeepDiveEvaluator.evaluate(observe(progress: progress))
     }
 
-    static func observe(progress: @escaping @Sendable (String) -> Void) async -> DNSDeepDiveObservation {
+    /// - Parameters:
+    ///   - includeSites: certificate checks on banking sites (skipped by the DNS watch, because
+    ///     the HTTPS interception check already does them in every scan).
+    ///   - knownOwner: reuse an owner already looked up for this resolver address instead of
+    ///     asking the registry again.
+    static func observe(includeSites: Bool = true, knownOwner: (ip: String, owner: String)? = nil,
+                        progress: @escaping @Sendable (String) -> Void = { _ in }) async -> DNSDeepDiveObservation {
         var o = DNSDeepDiveObservation()
         let session = Probe.makeSession(timeout: 6)
         defer { session.finishTasksAndInvalidate() }
@@ -47,7 +53,7 @@ enum DNSDeepDiveRunner {
         async let dnssecControl = SystemResolver.resolve("internetsociety.org")
         async let egress = SystemResolver.resolve("whoami.akamai.net")
         async let sites: [SiteCheck] = withTaskGroup(of: SiteCheck.self) { group in
-            for host in CertificateHeuristics.highValueHosts.shuffled().prefix(5) {
+            for host in CertificateHeuristics.highValueHosts.shuffled().prefix(includeSites ? 5 : 0) {
                 group.addTask {
                     let t = await TLSInterceptionCheck.probe(host)
                     let verified: Bool? = t.certificateFailure ? false : (t.error == nil && t.trusted ? true : nil)
@@ -79,8 +85,12 @@ enum DNSDeepDiveRunner {
 
         if let ip = await egress.first {
             o.resolverEgressIP = ip
-            progress("Looking up who runs your DNS")
-            o.resolverEgressOwner = await owner(of: ip, session: session)
+            if let knownOwner, knownOwner.ip == ip {
+                o.resolverEgressOwner = knownOwner.owner
+            } else {
+                progress("Looking up who runs your DNS")
+                o.resolverEgressOwner = await owner(of: ip, session: session)
+            }
         }
         return o
     }

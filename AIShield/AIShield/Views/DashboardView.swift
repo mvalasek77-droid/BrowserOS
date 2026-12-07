@@ -379,7 +379,10 @@ struct FindingDetailView: View {
                     if let ai = finding.aiContext {
                         block("Why it matters for AI-driven attacks", symbol: "brain", text: ai)
                     }
-                    if finding.id.hasPrefix("network.dns") {
+                    if finding.id == DNSWatch.findingID + ".changed" {
+                        DNSChangeConfirmation()
+                    }
+                    if finding.id.hasPrefix("network.dns") || finding.id.hasPrefix(DNSWatch.findingID) {
                         NavigationLink {
                             DNSDeepDiveView()
                         } label: {
@@ -424,6 +427,37 @@ struct FindingDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             Label(title, systemImage: symbol).font(.headline).accessibilityAddTraits(.isHeader)
             Text(text).font(.body).foregroundStyle(.secondary).textSelection(.enabled)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassSurface(cornerRadius: Metrics.rowRadius)
+    }
+}
+
+/// Lets the user adopt a DNS change they made themselves (new router settings, a DNS app).
+struct DNSChangeConfirmation: View {
+    @EnvironmentObject private var engine: ScanEngine
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmed = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Did you make this change?", systemImage: "person.fill.questionmark").font(.headline)
+            Text("For example: you changed your router's DNS, your provider upgraded your router, or you turned on iCloud Private Relay or a DNS app. If so, AI Shield will treat the new setup as normal. If not, leave this warning in place: it will stay until you confirm.")
+                .font(.subheadline).foregroundStyle(.secondary)
+            Button {
+                DNSProfileStore.acceptPendingChanges()
+                confirmed = true
+                Task {
+                    await engine.runNetworkScan()
+                    dismiss()
+                }
+            } label: {
+                Label(confirmed ? "Re-checking…" : "I made this change", systemImage: confirmed ? "hourglass" : "checkmark")
+                    .frame(maxWidth: .infinity)
+            }
+            .secondaryGlassButton()
+            .disabled(confirmed)
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)

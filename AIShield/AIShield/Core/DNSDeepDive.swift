@@ -185,6 +185,24 @@ enum DNSDeepDiveEvaluator {
         }
     }
 
+    /// Large DNS operators an iPhone feature, DNS app or router upstream setting can hand lookups to.
+    static let bigDNSOperators: [(match: String, name: String)] = [
+        ("cloudflare", "Cloudflare"), ("google", "Google"), ("akamai", "Akamai"), ("apple", "Apple"),
+        ("quad9", "Quad9"), ("nextdns", "NextDNS"), ("adguard", "AdGuard"), ("cisco", "Cisco OpenDNS"),
+        ("opendns", "Cisco OpenDNS"), ("fastly", "Fastly"), ("control d", "Control D"), ("cleanbrowsing", "CleanBrowsing"),
+    ]
+
+    /// When the phone is set to use a local or provider server but lookups come out at a big
+    /// DNS operator, explains the usual causes (iCloud Private Relay, a DNS profile or app, or
+    /// the router's own upstream setting). nil when there's nothing to explain.
+    static func forwardingNote(_ o: DNSDeepDiveObservation) -> String? {
+        guard !o.vpnActive, let owner = o.resolverEgressOwner, !o.configuredServers.isEmpty,
+              !o.configuredServers.contains(where: { providerName(for: $0) != nil }) else { return nil }
+        let lower = owner.lowercased()
+        guard let match = bigDNSOperators.first(where: { lower.contains($0.match) })?.name else { return nil }
+        return "Your iPhone is set to ask \(describeServer(o.configuredServers[0], vpnActive: false)), but the lookups come out at \(owner). That's normal and usually means one of: your router is set to forward DNS to \(match); iCloud Private Relay is on (Settings > your name > iCloud > Private Relay); or a DNS profile or app such as 1.1.1.1, NextDNS or AdGuard is installed (Settings > General > VPN & Device Management)."
+    }
+
     // MARK: Evaluation
 
     static func evaluate(_ o: DNSDeepDiveObservation) -> DNSDeepDiveReport {
@@ -211,6 +229,9 @@ enum DNSDeepDiveEvaluator {
         }
         if let banner = o.softwareBanner, !banner.isEmpty {
             who.append(.init(label: "Software answering", value: describeSoftware(banner), status: .neutral))
+        }
+        if let note = forwardingNote(o) {
+            who.append(.init(label: "Why the difference", value: note, status: .neutral))
         }
         if o.vpnActive {
             who.append(.init(label: "VPN", value: "On. Your VPN normally handles DNS itself.", status: .neutral))

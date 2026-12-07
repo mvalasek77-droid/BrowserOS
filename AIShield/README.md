@@ -51,6 +51,10 @@ When a message or scan looks suspicious, an AI investigator takes over and **dec
 | Encrypted DNS | DoH lookup by IP; TCP connect to 1.1.1.1:853 (DoT) |
 | Honesty | Fixed-address canaries, two made-up names, DNSSEC validation (`dnssec-failed.org` must fail while `internetsociety.org` resolves), and TLS certificate checks on 5 random banking, email and payment sites reached through the phone's DNS |
 
+The deep dive also explains when lookups come out at a big DNS operator although the phone is set to use the router: usually iCloud Private Relay, a DNS profile or app, or the router's upstream setting.
+
+**DNS watch** (`Checks/DNSWatchCheck.swift`, `Core/DNSWatch.swift`) runs a light version (no certificate checks, cached RDAP owner) in every scan: manual, on each network change and in background refresh. It keeps a per-network profile in UserDefaults, keyed by interface type, configured DNS servers and VPN state (30 most recent networks), and warns when the resolver's owner changes, something new starts answering requests meant for public resolvers, the interceptor's software changes, invented answers appear, DNSSEC validation stops, or encrypted DNS becomes blocked. A worse state is never learned as the baseline: the warning repeats until the user taps "I made this change". iOS decides how often background refresh runs, typically every few hours; truly continuous monitoring would need a Network Extension DNS proxy and Apple's entitlement.
+
 Verdicts: **honest**, **handled locally** (something answers in place of public resolvers but every answer checks out), **meddling** (invents answers for nonexistent names), **tampering** (wrong canaries or a fake certificate), **offline**.
 
 **Think like the attacker, then hunt.** Every investigation starts by calling `attacker_playbook` and asking "if I wanted to breach this person, how would I do it?". The AI then hunts for the traces of each attack path and rules each in or out; the report lists them under **Attack paths hunted**. Each tier hunts harder (`HuntDepth`):
