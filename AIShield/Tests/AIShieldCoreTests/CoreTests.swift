@@ -68,6 +68,19 @@ final class DNSEvaluatorTests: XCTestCase {
 }
 
 final class CertificateHeuristicsTests: XCTestCase {
+    /// The confirmation pass must re-test the sampled sites the first pass flagged, not draw a
+    /// new random sample (seen on a real iPhone behind mitmproxy: every sampled site came out
+    /// "not seen on re-test" because it was never re-tested).
+    func testConfirmationRetestsTheFlaggedSampledSites() {
+        let sampled = CertificateHeuristics.highValueHosts.filter { !CertificateHeuristics.baselineHosts.contains($0) }.prefix(2)
+        let first = sampled.map { Finding(id: "network.tls.intercepted.\($0)", category: .network, title: "t", detail: "d", severity: .critical) }
+        let hosts = CertificateHeuristics.hostsToConfirm(first)
+        for host in sampled { XCTAssertTrue(hosts.contains(host)) }
+        for host in CertificateHeuristics.baselineHosts { XCTAssertTrue(hosts.contains(host)) }
+        XCTAssertEqual(Set(hosts).count, hosts.count)
+        XCTAssertEqual(CertificateHeuristics.hostsToConfirm([]), CertificateHeuristics.baselineHosts)
+    }
+
     func testNormalChainPasses() {
         let obs = TLSObservation(host: "www.google.com", chainSubjects: ["www.google.com", "WR2", "GTS Root R1"],
                                  trusted: true, error: nil, certificateFailure: false)

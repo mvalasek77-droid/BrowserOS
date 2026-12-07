@@ -66,6 +66,13 @@ enum CertificateHeuristics {
         baselineHosts + Array(highValueHosts.shuffled(using: &rng).prefix(sample))
     }
 
+    /// The hosts a confirmation pass must re-test: the fixed baseline, plus every sampled
+    /// host that one of the first pass's findings is about (finding IDs end in the host).
+    static func hostsToConfirm(_ first: [Finding]) -> [String] {
+        let flagged = highValueHosts.filter { host in first.contains { $0.id.hasSuffix(".\(host)") } }
+        return baselineHosts + flagged.filter { !baselineHosts.contains($0) }
+    }
+
     static func probeHosts(sample: Int = 6) -> [String] {
         var rng = SystemRandomNumberGenerator()
         return probeHosts(sample: sample, using: &rng)
@@ -85,7 +92,7 @@ enum CertificateHeuristics {
                     id: "\(checkID).rejected.\(obs.host)",
                     category: .network,
                     title: "Fake certificate presented for \(obs.host)",
-                    detail: "iOS rejected the certificate offered for \(obs.host)\(obs.error.map { ": \($0)" } ?? ""). Major sites always have valid certificates, so something on this network is impersonating them.",
+                    detail: "iOS rejected the certificate offered for \(obs.host)\(obs.error.map { ": \($0.hasSuffix(".") ? String($0.dropLast()) : $0)" } ?? ""). Major sites always have valid certificates, so something on this network is impersonating them.",
                     severity: .critical,
                     recommendation: "Disconnect from this network now. Never tap \"Continue\" or \"Trust\" on certificate warnings.",
                     aiContext: "Automated MITM tools offer forged certificates and hope the user accepts the warning."

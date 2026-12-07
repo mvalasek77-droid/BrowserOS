@@ -11,9 +11,19 @@ struct TLSInterceptionCheck: SecurityCheck {
     let category = FindingCategory.network
 
     func run() async -> [Finding] {
+        // Ultra and Max check every banking, email and payment site; Free samples 6 at random.
+        await check(CertificateHeuristics.probeHosts(sample: TierTests.bankingSitesChecked(for: PlanTier.stored)))
+    }
+
+    /// Re-tests exactly the sites the first pass flagged (plus the fixed ones), not a new
+    /// random sample.
+    func confirm(after first: [Finding]) async -> [Finding] {
+        await check(CertificateHeuristics.hostsToConfirm(first))
+    }
+
+    private func check(_ hosts: [String]) async -> [Finding] {
         let observations = await withTaskGroup(of: TLSObservation.self) { group in
-            // Ultra and Max check every banking, email and payment site; Free samples 6 at random.
-            for host in CertificateHeuristics.probeHosts(sample: TierTests.bankingSitesChecked(for: PlanTier.stored)) {
+            for host in hosts {
                 group.addTask { await Self.probe(host) }
             }
             var out: [TLSObservation] = []

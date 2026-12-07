@@ -5,6 +5,13 @@ protocol SecurityCheck: Sendable {
     var name: String { get }
     var category: FindingCategory { get }
     func run() async -> [Finding]
+    /// The confirmation pass after `run()` found something critical. Must test the same
+    /// things as the first pass, or "not seen on re-test" would be a false reassurance.
+    func confirm(after first: [Finding]) async -> [Finding]
+}
+
+extension SecurityCheck {
+    func confirm(after first: [Finding]) async -> [Finding] { await run() }
 }
 
 enum Probe {
