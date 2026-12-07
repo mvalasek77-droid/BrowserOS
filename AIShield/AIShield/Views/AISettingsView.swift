@@ -83,6 +83,10 @@ struct AISettingsView: View {
                 Text("When a checked message looks suspicious, the AI starts digging right away. With a cloud provider this sends the message to that provider.")
             }
 
+            if AIProviderKind.allCases.contains(where: { $0.requiresKey && ai.hasKey($0) }) {
+                KeyCheckSection()
+            }
+
             Section("What's shared") {
                 Text(ai.active.dataDisclosure)
                     .font(.footnote)
@@ -153,6 +157,58 @@ private struct ProviderRow: View {
     }
 }
 
+/// Tests every saved key at once, one line per provider.
+private struct KeyCheckSection: View {
+    @EnvironmentObject private var ai: AISettings
+    @State private var results: [AIProviderKind: KeyTester.Result] = [:]
+    @State private var running = false
+
+    private var providers: [AIProviderKind] { AIProviderKind.allCases.filter { $0.requiresKey && ai.hasKey($0) } }
+
+    var body: some View {
+        Section {
+            Button {
+                Task { await checkAll() }
+            } label: {
+                HStack {
+                    Label("Check All Keys", systemImage: "checkmark.seal")
+                    Spacer()
+                    if running { ProgressView() }
+                }
+            }
+            .disabled(running)
+            .accessibilityIdentifier("ai.checkAllKeys")
+            ForEach(providers) { provider in
+                if let result = results[provider] {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Image(systemName: result.outcome.isSuccess ? "checkmark.circle.fill" : "xmark.circle.fill")
+                            .foregroundStyle(result.outcome.isSuccess ? .green : .red)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(provider.displayName).font(.subheadline.weight(.medium))
+                            Text(result.message).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        } footer: {
+            Text("Sends one short test line to each provider whose key is saved. Nothing about you is sent, and it costs a tiny fraction of a cent each.")
+        }
+    }
+
+    private func checkAll() async {
+        running = true
+        results = [:]
+        await withTaskGroup(of: (AIProviderKind, KeyTester.Result).self) { group in
+            for p in providers {
+                let key = ai.apiKey(p) ?? "", model = ai.model(p), base = ai.baseURL(p)
+                group.addTask { (p, await KeyTester.test(p, key: key, model: model, baseURL: base)) }
+            }
+            for await (p, r) in group { results[p] = r }
+        }
+        running = false
+    }
+}
+
 /// Key, model and consent for one cloud provider.
 struct ProviderSetupView: View {
     let provider: AIProviderKind
@@ -166,7 +222,16 @@ struct ProviderSetupView: View {
     @State private var testState: TestState = .idle
     @State private var error: String?
 
-    enum TestState: Equatable { case idle, testing, ok, failed(String) }
+    enum TestState: Equatable { case idle, testing, ok(String), failed(String) }
+
+    /// The key typed on this screen, or the saved one.
+    private var keyToTest: String {
+        let typed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        return typed.isEmpty ? (ai.apiKey(provider) ?? "") : typed
+    }
+    private var canTest: Bool {
+        !keyToTest.isEmpty && !model.isEmpty && (!provider.requiresBaseURL || URL(string: baseURL)?.scheme == "https")
+    }
 
     private var canSave: Bool {
         (!key.isEmpty || ai.hasKey(provider)) && consent && !model.isEmpty
@@ -246,7 +311,7 @@ struct ProviderSetupView: View {
                         Task { await test() }
                     } label: {
                         HStack {
-                            Text("Test Connection")
+                            Label("Test Key", systemImage: "checkmark.seal")
                             Spacer()
                             switch testState {
                             case .idle: EmptyView()
@@ -256,10 +321,15 @@ struct ProviderSetupView: View {
                             }
                         }
                     }
-                    .disabled(!canSave || testState == .testing)
-                    if case .failed(let message) = testState {
-                        Text(message).font(.caption).foregroundStyle(.red)
+                    .disabled(!canTest || testState == .testing)
+                    .accessibilityIdentifier("provider.testKey")
+                    switch testState {
+                    case .ok(let message): Text(message).font(.caption).foregroundStyle(.green)
+                    case .failed(let message): Text(message).font(.caption).foregroundStyle(.red)
+                    default: EmptyView()
                     }
+                } footer: {
+                    Text("Sends only \"\(KeyTest.prompt)\" to \(provider.companyName), nothing about you, and doesn't save anything. Costs a tiny fraction of a cent.")
                 }
 
                 if ai.hasKey(provider) {
@@ -307,19 +377,11 @@ struct ProviderSetupView: View {
         }
     }
 
-    /// Saves (without activating), then runs a tiny real request through the engine.
+    /// A one-line request with the key as typed (or saved). Saves nothing.
     private func test() async {
         testState = .testing
-        do {
-            try ai.configure(provider, key: key, model: model, baseURL: baseURL, consent: consent)
-            key = ""
-            guard let engine = ai.makeEngine(for: provider) else { throw InvestigationError(message: "Setup incomplete.") }
-            let toolbox = InvestigatorToolbox(historySummary: { "No previous scans." }, report: { _ in })
-            _ = try await engine.investigate(system: "Reply with the single word OK. Do not use tools.",
-                                             prompt: "Connection test.", toolbox: toolbox)
-            testState = .ok
-        } catch {
-            testState = .failed(error.localizedDescription)
-        }
+        let result = await KeyTester.test(provider, key: keyToTest, model: model.trimmingCharacters(in: .whitespaces),
+                                          baseURL: baseURL.trimmingCharacters(in: .whitespaces))
+        testState = result.outcome.isSuccess ? .ok(result.message) : .failed(result.message)
     }
 }

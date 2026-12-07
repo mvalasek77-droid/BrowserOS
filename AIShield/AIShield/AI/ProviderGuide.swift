@@ -15,28 +15,28 @@ extension AIProviderKind {
                 "Go to **Billing**, add a payment method and buy credits. Anthropic bills prepaid credits, starting at $5.",
                 "Go to **Settings > Limits** and set a monthly spend limit, for example $20.",
                 "Go to **API Keys**, tap **Create Key**, name it \"AI Shield\" and copy it. It's shown only once.",
-                "Paste it here, then tap **Test Connection**.",
+                "Paste it here, then tap **Test Key**.",
             ]
         case .gemini:
             return [
                 "Open aistudio.google.com and sign in with your Google account.",
                 "Tap **Get API key**, then **Create API key**. Google creates a Cloud project for it.",
                 "To go beyond the free usage limits, turn on billing for that project in Google Cloud, and set a budget alert under **Billing > Budgets & alerts**.",
-                "Copy the key, paste it here and tap **Test Connection**.",
+                "Copy the key, paste it here and tap **Test Key**.",
             ]
         case .grok:
             return [
                 "Open console.x.ai and create an account.",
                 "Go to **Billing** and add credits. Set a spending limit there too.",
                 "Go to **API Keys**, create a key named \"AI Shield\" and copy it.",
-                "Paste it here, then tap **Test Connection**.",
+                "Paste it here, then tap **Test Key**.",
             ]
         case .apex:
             return [
                 "Sign in to your Apex AI provider's dashboard.",
                 "Create an API key and copy it, along with the API base URL (it ends in /v1) and the model ID.",
                 "Enter all three here. The endpoint must support OpenAI-style chat completions with tool calling.",
-                "Tap **Test Connection**.",
+                "Tap **Test Key**.",
             ]
         }
     }

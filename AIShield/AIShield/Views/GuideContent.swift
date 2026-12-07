@@ -227,7 +227,7 @@ enum Guide {
                     "Paste your key into **API Key**. It's stored only in this iPhone's Keychain.",
                     "Leave **Model** as it is unless your provider tells you otherwise. For Apex AI, also enter the base URL.",
                     "Read **Your Data** and turn on the agreement toggle. Nothing is sent until you do.",
-                    "Tap **Test Connection** and wait for the green check.",
+                    "Tap **Test Key**. A green line means it works; a red line says exactly what to fix (wrong key, no credit, wrong model). **Check All Keys** in AI Investigator tests every saved key at once.",
                     "Tap **Save**. The provider is now active, and investigations show **Ultra Protection**.",
                 ]),
                 .tip("Set a monthly spending limit in your provider's billing settings for peace of mind."),
