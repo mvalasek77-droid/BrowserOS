@@ -67,5 +67,5 @@ Code: `Core/VPNContext.swift`, `Views/VPNQuestionCard.swift`, `VPNTrust` in `Ser
 
 ## Follow-ups
 
-- **Tunnel detection:** `ProxyVPNCheck` detects VPNs from proxy-setting interface names (utun, ipsec, ppp). Confirm ExpressVPN (Lightway or IKEv2) is detected. If it isn't, the user gets the "Are you using a VPN?" wording and the answer isn't remembered.
+- **Tunnel detection (found on device 2026-12-07, fixed):** with ExpressVPN on, the card read "Are you using a VPN?", so `ProxyVPNCheck` did not see the tunnel in the proxy configuration (`__SCOPED__`). The answer therefore couldn't be remembered. The fix adds a second signal, `Core/VPNInterfaceDetector.swift`: up `utun`/`tun`/`tap`/`wg` interfaces holding a routable address, read via `getifaddrs()`. iOS's own utun interfaces carry only fe80:: link-local addresses. `ipsec` is excluded because Wi-Fi Calling uses it. **Verify:** with ExpressVPN on, the card should now read "Is this VPN yours?", and "VPN tunnel is active" should appear in the findings.
 - **Field test:** collect the raw `id.server` reply seen through ExpressVPN for the README.
