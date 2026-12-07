@@ -29,9 +29,12 @@ enum VPNContext {
         findings.contains { $0.id == tunnelID }
     }
 
-    /// Ask when the scan shows something a VPN could explain and nobody has answered yet.
+    /// Ask when a VPN tunnel is on, the scan shows something it could explain, and nobody has
+    /// answered yet. With no tunnel there's no VPN to vouch for: asking would only invite an
+    /// "It's mine" that excuses a network's real DNS interception.
     static func shouldAsk(_ report: ScanReport) -> Bool {
-        report.vpnAnswer == nil && report.findings.contains { isExplainable($0) && $0.severity >= .warning }
+        report.vpnAnswer == nil && tunnelDetected(report.findings)
+            && report.findings.contains { isExplainable($0) && $0.severity >= .warning }
     }
 
     /// The two-minute self-test that tells a VPN apart from a hostile network, shown wherever
@@ -48,11 +51,13 @@ enum VPNContext {
     static let expectedNote = " You told AI Shield you're using your own VPN. VPNs route DNS through their own servers (to stop leaks) and often block tracking sites, which is what this check saw."
 
     static func apply(_ answer: VPNAnswer, to findings: [Finding]) -> [Finding] {
-        findings.map { f in
+        // An answer about "your VPN" only explains anything while a VPN is actually on.
+        let tunnel = tunnelDetected(findings)
+        return findings.map { f in
             var g = f
             switch answer {
             case .mine:
-                if isExplainable(f) && f.severity >= .warning {
+                if tunnel && isExplainable(f) && f.severity >= .warning {
                     g.severity = .info
                     g.title = "Expected with your VPN: " + f.title.prefix(1).lowercased() + f.title.dropFirst()
                     g.detail += expectedNote

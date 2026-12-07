@@ -614,6 +614,18 @@ final class VPNContextTests: XCTestCase {
         XCTAssertTrue(ScanSummaryBuilder.build(vpnScan).innocentExplanations.contains { $0.contains("turn your VPN off") })
     }
 
+    /// "It's mine" was given while ExpressVPN was on. With no tunnel, the same DNS interception
+    /// is the network's doing and must keep its severity, and the question isn't asked at all.
+    func testOwnVPNAnswerNeedsALiveTunnel() {
+        let noTunnel = ScanReport(kind: .full, findings: [f("network.dns.transit", .warning), f("network.tls", .pass)])
+        XCTAssertFalse(VPNContext.shouldAsk(noTunnel))
+        let r = noTunnel.applyingVPNAnswer(.mine)
+        XCTAssertEqual(r.findings.first { $0.id == "network.dns.transit" }?.severity, .warning)
+        XCTAssertFalse(r.findings.contains { $0.title.hasPrefix("Expected with your VPN") })
+        // With the tunnel present, the same answer still explains it.
+        XCTAssertEqual(vpnScan.applyingVPNAnswer(.mine).findings.first { $0.id == "network.dns.transit" }?.severity, .info)
+    }
+
     /// Old history files have no vpnAnswer key and must still decode.
     func testDecodesHistoryWithoutVPNAnswer() throws {
         let data = try JSONEncoder().encode(vpnScan)
