@@ -50,6 +50,28 @@ final class AIShieldUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Analyze"].isEnabled)
     }
 
+    func testScanNowShowsSummaryCard() {
+        skipOnboarding()
+        let scanNow = app.buttons["Scan Now"]
+        XCTAssertTrue(scanNow.waitForExistence(timeout: 60), "the initial scan did not finish")
+        scanNow.tap()
+
+        let summary = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'What we checked'")).firstMatch
+        XCTAssertTrue(summary.waitForExistence(timeout: 60), "Scan Now did not show a summary card")
+        summary.tap()
+        let checkedHTTPS = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'HTTPS interception'")).firstMatch
+        XCTAssertTrue(checkedHTTPS.waitForExistence(timeout: 5))
+    }
+
+    func testAISettingsOpensPaywall() {
+        skipOnboarding()
+        app.tabBars.buttons["Settings"].tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'AI Investigator'")).firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["AI Investigator"].waitForExistence(timeout: 5))
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Claude'")).firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Ultra & Max"].waitForExistence(timeout: 10))
+    }
+
     func testHistoryAndSettingsReachable() {
         skipOnboarding()
         app.tabBars.buttons["History"].tap()
