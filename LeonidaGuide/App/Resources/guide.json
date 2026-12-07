@@ -1,0 +1,1923 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "2026.12.07",
+  "updated": "2026-12-07",
+  "sources": {
+    "rockstar": {
+      "name": "Rockstar Games — official GTA VI site",
+      "url": "https://www.rockstargames.com/VI"
+    },
+    "gamerant": {
+      "name": "Game Rant — How to unlock Lucia",
+      "url": "https://gamerant.com/gta-6-play-as-lucia-switch-characters/"
+    },
+    "progamer": {
+      "name": "Pro-Gamer — Character switch guide",
+      "url": "https://pro-gamer.gg/gta-6-when-do-you-play-as-lucia-switch-characters-guide/"
+    },
+    "redbull": {
+      "name": "Red Bull — Lucia explained",
+      "url": "https://www.redbull.com/int-en/gta-6-lucia-caminos"
+    },
+    "redbulleggs": {
+      "name": "Red Bull — Easter eggs",
+      "url": "https://www.redbull.com/us-en/gta-6-easter-eggs"
+    },
+    "svg": {
+      "name": "SVG — Ankle monitor storyline",
+      "url": "https://www.svg.com/2335372/gta-6-abandons-lucia-storyline-ankle-monitor/"
+    },
+    "fandom": {
+      "name": "GTA Wiki (fan wiki) — Lucia Caminos",
+      "url": "https://gta.fandom.com/wiki/Lucia_Caminos"
+    },
+    "leonidawire": {
+      "name": "Leonida Wire — Ankle monitor guide",
+      "url": "https://leonidawire.app/articles/gta-6-lucia-ankle-monitor-probation-boundaries-guide?lang=en"
+    },
+    "sportskeeda": {
+      "name": "Sportskeeda — Maxing Strength",
+      "url": "https://www.sportskeeda.com/esports/gta-6-how-max-jason-lucia-s-strength-stats"
+    },
+    "conquest": {
+      "name": "ConquestCapped — Permanent stat boosts",
+      "url": "https://conquestcapped.com/guides/gta-6/permanent-stat-boosts/"
+    },
+    "scroll": {
+      "name": "ScrollGTA6 — Jason vs Lucia",
+      "url": "https://scrollgta6.com/blog/gta-6-jason-vs-lucia/"
+    },
+    "leonidastreets": {
+      "name": "Leonida Streets — Jason vs Lucia",
+      "url": "https://leonidastreets.com/gta-6-jason-vs-lucia/"
+    },
+    "mobsters": {
+      "name": "Mobsters Daily — Lucia's fighting style",
+      "url": "https://mobstersdaily.com/blogs/articles/gta-6-lucia-fighting-style"
+    },
+    "gmtreks": {
+      "name": "GMTreks — Lucia character guide",
+      "url": "https://gmtreks.com/gta6/page/01M7SJ9QZ8T4WVR8NYGV5MNW1J"
+    },
+    "mmoculture": {
+      "name": "MMO Culture — Lucia guide",
+      "url": "https://mmoculture.com/tips-guides/gta-6-lucia-guide/"
+    },
+    "grandthefgg": {
+      "name": "GrandTheft.gg — Lucia guide",
+      "url": "https://grandtheft.gg/gta-6-lucia/"
+    },
+    "pcgamer": {
+      "name": "PC Gamer — 15 hidden controls",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/15-hidden-gta-6-controls-and-features-you-should-know-about/"
+    },
+    "pst": {
+      "name": "PlayStation Trophies — 11 hidden tips",
+      "url": "https://www.playstationtrophies.org/game/grand-theft-auto-6/guide/gta-6-heres-11-cool-hidden-tips-and-tricks-the-game-doesnt-tell-you-about"
+    },
+    "pushsquare": {
+      "name": "Push Square — Secret controls",
+      "url": "https://www.pushsquare.com/guides/gta-6-secret-controls-the-game-doesnt-tell-you"
+    },
+    "gamesradar": {
+      "name": "GamesRadar+ — 15 car secrets",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-car-tips-tricks-secrets/"
+    },
+    "purexbox": {
+      "name": "Pure Xbox — 12 useful tips",
+      "url": "https://www.purexbox.com/features/12-particularly-useful-gta-6-tips-the-game-hardly-tells-you-about"
+    },
+    "gtabase": {
+      "name": "GTABase — Wanted level & Heat",
+      "url": "https://www.gtabase.com/articles/gta-6/gta-6-wanted-level-explained-police-system-guide"
+    },
+    "alcast": {
+      "name": "AlcastHQ — Wanted level explained",
+      "url": "https://alcasthq.com/gta-6-wanted-level/"
+    },
+    "gtaboss": {
+      "name": "GTA Boss — Wanted system",
+      "url": "https://www.gtaboss.gg/gta-6/guides/gta-6-wanted-system"
+    },
+    "forbes": {
+      "name": "Forbes — Best ways to earn money",
+      "url": "https://www.forbes.com/sites/paultassi/2026/11/19/the-best-ways-to-earn-money-in-gta-6-early-mid-and-late-game/"
+    },
+    "vice": {
+      "name": "VICE — Make money fast",
+      "url": "https://www.vice.com/en/article/gta-6-how-to-make-money-fast/"
+    },
+    "dualshockers": {
+      "name": "DualShockers — Fastest ways to make money",
+      "url": "https://www.dualshockers.com/gta-6-best-ways-to-make-money/"
+    },
+    "iggm": {
+      "name": "IGGM — Economy breakdown",
+      "url": "https://www.iggm.com/news/gta-6-economy-breakdown-cash-earning-robbery-tips"
+    },
+    "theloadout": {
+      "name": "The Loadout — 23 easter eggs",
+      "url": "https://theloadout.com/gta-6-easter-eggs-23-secrets-players-have-found-in-leonida"
+    },
+    "mobalytics": {
+      "name": "Mobalytics — Easter eggs",
+      "url": "https://mobalytics.gg/gamebase/guides/grand-theft-auto-6-easter-eggs"
+    },
+    "space4games": {
+      "name": "Space4Games — Secrets guide",
+      "url": "https://space4games.com/en/games-en/gta-6-easter-eggs-secrets-guide/"
+    },
+    "gamespotcast": {
+      "name": "GameSpot — GTA 6 voice cast",
+      "url": "https://www.gamespot.com/articles/gta-6-voice-actors-all-confirmed-and-rumored-cast/"
+    },
+    "beebomperez": {
+      "name": "Beebom — Who is Manni L. Perez",
+      "url": "https://beebom.com/who-plays-lucia-in-gta-6-manni-l-perez/"
+    },
+    "screenrantcast": {
+      "name": "Screen Rant — Full cast list",
+      "url": "https://screenrant.com/gta-6-cast-voice-actors/"
+    },
+    "powerpyx": {
+      "name": "PowerPyx — Lucia Caminos character",
+      "url": "https://www.powerpyx.com/gta-6-lucia-caminos-character/"
+    },
+    "gtabites": {
+      "name": "GTA Bites — Lucia's son (spoiler)",
+      "url": "https://www.gtabites.com/news/gta-6-spoiler-jason-lucia-son-tomas"
+    },
+    "gta6autos": {
+      "name": "GTA6Autos — Where is Lucia from?",
+      "url": "https://gta6autos.com/guides/where-is-lucia-from/"
+    },
+    "gfinity": {
+      "name": "Gfinity — Ages, birthdays & heights",
+      "url": "https://www.gfinityesports.com/article/gta-6-how-old-are-jason-and-lucia-ages-birthdays-heights"
+    },
+    "pushsquareage": {
+      "name": "Push Square — How old are Jason and Lucia",
+      "url": "https://www.pushsquare.com/news/2026/11/how-old-are-gta-6s-jason-and-lucia-now-we-officially-know"
+    },
+    "viceage": {
+      "name": "VICE — Driver's licenses reveal ages",
+      "url": "https://www.vice.com/en/article/how-old-are-jason-and-lucia-in-gta-6/"
+    },
+    "gtabaseendings": {
+      "name": "GTABase — All endings explained",
+      "url": "https://www.gtabase.com/gta-6/articles/gta-6-endings-explained"
+    },
+    "svgendings": {
+      "name": "SVG — Every confirmed ending",
+      "url": "https://www.svg.com/2334860/gta-6-endings-explained/"
+    },
+    "conquestendings": {
+      "name": "ConquestCapped — Endings guide",
+      "url": "https://conquestcapped.com/guides/gta-6/endings/"
+    },
+    "techbasket": {
+      "name": "The Tech Basket — Relationship system",
+      "url": "https://www.thetechbasket.com/gta-6-relationship-jason-lucia/"
+    },
+    "gamesradarsavings": {
+      "name": "GamesRadar+ — Family Savings explained",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-family-savings/"
+    },
+    "timesaver": {
+      "name": "Timesaver — Every BuckMe milestone",
+      "url": "https://timesaver.gg/blog/gta-6-family-savings"
+    },
+    "rarethief": {
+      "name": "Rare Thief — Why $2M matters",
+      "url": "https://rarethief.com/do-you-lose-your-money-at-the-end-of-gta-vi/"
+    },
+    "alcastrob": {
+      "name": "AlcastHQ — Robberies, vaults & safes",
+      "url": "https://alcasthq.com/gta-6-robberies/"
+    },
+    "gamespotsafe": {
+      "name": "GameSpot — Safe codes & robberies",
+      "url": "https://www.gamespot.com/articles/gta-6-safe-codes-and-robberies-guide/"
+    },
+    "tech4gamers": {
+      "name": "Tech4Gamers — Robbery crowd control",
+      "url": "https://gta.tech4gamers.com/gta-6/guides/robbery-crowd-control/"
+    },
+    "gameswiki": {
+      "name": "The Games Wiki — Robberies and heists",
+      "url": "https://thegameswiki.com/gta6/wiki/robberies-and-heists"
+    },
+    "redbullstyle": {
+      "name": "Red Bull — Customisation guide",
+      "url": "https://www.redbull.com/int-en/gta-6-character-customisation-guide"
+    },
+    "keengamerstyle": {
+      "name": "KeenGamer — Lucia styling guide",
+      "url": "https://www.keengamer.com/articles/guides/gta-6-lucia-styling-guide-best-outfits-hairstyles-and-makeup/"
+    },
+    "meowdb": {
+      "name": "MeowDB — Hairstyles & 18 salons",
+      "url": "https://meowdb.com/gta6/barbers"
+    },
+    "gamespotoutfits": {
+      "name": "GameSpot — Cosplay outfits",
+      "url": "https://www.gamespot.com/articles/gta-6-outfits-jason-lucia-other-characters/"
+    },
+    "noobfeed": {
+      "name": "NoobFeed — Customizing Lucia",
+      "url": "https://www.noobfeed.com/articles/gta-6-customize-lucia"
+    },
+    "keengamertrophy": {
+      "name": "KeenGamer — Trophy guide & roadmap",
+      "url": "https://www.keengamer.com/articles/guides/gta-6-trophy-guide-platinum-roadmap-all-55-trophies/"
+    },
+    "leonidaverse": {
+      "name": "Leonida Verse — 100% collectibles",
+      "url": "https://leonidaverse.com/en/codex/gta-6-collectibles"
+    },
+    "leonidawalk": {
+      "name": "Leonida Walkthrough — Activities & collectibles",
+      "url": "https://leonidawalkthrough.com/all-activities-collectibles"
+    },
+    "gtabasemissions": {
+      "name": "GTABase — Missions list",
+      "url": "https://www.gtabase.com/gta-6/missions/"
+    },
+    "game8missions": {
+      "name": "Game8 — All main missions",
+      "url": "https://game8.co/games/GTA-6/archives/638071"
+    },
+    "beebomphone": {
+      "name": "Beebom — Every phone app",
+      "url": "https://beebom.com/all-gta-6-phone-apps/"
+    },
+    "gta6how": {
+      "name": "gta6.how — Phone apps",
+      "url": "https://gta6.how/gameplay/phone-apps/"
+    },
+    "space4mami": {
+      "name": "Space4Games — Mami Knows Best walkthrough",
+      "url": "https://space4games.com/en/games-en/gta-6-mami-knows-best-mia-walkthrough/"
+    },
+    "clutchbase": {
+      "name": "ClutchBase — Send money to Lorena",
+      "url": "https://clutchbase.app/gta6/guides/gta-6-send-money-to-lorena"
+    },
+    "gta6house": {
+      "name": "gta6.house — Lorena Caminos",
+      "url": "https://gta6.house/library/characters/lorena-caminos"
+    }
+  },
+  "categories": [
+    {
+      "id": "lucia",
+      "title": "Lucia Dossier",
+      "subtitle": "Who she is and how her story opens",
+      "symbol": "person.crop.circle.badge.exclamationmark",
+      "tint": "pink"
+    },
+    {
+      "id": "family",
+      "title": "Lucia's Family",
+      "subtitle": "Mia, Lorena, and the people she's fighting for",
+      "symbol": "house.fill",
+      "tint": "mint"
+    },
+    {
+      "id": "duo",
+      "title": "Jason & Lucia",
+      "subtitle": "Switching, bond and safehouses",
+      "symbol": "person.2.fill",
+      "tint": "purple"
+    },
+    {
+      "id": "progression",
+      "title": "Stats & Upgrades",
+      "subtitle": "Train smarter, not longer",
+      "symbol": "chart.bar.xaxis.ascending",
+      "tint": "orange"
+    },
+    {
+      "id": "controls",
+      "title": "Hidden Controls",
+      "subtitle": "Inputs the game never explains",
+      "symbol": "gamecontroller.fill",
+      "tint": "teal"
+    },
+    {
+      "id": "heat",
+      "title": "Heat & Police",
+      "subtitle": "Shake the cops every time",
+      "symbol": "light.beacon.max.fill",
+      "tint": "red"
+    },
+    {
+      "id": "heists",
+      "title": "Robberies & Heists",
+      "subtitle": "Run a clean job, every time",
+      "symbol": "lock.open.fill",
+      "tint": "indigo"
+    },
+    {
+      "id": "money",
+      "title": "Money",
+      "subtitle": "Early cash without the grind",
+      "symbol": "banknote.fill",
+      "tint": "green"
+    },
+    {
+      "id": "style",
+      "title": "Style & Looks",
+      "subtitle": "Salons, tattoos and outfits",
+      "symbol": "scissors",
+      "tint": "cyan"
+    },
+    {
+      "id": "phone",
+      "title": "Phone & Apps",
+      "subtitle": "The apps that actually matter",
+      "symbol": "iphone.gen3",
+      "tint": "brown"
+    },
+    {
+      "id": "secrets",
+      "title": "Easter Eggs",
+      "subtitle": "What players have dug up so far",
+      "symbol": "sparkles",
+      "tint": "yellow"
+    },
+    {
+      "id": "completion",
+      "title": "100% Completion",
+      "subtitle": "Collectibles and trophy targets",
+      "symbol": "trophy.fill",
+      "tint": "yellow"
+    },
+    {
+      "id": "endings",
+      "title": "Endings",
+      "subtitle": "What decides how it all ends",
+      "symbol": "flag.checkered",
+      "tint": "red"
+    },
+    {
+      "id": "leonida",
+      "title": "Leonida",
+      "subtitle": "The state at a glance",
+      "symbol": "map.fill",
+      "tint": "blue"
+    }
+  ],
+  "tips": [
+    {
+      "id": "lucia-official-bio",
+      "category": "lucia",
+      "title": "Her official backstory, in short",
+      "summary": "A fighter since childhood whose loyalty to family put her behind bars.",
+      "body": [
+        "Rockstar's own character page says Lucia's father taught her to fight almost as soon as she could walk, and that standing up for her family is what landed her in the Leonida Penitentiary.",
+        "She got out through luck rather than a clean record, and the promise she makes to herself is to only make smart moves from here. That tension drives most of her early scenes."
+      ],
+      "proTip": "Keep the 'smart moves' line in mind during Chapter 1: many of her dialogue beats pay it off.",
+      "confidence": "official",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "rockstar",
+        "redbull"
+      ]
+    },
+    {
+      "id": "lucia-chapter2-unlock",
+      "category": "lucia",
+      "title": "When you actually get to play as her",
+      "summary": "Free roam as Lucia starts in Chapter 2, not Chapter 1.",
+      "body": [
+        "In Chapter 1 Lucia appears in cutscenes and scripted mission segments, but you control Jason in free roam.",
+        "Full control of Lucia in the open world opens at the start of Chapter 2. Several guides say switching freely between the two leads unlocks after the Chapter 2 mission 'Coffee Break'."
+      ],
+      "proTip": "If you're itching to play Lucia, push the main story rather than side content in Chapter 1.",
+      "confidence": "confirmed",
+      "isFree": true,
+      "spoiler": true,
+      "chapter": "Chapter 2",
+      "sources": [
+        "gamerant",
+        "progamer",
+        "sportskeeda"
+      ]
+    },
+    {
+      "id": "lucia-parole",
+      "category": "lucia",
+      "title": "Parole and the ankle monitor",
+      "summary": "She leaves prison on parole, tagged and restricted.",
+      "body": [
+        "Lucia is released on parole wearing a GPS ankle monitor. Guides agree it restricts where she can go early on, and that leaving the permitted area alerts her parole officer.",
+        "Exactly which areas count as 'permitted' differs between guides, so treat any specific boundary map you see online with caution."
+      ],
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": true,
+      "chapter": "Chapter 1",
+      "sources": [
+        "redbull",
+        "fandom",
+        "leonidawire"
+      ]
+    },
+    {
+      "id": "lucia-monitor-day-release",
+      "category": "lucia",
+      "title": "The monitor comes off for 'Day Release'",
+      "summary": "A fixer removes it for a job — accounts differ on what happens after.",
+      "body": [
+        "Multiple guides report that during the mission 'Day Release', an associate named Burim, working for Mattia, removes Lucia's monitor so she can attend a yacht party.",
+        "Sources disagree on whether it is back on by the end of that mission or gone for good. SVG argues the ankle-monitor storyline is dropped surprisingly early."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "chapter": "Chapter 1",
+      "sources": [
+        "fandom",
+        "leonidawire",
+        "svg"
+      ]
+    },
+    {
+      "id": "lucia-monitor-no-tamper",
+      "category": "lucia",
+      "title": "Don't waste time trying to break the tag",
+      "summary": "Reports say it can't be shot or hacked off in free roam.",
+      "body": [
+        "Players have tried shooting, hacking and driving through restricted zones to get rid of the monitor early. Guides report none of it works: removal is story-driven.",
+        "One site claims tampering triggers an extra police response. That claim is uncorroborated, but there's no upside to testing it."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "leonidawire"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "lucia-fighting-style",
+      "category": "lucia",
+      "title": "Her melee is the stronger of the two",
+      "summary": "Fan analysis describes a kickboxing / MMA-inspired moveset.",
+      "body": [
+        "Lucia's unarmed combat leans on strikes and takedowns that read as kickboxing and MMA. Fan breakdowns rate her as the better brawler of the two leads, with quieter stealth takedowns.",
+        "This is a fan-site analysis rather than a stat Rockstar publishes, but it matches her backstory."
+      ],
+      "proTip": "For fistfight side activities and quiet takedowns, switch to Lucia.",
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "mobsters"
+      ]
+    },
+    {
+      "id": "lucia-voice",
+      "category": "lucia",
+      "title": "Who plays her: Manni L. Perez",
+      "summary": "Credited at launch and nominated for Best Performance.",
+      "body": [
+        "Manni L. Perez is credited as Lucia in the cast list published with the game on November 19, 2026. Perez also earned a Best Performance nomination at The Game Awards 2026, one of the game's eight nominations.",
+        "Long-time players may already have heard her: guides credit Perez with a nightclub patron in GTA V and the blackjack dealer in GTA Online's Diamond Casino & Resort update.",
+        "Perez was born in New York City to a family with Dominican and Puerto Rican roots and studied acting at NYU's Tisch School of the Arts."
+      ],
+      "confidence": "confirmed",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "gamespotcast",
+        "screenrantcast",
+        "beebomperez"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "lucia-first-lead",
+      "category": "lucia",
+      "title": "A first for the series",
+      "summary": "The first fully voiced female protagonist in a mainline GTA story.",
+      "body": [
+        "Lucia is the first fully voiced female lead in a mainline Grand Theft Auto story, and you can't skip her: she shares the campaign with Jason rather than being optional."
+      ],
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbull",
+        "rockstar"
+      ]
+    },
+    {
+      "id": "lucia-age-height",
+      "category": "lucia",
+      "title": "Her driver's license gives it all away",
+      "summary": "26 years old, 5'3\", born November 20, 2000.",
+      "body": [
+        "Rockstar never announced her age, but players found Lucia's in-game driver's license. It lists a date of birth of November 20, 2000, which makes her 26 when the story opens. Her birthday falls just three days before the opening events.",
+        "The license gives her height as 5'3\" (about 160 cm). Jason's license puts him at 6'3\" and four years older.",
+        "Detail most players miss: her license was issued in Liberty State, not Leonida."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gfinity",
+        "pushsquareage",
+        "viceage"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "lucia-full-name",
+      "category": "lucia",
+      "title": "Her full name is said exactly once",
+      "summary": "Turn subtitles on in Chapter 3.",
+      "body": [
+        "Her full name is Lucia Maria Rivera Caminos. It's said only once: her mother says it in Spanish during the Chapter 3 mission 'Mami Knows Best', and it only shows up in the subtitles."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "powerpyx",
+        "gtabites"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 3",
+      "proTip": "Turn subtitles on before Chapter 3 or you'll miss it."
+    },
+    {
+      "id": "lucia-origins",
+      "category": "lucia",
+      "title": "Puerto Rican, by way of Liberty City",
+      "summary": "Her family moved south — and Liberty City stays off the map.",
+      "body": [
+        "Lucia is Puerto Rican, and her family came to Leonida from Liberty City. The fan wiki lists Bohan as her birthplace.",
+        "Guides note this is about the only time Liberty City comes up in the story. Don't go looking for it: it isn't on the map."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gta6autos",
+        "fandom"
+      ]
+    },
+    {
+      "id": "family-overview",
+      "category": "family",
+      "title": "Who's who in her family",
+      "summary": "Her mother, her aunt, and the father who taught her to fight.",
+      "body": [
+        "Her father gave her the fighting skills Rockstar's character page talks about. Her mother Mia reappears in Vice City later in the story. Her aunt Lorena, Mia's sister, still lives back in Liberty State and plays a quieter but important role.",
+        "Most of these relationships play out through calls, texts and optional missions, so answer your phone."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "powerpyx",
+        "gta6house",
+        "rockstar"
+      ]
+    },
+    {
+      "id": "family-tomas",
+      "category": "family",
+      "title": "Tomás",
+      "summary": "The secret at the heart of her story.",
+      "body": [
+        "Lucia has a young son, Tomás ('Tommy'), and Jason is his father. Lucia kept the pregnancy from him.",
+        "Guides describe a prologue flashback tied to a payday-loan robbery and her arrest, after which child services took Tomás. He now lives with her aunt Lorena in Liberty State."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "gtabites",
+        "powerpyx"
+      ]
+    },
+    {
+      "id": "family-mia",
+      "category": "family",
+      "title": "Mia covers for her",
+      "summary": "Her mother runs a real estate business — and lies to the parole board.",
+      "body": [
+        "In Chapter 3, Mia is running a new real estate business in Vice City and gives Lucia the missions 'Mami Knows Best' and 'South Leonida Real Estate'.",
+        "A detail players love: the parole board has been calling Mia about where Lucia is, and Mia tells them she's in Puerto Rico."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "space4mami",
+        "powerpyx"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 3"
+    },
+    {
+      "id": "family-lorena-money",
+      "category": "family",
+      "title": "Send money to Lorena",
+      "summary": "An optional BuckMe payment most players skip.",
+      "body": [
+        "At points in the story, aunt Lorena calls about money problems, and Lucia can send her $5,000 through BuckMe. One guide tracks two separate $5,000 payments.",
+        "These are optional and easy to miss if you ignore calls."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "clutchbase",
+        "gta6house"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "family-diego",
+      "category": "family",
+      "title": "Who exactly is Diego?",
+      "summary": "Sources disagree.",
+      "body": [
+        "One source lists Diego as Lucia's uncle. A mission walkthrough suggests he's Lorena's husband, home with the kids because his work shifts dried up. Neither reading is confirmed."
+      ],
+      "confidence": "theory",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "space4mami",
+        "gta6house"
+      ]
+    },
+    {
+      "id": "duo-switching",
+      "category": "duo",
+      "title": "Switching rules",
+      "summary": "Switch almost anywhere — but some missions lock you in.",
+      "body": [
+        "Once switching is unlocked you can change characters almost anywhere. Some missions require a specific lead, so the option is greyed out during those."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "grandthefgg",
+        "gamerant"
+      ]
+    },
+    {
+      "id": "duo-bond",
+      "category": "duo",
+      "title": "Small gestures matter",
+      "summary": "A fan guide says shared activities build the pair's bond.",
+      "body": [
+        "One fan guide claims that holding hands, doing activities together and avoiding certain solo outings affect Jason and Lucia's bond, which can change dialogue.",
+        "Another guide calls the romance optional. Treat the specifics as unconfirmed until more players compare notes."
+      ],
+      "confidence": "theory",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gmtreks",
+        "mmoculture"
+      ]
+    },
+    {
+      "id": "duo-safehouses",
+      "category": "duo",
+      "title": "Shared safehouses",
+      "summary": "Lucia can use Jason's places, including Key Lento.",
+      "body": [
+        "Lucia can use the same safehouses as Jason, including the stilt house in Key Lento — which also has the gym mentioned in Stats & Upgrades."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "grandthefgg",
+        "sportskeeda"
+      ]
+    },
+    {
+      "id": "duo-profiles",
+      "category": "duo",
+      "title": "Two criminal records",
+      "summary": "Each lead has a separate criminal profile.",
+      "body": [
+        "Guides note that Jason and Lucia keep separate criminal profiles alongside separate stats, wardrobes and side activities. Think of them as two careers, not one shared save."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "scroll"
+      ]
+    },
+    {
+      "id": "duo-relationship-meter",
+      "category": "duo",
+      "title": "The relationship meter",
+      "summary": "Four levels, from 'Running on Empty' to 'Hot Together'.",
+      "body": [
+        "Jason and Lucia's relationship is tracked on a four-step meter that guides list as Running on Empty up to Hot Together. You can check it from the Jason & Lucia menu.",
+        "It rises when you spend time together, run jobs as a pair, and answer calls and texts. It drops when you ignore your partner or leave them behind.",
+        "Guides that reached Hot Together recommend playing both characters roughly equally and keeping up small, consistent gestures."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "techbasket",
+        "gtabaseendings",
+        "conquestendings"
+      ],
+      "proTip": "Answering texts is the cheapest way to keep the meter up."
+    },
+    {
+      "id": "duo-breakup",
+      "category": "duo",
+      "title": "Can they actually break up?",
+      "summary": "Guides flatly contradict each other.",
+      "body": [
+        "Some guides describe a breakup scene, triggered by Lucia, Jason or both, if the meter falls too low before the finale. Others say neglect only lowers the meter and never ends the relationship. Until it's settled, keep the meter healthy."
+      ],
+      "confidence": "theory",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "svgendings",
+        "gtabaseendings"
+      ]
+    },
+    {
+      "id": "stats-separate",
+      "category": "progression",
+      "title": "Jason and Lucia level up separately",
+      "summary": "Training one lead doesn't automatically train the other.",
+      "body": [
+        "Each character has their own stats. Hours spent maxing Jason do nothing for Lucia unless the activity specifically credits both.",
+        "Plan your training sessions: decide who you'll play most in the late game and prioritise them."
+      ],
+      "confidence": "confirmed",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "sportskeeda",
+        "scroll",
+        "leonidastreets"
+      ]
+    },
+    {
+      "id": "stats-shared-workout",
+      "category": "progression",
+      "title": "The double-workout trick",
+      "summary": "Once switching unlocks, one workout can count for both leads.",
+      "body": [
+        "Sportskeeda reports that after 'Coffee Break' in Chapter 2, when you finish a gym workout as one character, the other completes the same workout automatically.",
+        "That effectively halves the time needed to raise both characters' Strength. Few players notice because the game doesn't call it out."
+      ],
+      "proTip": "Do all your gym grinding after Coffee Break, not before.",
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "chapter": "Chapter 2",
+      "sources": [
+        "sportskeeda"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "stats-strength-weights",
+      "category": "progression",
+      "title": "Where to raise Strength",
+      "summary": "Weight training grants permanent Strength progress.",
+      "body": [
+        "Weight training gives permanent Strength progression. Guides point to the gym at the Key Lento safehouse (available in Chapter 1) and the Muscle Sands Outdoor Gym."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "sportskeeda"
+      ]
+    },
+    {
+      "id": "stats-stamina-focus",
+      "category": "progression",
+      "title": "Stamina and Focus come from routines",
+      "summary": "Gym sessions, punching bags and safehouse routines all count.",
+      "body": [
+        "Beyond Strength, guides say Lucia's Stamina and Focus improve through open-world activities: gym workouts, punching-bag sessions and safehouse routines."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "fandom",
+        "gmtreks"
+      ]
+    },
+    {
+      "id": "stats-save-for-lucia",
+      "category": "progression",
+      "title": "Hold some stat boosts for Chapter 2",
+      "summary": "Chapter 1 boosts can only go to Jason.",
+      "body": [
+        "Because only Jason is playable in Chapter 1, any permanent stat boost you trigger there is credited to him. ConquestCapped calls out activities such as 'Do the Final Flush' and the mushroom maze.",
+        "If you want those boosts on Lucia, leave them until Chapter 2 and do them as her."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "chapter": "Chapter 1–2",
+      "sources": [
+        "conquest"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "stats-no-unique-ability",
+      "category": "progression",
+      "title": "Ignore 'secret superpower' claims",
+      "summary": "Most guides say neither lead has an exclusive special ability.",
+      "body": [
+        "Several guides say Jason and Lucia share the same core stats and both use Focus, a slow-motion aiming ability. What differs is their missions, outfits, side activities and criminal profiles.",
+        "Some sites list named, character-exclusive powers, but those claims aren't corroborated elsewhere. Don't plan your build around them."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "scroll",
+        "leonidastreets"
+      ]
+    },
+    {
+      "id": "ctrl-signals",
+      "category": "controls",
+      "title": "Turn signals actually do something",
+      "summary": "Tap left or right on the D-pad while driving.",
+      "body": [
+        "Indicators are functional. Other drivers can see them, and they switch off automatically once you complete the turn, or when you tap the same direction again."
+      ],
+      "input": {
+        "playstation": "D-pad ← / →",
+        "xbox": "D-pad ← / →"
+      },
+      "confidence": "confirmed",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "pcgamer",
+        "pushsquare",
+        "gamesradar"
+      ]
+    },
+    {
+      "id": "ctrl-engine-running",
+      "category": "controls",
+      "title": "Leave the engine running",
+      "summary": "Double-tap the exit button to keep it idling.",
+      "body": [
+        "Double-tapping the exit button as you get out leaves the engine running, which saves a second or two on a getaway. It works on boats too."
+      ],
+      "input": {
+        "playstation": "Double-tap △",
+        "xbox": "Double-tap Y"
+      },
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "pcgamer",
+        "gamesradar"
+      ]
+    },
+    {
+      "id": "ctrl-duck",
+      "category": "controls",
+      "title": "Duck behind the wheel",
+      "summary": "Hide in a stopped car — with one big caveat.",
+      "body": [
+        "Holding the button in a stationary vehicle ducks you below the dashboard.",
+        "Police will still spot you if the vehicle itself has Heat, so swap cars first."
+      ],
+      "input": {
+        "playstation": "Hold ○",
+        "xbox": "Hold B"
+      },
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "pushsquare",
+        "gamesradar"
+      ]
+    },
+    {
+      "id": "ctrl-focus-anywhere",
+      "category": "controls",
+      "title": "Trigger Focus without aiming",
+      "summary": "Click both sticks to activate Focus anywhere.",
+      "body": [
+        "Focus isn't limited to aiming. Clicking both sticks together activates it at any time, which is useful for reading a scene before a fight."
+      ],
+      "input": {
+        "playstation": "L3 + R3",
+        "xbox": "LS + RS"
+      },
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "pcgamer",
+        "purexbox"
+      ]
+    },
+    {
+      "id": "ctrl-door-bash",
+      "category": "controls",
+      "title": "Door-check people while driving",
+      "summary": "Swing the car door open on the move.",
+      "body": [
+        "While driving you can fling your door open into cyclists, other cars or anyone trying to pull you out."
+      ],
+      "input": {
+        "playstation": "□",
+        "xbox": "X"
+      },
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamesradar",
+        "pushsquare"
+      ]
+    },
+    {
+      "id": "ctrl-waink-scan",
+      "category": "controls",
+      "title": "Scan a car before you steal it",
+      "summary": "Open the WAiNK phone app on foot.",
+      "body": [
+        "Holding up on the D-pad while on foot opens the WAiNK app, which can scan a vehicle before you take it. That's how you avoid stealing low-value cars for turn-ins."
+      ],
+      "input": {
+        "playstation": "Hold D-pad ↑",
+        "xbox": "Hold D-pad ↑"
+      },
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "pcgamer",
+        "purexbox"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "ctrl-flip-car",
+      "category": "controls",
+      "title": "Push an overturned car back over",
+      "summary": "Wiggling the stick won't flip it — your hands will.",
+      "body": [
+        "Steering won't right a flipped car. Walk up to it and you can push it back onto its wheels."
+      ],
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamesradar",
+        "pst"
+      ]
+    },
+    {
+      "id": "ctrl-bottle-throw",
+      "category": "controls",
+      "title": "Throw bottles as distractions",
+      "summary": "Pull guards away from a doorway without a shot fired.",
+      "body": [
+        "With a bottle in hand, hold the trigger, aim, then release to throw it. The noise draws enemies toward it, opening a stealth route."
+      ],
+      "input": {
+        "playstation": "Hold R2, aim, release",
+        "xbox": "Hold RT, aim, release"
+      },
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "pst",
+        "pushsquare"
+      ]
+    },
+    {
+      "id": "ctrl-pass-snack",
+      "category": "controls",
+      "title": "Share snacks with your partner",
+      "summary": "A small interaction most players never discover.",
+      "body": [
+        "If you're carrying two separate snacks or drinks, target your partner and you can hand one over. Players report this only appears from Chapter 2."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "chapter": "Chapter 2",
+      "sources": [
+        "purexbox"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "ctrl-jetski-push",
+      "category": "controls",
+      "title": "Shove a beached jet ski back in",
+      "summary": "Ran aground? Don't swim — push.",
+      "body": [
+        "One guide reports that standing beside a jet ski stuck on the sand and holding the left bumper pushes it back into the water."
+      ],
+      "input": {
+        "playstation": "Hold L1",
+        "xbox": "Hold LB"
+      },
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "pst"
+      ]
+    },
+    {
+      "id": "ctrl-melee-moves",
+      "category": "controls",
+      "title": "Melee goes deeper than punch and kick",
+      "summary": "Suplexes, spears and running dropkicks are in.",
+      "body": [
+        "Hand-to-hand combat includes a wide set of context moves — German suplexes, spears and running dropkicks among them. Experiment with sprinting into an opponent and attacking from behind."
+      ],
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "pcgamer",
+        "pushsquare"
+      ]
+    },
+    {
+      "id": "heat-loop",
+      "category": "heat",
+      "title": "The three-step escape",
+      "summary": "Line of sight, search zone, Heat icons — in that order.",
+      "body": [
+        "Losing the cops takes more than outrunning them. First break line of sight. Then get out of the red search zone. Finally, clear every Heat icon under your stars.",
+        "Skip the last step and police can re-acquire you, because they still know your face, clothes or car."
+      ],
+      "confidence": "confirmed",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "gtabase",
+        "alcast",
+        "gtaboss"
+      ]
+    },
+    {
+      "id": "heat-icons",
+      "category": "heat",
+      "title": "What each Heat icon means",
+      "summary": "Every icon has a matching fix.",
+      "body": [
+        "Guides list icons for appearance, outfit, vehicle, weapon, CCTV and accomplice.",
+        "Fixes: change your mask, hat or glasses (appearance); swap outfits (outfit); ditch or repaint the car (vehicle); holster your gun (weapon); destroy the footage (CCTV); split up from your partner (accomplice)."
+      ],
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtabase",
+        "gtaboss"
+      ]
+    },
+    {
+      "id": "heat-split-up",
+      "category": "heat",
+      "title": "Split up to drop the accomplice icon",
+      "summary": "Police are looking for a pair. Don't be one.",
+      "body": [
+        "When police know they're after two people, travelling together keeps the accomplice icon lit. Splitting Jason and Lucia up is the fix — an easy step to forget mid-chase."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtabase"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "heat-low-star-wait",
+      "category": "heat",
+      "title": "At one or two stars, just hide",
+      "summary": "Staying out of sight briefly is often enough.",
+      "body": [
+        "One guide says that at one or two stars, staying out of sight for roughly 30–60 seconds usually lets the wanted level decay. Others agree it fades with time but give no fixed number."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "alcast",
+        "gtaboss"
+      ]
+    },
+    {
+      "id": "heat-respray",
+      "category": "heat",
+      "title": "Respray shops: what's disputed",
+      "summary": "Don't bank on a paint job clearing active stars.",
+      "body": [
+        "One guide says a respray instantly clears your wanted level; another says it only clears recognition of the vehicle. Until that's settled, assume it fixes the vehicle icon and nothing more."
+      ],
+      "confidence": "theory",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtabase",
+        "gtaboss"
+      ]
+    },
+    {
+      "id": "heat-patch",
+      "category": "heat",
+      "title": "Stars never clearing? Update the game",
+      "summary": "A launch bug made wanted levels stick.",
+      "body": [
+        "A guide notes that patch 01.002.002 fixed a bug that could make it impossible to lose your wanted level. If you're stuck at stars that won't decay, check for updates."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtaboss"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "heist-order",
+      "category": "heists",
+      "title": "The perfect robbery order",
+      "summary": "Crowd, alarm, loot, CCTV, escape.",
+      "body": [
+        "Guides agree on a fixed sequence: control the crowd, disable the alarm, loot, destroy the CCTV footage, then leave.",
+        "Skip the CCTV step and you walk out with a Heat icon you could have avoided."
+      ],
+      "confidence": "confirmed",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "alcastrob",
+        "tech4gamers",
+        "gtabase"
+      ]
+    },
+    {
+      "id": "heist-partner-bags",
+      "category": "heists",
+      "title": "Bring your partner and double your haul",
+      "summary": "Two stash bags solo, four with a partner.",
+      "body": [
+        "Your partner raises your carry limit from two stash bags to four, which guides say you need to empty a large vault in one trip. Whoever you aren't controlling handles crowd control and takes D-pad commands.",
+        "Robbing a medium- or high-security target alone just makes it harder. Doing jobs together also feeds the relationship meter."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "alcastrob",
+        "tech4gamers"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "heist-aim-dont-shoot",
+      "category": "heists",
+      "title": "Aim, don't shoot",
+      "summary": "A raised gun does the job without the fallout.",
+      "body": [
+        "Pointing a gun gets clerks to hand over cash and keeps guards down. Actually firing raises both your wanted level and your Criminal Profile, and your profile matters for the ending."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "tech4gamers",
+        "gtabaseendings"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "heist-safe-codes",
+      "category": "heists",
+      "title": "Don't trust safe-code lists",
+      "summary": "Codes are reported to be randomised.",
+      "body": [
+        "Lists of safe codes circulating online may not match your game: one guide reports that codes are randomised. Find the code in the level instead of copying someone else's."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamespotsafe",
+        "alcastrob"
+      ]
+    },
+    {
+      "id": "heist-raul",
+      "category": "heists",
+      "title": "Raul Bautista plans the big scores",
+      "summary": "Specialists tailored to every target.",
+      "body": [
+        "Major story heists are organised by veteran bank robber Raul Bautista, who brings in specialists for each target. One wiki lists the Chapter 3 cartel job as a chain of setups, from casing the Sinfrontera National Bank through preparing explosives to the heist itself."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "gameswiki",
+        "alcastrob"
+      ],
+      "chapter": "Chapter 3"
+    },
+    {
+      "id": "money-cars",
+      "category": "money",
+      "title": "Stolen car turn-ins are the early earner",
+      "summary": "Reliable cash, but there's a daily cap.",
+      "body": [
+        "Most guides rank vehicle turn-ins as the best early money. Payouts run from hundreds to a couple of thousand per car.",
+        "There's a limit on how many cars you can sell every 24 in-game hours, so pick the best car each time."
+      ],
+      "proTip": "Use the WAiNK scan (hold D-pad up) to check a car's value before committing.",
+      "confidence": "confirmed",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "forbes",
+        "dualshockers",
+        "vice"
+      ]
+    },
+    {
+      "id": "money-stash-not-cash",
+      "category": "money",
+      "title": "Loot isn't money until you fence it",
+      "summary": "Jewellery, drugs and cars in your stash are still just stuff.",
+      "body": [
+        "Stash-bag loot — jewellery, narcotics, stolen cars — doesn't count as cash until you take it to a fence or drop-off. Cash out before picking another fight."
+      ],
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "iggm",
+        "vice"
+      ]
+    },
+    {
+      "id": "money-narcotics",
+      "category": "money",
+      "title": "The contrarian pick: rob the dealers",
+      "summary": "VICE says it beats car theft in Chapters 1–2.",
+      "body": [
+        "Against the consensus, VICE argues the fastest early money is stealing narcotics from Illegal Operations and selling them to specific buyers. It's riskier, but worth a try if car turn-ins have hit their daily cap."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "vice"
+      ]
+    },
+    {
+      "id": "money-jewelry",
+      "category": "money",
+      "title": "Back-door jewellery jobs",
+      "summary": "One site's testing puts payouts in the tens of thousands.",
+      "body": [
+        "One guide reports roughly $20,000 from back-door entries at jewellers such as Victoria Lee Jeweler, and about $15,000 from register robberies at Lombank. Other guides haven't confirmed these numbers."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "iggm"
+      ]
+    },
+    {
+      "id": "money-save-for-story",
+      "category": "money",
+      "title": "Don't blow your first big score",
+      "summary": "The story may ask you for cash later.",
+      "body": [
+        "Big heists and bank jobs pay more later in the game, and guides note that story progress may require money on hand. Buy what you need, but keep a buffer."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "forbes",
+        "dualshockers"
+      ]
+    },
+    {
+      "id": "money-buckme-atm",
+      "category": "money",
+      "title": "Cash isn't banked until you hit an ATM",
+      "summary": "Carried cash and BuckMe are separate.",
+      "body": [
+        "Money you carry only moves into your BuckMe account when you deposit it at an ATM. Guides place the BuckMe unlock in the Chapter 1 mission 'Buck Me!'.",
+        "Sources disagree on whether death or arrest costs you money from your account, so deposit big scores promptly."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "beebomphone",
+        "gta6how",
+        "gamesradarsavings"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "style-salons",
+      "category": "style",
+      "title": "Finding salons and barbers",
+      "summary": "Look for the scissors icon under Style.",
+      "body": [
+        "Salons and barbers are marked with a scissors icon under the Style category on the map. Guides count 18 hair salons. Kurt's Barber Shop is the main stop for cuts and colour."
+      ],
+      "confidence": "confirmed",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "noobfeed",
+        "meowdb",
+        "redbullstyle"
+      ]
+    },
+    {
+      "id": "style-hair",
+      "category": "style",
+      "title": "How many hairstyles does Lucia have?",
+      "summary": "Anywhere from 37 to 84, depending on who's counting.",
+      "body": [
+        "Red Bull counts 37 signature hairstyles for Lucia at $55 to $210 each, from Goddess Box Braids to the Choppy Mullet. MeowDB lists 84.",
+        "One standout: the Platinum-Pink Ombré Straight Lob costs $190 at Kurt's."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbullstyle",
+        "meowdb",
+        "keengamerstyle"
+      ]
+    },
+    {
+      "id": "style-lucia-only",
+      "category": "style",
+      "title": "Makeup and nails are Lucia-only",
+      "summary": "Beauty salons offer options Jason can't use.",
+      "body": [
+        "Beauty salons handle makeup and manicures, and guides say those options are exclusive to Lucia."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbullstyle",
+        "keengamerstyle"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "style-tattoos",
+      "category": "style",
+      "title": "Tattoo parlours worth the trip",
+      "summary": "Stick-and-poke in Port Gellhorn and an exclusive Vice City studio.",
+      "body": [
+        "Freedom Tattoo in Port Gellhorn offers a raw stick-and-poke look, with designs split evenly between Jason and Lucia.",
+        "Ultimate Edition owners get the Electric Fang Tattoo Parlor in Vice City, with more than 50 exclusive designs by the art collective FAILE."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbullstyle"
+      ]
+    },
+    {
+      "id": "style-ultimate",
+      "category": "style",
+      "title": "Ultimate Edition extras for Lucia",
+      "summary": "An exclusive salon and a free hairstyle.",
+      "body": [
+        "Sara's Unisex Salon offers exclusive hairstyles for both characters. The Vintage Vice City Pack includes a free Lucia hairstyle, the Voluminous Curly Lob."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "keengamerstyle",
+        "redbullstyle"
+      ]
+    },
+    {
+      "id": "style-outfits-heat",
+      "category": "style",
+      "title": "Your wardrobe is an escape tool",
+      "summary": "A spare outfit clears a Heat icon.",
+      "body": [
+        "Outfit and appearance are both Heat icons. Changing clothes, a hat or glasses clears them, so a quick change at a safehouse is one of the fastest ways to cool down."
+      ],
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtabase",
+        "gtaboss"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "style-cosplay",
+      "category": "style",
+      "title": "Cosplay looks",
+      "summary": "The wardrobe can recreate other famous characters.",
+      "body": [
+        "GameSpot shows outfit combinations that let Jason and Lucia cosplay as characters from other games — mix and match pieces to recreate a favourite look."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gamespotoutfits"
+      ]
+    },
+    {
+      "id": "phone-waink",
+      "category": "phone",
+      "title": "WAiNK tells you everything about a car",
+      "summary": "Value, locks, security, trackers and registration.",
+      "body": [
+        "WAiNK is available from the start and opens directly if you hold up on the D-pad. A scan shows a car's estimated value, lock status, security features, whether it has a tracker, and its registration cost.",
+        "Check for a tracker before you steal a car to sell."
+      ],
+      "confidence": "confirmed",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "beebomphone",
+        "gta6how",
+        "pcgamer"
+      ],
+      "input": {
+        "playstation": "Hold D-pad ↑",
+        "xbox": "Hold D-pad ↑"
+      }
+    },
+    {
+      "id": "phone-buckme",
+      "category": "phone",
+      "title": "BuckMe is your bank",
+      "summary": "Checking, ATMs and the Family Savings account.",
+      "body": [
+        "BuckMe handles your money: checking, ATM deposits and the joint Family Savings account. Guides place the unlock in the Chapter 1 mission 'Buck Me!'."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "beebomphone",
+        "gamesradarsavings"
+      ]
+    },
+    {
+      "id": "phone-other-apps",
+      "category": "phone",
+      "title": "The rest of the home screen",
+      "summary": "RydeMe, Scooter Bros, Snapmatic, WhatUp and more.",
+      "body": [
+        "Other apps that come up across guides include RydeMe, Scooter Bros, Snapmatic, WhatUp and Vice City Real Estate. Guides count roughly 12–15 apps in total."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "beebomphone",
+        "gta6how"
+      ]
+    },
+    {
+      "id": "phone-no-lifeinvader",
+      "category": "phone",
+      "title": "Apps from old rumour lists",
+      "summary": "Not every pre-launch app made it in.",
+      "body": [
+        "Pre-launch lists named apps such as Lifeinvader, Bleeter and Peekhole. Launch-week guides haven't confirmed them in the game, so don't go hunting."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gta6how"
+      ]
+    },
+    {
+      "id": "egg-yacht",
+      "category": "secrets",
+      "title": "A familiar boat in the front yard",
+      "summary": "Look outside Jason's Keys safehouse.",
+      "body": [
+        "A boat sitting in the yard outside Jason's safehouse in the Leonida Keys looks like the yacht stolen from Michael in GTA V."
+      ],
+      "confidence": "confirmed",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "redbulleggs",
+        "theloadout"
+      ]
+    },
+    {
+      "id": "egg-skunk-ape",
+      "category": "secrets",
+      "title": "The cryptid hunter",
+      "summary": "Kirk's side mission only starts at night.",
+      "body": [
+        "A cryptid hunter named Kirk offers a Skunk Ape side mission. It can only be started at night, which is why many players miss it."
+      ],
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbulleggs",
+        "mobalytics"
+      ]
+    },
+    {
+      "id": "egg-jetski-dog",
+      "category": "secrets",
+      "title": "Rescued by a dog on a jet ski",
+      "summary": "Get stranded at sea and wait.",
+      "body": [
+        "Get stranded in the water in Leonida Bay or Gambit Bay and you may be rescued by a dog driving a jet ski. It has no fixed spawn, so give it time."
+      ],
+      "confidence": "confirmed",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbulleggs",
+        "theloadout"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "egg-elevator",
+      "category": "secrets",
+      "title": "The late-night elevator scare",
+      "summary": "Haymarket Building, West Ocean Beach, 10 PM–2 AM.",
+      "body": [
+        "Ride the elevator in the Haymarket Building in West Ocean Beach between 10 PM and 2 AM in-game for a horror-movie clown nod."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "theloadout"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "egg-alien-facility",
+      "category": "secrets",
+      "title": "The spaceship puzzle chain",
+      "summary": "A model, a code and a hidden control room.",
+      "body": [
+        "Aboard the spaceship, a model of the solar system shows an image of a place in Leonida. Solving a puzzle there gives you a random code.",
+        "Back on the ground, find the pictured compound: the code opens a control room."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "theloadout",
+        "space4games"
+      ]
+    },
+    {
+      "id": "egg-monument",
+      "category": "secrets",
+      "title": "The unexplained horse monument",
+      "summary": "North of Port Gellhorn — nobody has cracked it yet.",
+      "body": [
+        "North of Port Gellhorn stands the Monument of Leonidan Supremacy: a pillar holding a globe, ringed by four horse statues. Players haven't found what, if anything, it triggers."
+      ],
+      "confidence": "theory",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "space4games"
+      ]
+    },
+    {
+      "id": "egg-clone-bunker",
+      "category": "secrets",
+      "title": "The code-locked bunker",
+      "summary": "Earlier versions of Jason and Lucia — or a dev joke?",
+      "body": [
+        "A player reports finding earlier versions of the Jason and Lucia character models inside a bunker that needs a code to open, which has fuelled a 'clone' theory. Unverified."
+      ],
+      "confidence": "theory",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "space4games"
+      ]
+    },
+    {
+      "id": "comp-overview",
+      "category": "completion",
+      "title": "How big is 100%?",
+      "summary": "About 55 trophies and 60–80 hours with side content.",
+      "body": [
+        "Guides list about 55 trophies. Story trophies unlock naturally, and a common estimate for the story plus side content is 60 to 80 hours."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "keengamertrophy",
+        "leonidaverse"
+      ]
+    },
+    {
+      "id": "comp-cards",
+      "category": "completion",
+      "title": "Trading cards: 18 sets, 480 cards",
+      "summary": "Three sets for a trophy, fifteen for 100%.",
+      "body": [
+        "There are 18 card sets totalling 480 cards. Completing three sets earns the Silver trophy 'Don't Touch My Deck'. For 100% you need 15 of the 18 sets — not all of them."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "leonidaverse",
+        "leonidawalk"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "comp-waink",
+      "category": "completion",
+      "title": "Landmark scans: 100 of 112",
+      "summary": "'You WAiNKer!' doesn't need every scan.",
+      "body": [
+        "Scanning landmarks with WAiNK counts toward the trophy 'You WAiNKer!'. Guides list 112 locations, and you only need any 100 of them."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "leonidaverse",
+        "keengamertrophy"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "comp-underwater",
+      "category": "completion",
+      "title": "Underwater discoveries",
+      "summary": "33 total — every one counts.",
+      "body": [
+        "Guides cite 33 underwater discoveries, and all of them are required for 100%. This is the collectible with no margin for error."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "leonidaverse"
+      ]
+    },
+    {
+      "id": "comp-meditation",
+      "category": "completion",
+      "title": "Meditation spots",
+      "summary": "15 of 18 needed.",
+      "body": [
+        "There are 18 meditation spots. You need 15 of them for 100%."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "leonidaverse",
+        "leonidawalk"
+      ]
+    },
+    {
+      "id": "comp-flamingos",
+      "category": "completion",
+      "title": "The 100 flamingos",
+      "summary": "An odd collectible with a big count.",
+      "body": [
+        "One guide lists 100 flamingo collectibles needed for 100% completion. Few other details have been published yet."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "leonidaverse"
+      ]
+    },
+    {
+      "id": "comp-strangers",
+      "category": "completion",
+      "title": "Strangers & Freaks",
+      "summary": "Eight strands across Leonida.",
+      "body": [
+        "Completing eight Strangers & Freaks mission strands across Leonida unlocks the trophy of the same name. Guides also tie trophies to character strands for Andy, Kenton and Lucia herself, plus Billy and Yago."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "keengamertrophy",
+        "leonidawalk"
+      ]
+    },
+    {
+      "id": "comp-activities",
+      "category": "completion",
+      "title": "Side activities to try",
+      "summary": "Fishing, hunting, pool, arcades and more.",
+      "body": [
+        "Confirmed activities include fishing, hunting, pool and arcade games. Kayaking, jet skiing, airboating, base jumping and scuba diving are also reported."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "leonidawalk"
+      ]
+    },
+    {
+      "id": "end-three-factors",
+      "category": "endings",
+      "title": "Three things decide your ending",
+      "summary": "Relationship, Criminal Profiles and Family Savings.",
+      "body": [
+        "Most guides agree on three factors: the relationship meter, both characters' Criminal Profiles, and the balance in the joint Family Savings account.",
+        "Not every outlet agrees on how much each one matters, so the rest of this section labels what's disputed."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": true,
+      "sources": [
+        "gtabaseendings",
+        "conquestendings",
+        "gamesradarsavings"
+      ]
+    },
+    {
+      "id": "end-savings",
+      "category": "endings",
+      "title": "Family Savings: the $2M target",
+      "summary": "Deposits are one-way. Hit the top tier before Protective Custody.",
+      "body": [
+        "Family Savings is a joint BuckMe account opened in Chapter 1. Money goes in and never comes out, and guides say death, arrest and bail can't touch it.",
+        "Savings tiers unlock small perks. The top tier is $2,000,000, and one guide says it must be deposited before you start the Chapter 5 mission 'Protective Custody'."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "gamesradarsavings",
+        "timesaver",
+        "rarethief"
+      ],
+      "hiddenGem": true,
+      "proTip": "Only deposit money you won't need: it's locked for good."
+    },
+    {
+      "id": "end-profile",
+      "category": "endings",
+      "title": "Keep your Criminal Profile clean",
+      "summary": "Violent profiles steer you toward bad endings.",
+      "body": [
+        "A profile at Violent or worse pushes you toward a bad ending. For the best outcome guides call for both characters at Professional — one says Hardened Criminal also works.",
+        "Gunfire during robberies raises your profile, so aim without shooting."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "gtabaseendings",
+        "conquestendings"
+      ]
+    },
+    {
+      "id": "end-not-money-alone",
+      "category": "endings",
+      "title": "Money alone won't save you",
+      "summary": "A player hit $2M and still got a bad outcome.",
+      "body": [
+        "One player report: with the full $2,000,000 saved but the relationship at only 'Crazy in Love' (3 of 4), Jason still stayed in prison. Guides recommend maxing all three factors together."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "gtabaseendings",
+        "rarethief"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "end-disputed",
+      "category": "endings",
+      "title": "What's still disputed",
+      "summary": "Not everyone agrees the meter matters.",
+      "body": [
+        "SVG reports that the tower endings ignore your romance, and another outlet notes the game shows no visible relationship check at the finale. Treat any 'guaranteed best ending' recipe with caution."
+      ],
+      "confidence": "theory",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "svgendings",
+        "gtabaseendings"
+      ]
+    },
+    {
+      "id": "leonida-regions",
+      "category": "leonida",
+      "title": "The six regions",
+      "summary": "Rockstar's official overview of Leonida.",
+      "body": [
+        "Rockstar's site introduces Leonida through six areas: Vice City, the Leonida Keys, Grassrivers, Port Gellhorn, Ambrosia and Mount Kalaga National Park.",
+        "Lucia's story starts close to the Keys, which is why the Key Lento safehouse shows up so often in this guide."
+      ],
+      "confidence": "official",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "rockstar"
+      ]
+    },
+    {
+      "id": "leonida-night-content",
+      "category": "leonida",
+      "title": "Explore after dark",
+      "summary": "Some content only exists at night.",
+      "body": [
+        "Several secrets in this guide are time-gated — Kirk's cryptid hunt only starts at night, and the elevator scare runs from 10 PM to 2 AM. If an area feels empty by day, come back after dark."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbulleggs",
+        "theloadout"
+      ]
+    },
+    {
+      "id": "leonida-chapters",
+      "category": "leonida",
+      "title": "Five chapters",
+      "summary": "From 'Just Like Paradise' to 'Top of the World, Ma'.",
+      "body": [
+        "The story runs across five chapters. Chapter 1 is 'Just Like Paradise' (Lucia's prologue and release) and Chapter 2 is 'Paradise Lost', which opens with 'What's in the Bag?' at a Port Gellhorn motel.",
+        "Guides commonly list Chapter 4 as 'Vice City, Baby' and Chapter 5 as 'Top of the World, Ma'. Mission counts vary between 91 and 94 depending on the source."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "gtabasemissions",
+        "game8missions"
+      ]
+    }
+  ]
+}
