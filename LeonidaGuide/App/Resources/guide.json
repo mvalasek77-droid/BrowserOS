@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "2026.12.07.3",
+  "contentVersion": "2026.12.07.4",
   "updated": "2026-12-07",
   "sources": {
     "rockstar": {
@@ -654,6 +654,150 @@
     "redbullwanted": {
       "name": "Red Bull — Wanted & Heat levels",
       "url": "https://www.redbull.com/in-en/gta-6-wanted-heat-levels"
+    },
+    "viceromance": {
+      "name": "VICE — Romance and criminal profile system",
+      "url": "https://www.vice.com/en/article/gta-6-romance-criminal-profile-details/"
+    },
+    "g2aprofiles": {
+      "name": "G2A News — Criminal profiles explained",
+      "url": "https://www.g2a.com/news/gta-6-news/gta-6-criminal-profiles-explained/"
+    },
+    "bytewire": {
+      "name": "ByteWire — Triggering a breakup",
+      "url": "https://bytewire.news/players-can-trigger-a-breakup-between-jason-and-lucia-in-gta-6/"
+    },
+    "banter": {
+      "name": "gta6.house — Banter you only hear together",
+      "url": "https://gta6.house/guides/gta-6-jason-lucia-partner-hangout-banter"
+    },
+    "meowdbrel": {
+      "name": "MeowDB — Jason and Lucia's relationship",
+      "url": "https://meowdb.com/gta6/relationship"
+    },
+    "fandomwiremandy": {
+      "name": "FandomWire — Hidden dialogue about Mandy",
+      "url": "https://fandomwire.com/gta-6-hidden-dialogue-confirms-jason-mandy-history/"
+    },
+    "game8weight": {
+      "name": "Game8 — Weight and fitness",
+      "url": "https://game8.co/games/GTA-6/archives/638525"
+    },
+    "keengamerfitness": {
+      "name": "KeenGamer — Fitness system & body types",
+      "url": "https://www.keengamer.com/articles/guides/gta-vi-jason-lucias-fitness-system-explained-strenght-stamina-and-body-types/"
+    },
+    "meowdbbody": {
+      "name": "MeowDB — Body and weight",
+      "url": "https://meowdb.com/gta6/body"
+    },
+    "gtabaseburim": {
+      "name": "GTABase — Burim",
+      "url": "https://www.gtabase.com/gta-6/characters/burim"
+    },
+    "techwisermattia": {
+      "name": "TechWiser — Who is Mattia",
+      "url": "https://techwiser.com/gta-6-mattia/"
+    },
+    "techwiserkat": {
+      "name": "TechWiser — Kat",
+      "url": "https://techwiser.com/gta-6-kat/"
+    },
+    "meowdbkat": {
+      "name": "MeowDB — Kat",
+      "url": "https://meowdb.com/gta6/npcs/kat"
+    },
+    "meowdbstefanie": {
+      "name": "MeowDB — Stefanie Gates",
+      "url": "https://meowdb.com/gta6/npcs/stefanie-gates"
+    },
+    "meowdbwilson": {
+      "name": "MeowDB — CO Wilson",
+      "url": "https://meowdb.com/gta6/npcs/co-wilson"
+    },
+    "beebommandy": {
+      "name": "Beebom — Who is Mandy",
+      "url": "https://beebom.com/gta-6-mandy/"
+    },
+    "gameswikimandy": {
+      "name": "The Games Wiki — Mandy",
+      "url": "https://thegameswiki.com/gta6/wiki/mandy"
+    },
+    "starfold": {
+      "name": "StarFold — Lucia's family",
+      "url": "https://starfold.blog/gta-6-lucia-family/"
+    },
+    "vicetommy": {
+      "name": "VICE — Tommy Vercetti's shirt",
+      "url": "https://www.vice.com/en/article/gta-6-tommy-vercetti-shirt-vice-city-easter-egg/"
+    },
+    "gtaboomtommy": {
+      "name": "GTABoom — Malibu Club easter egg",
+      "url": "https://www.gtaboom.com/how-to-get-tommy-vercettis-shirt-and-bike-in-gta-6-3313"
+    },
+    "conquestportal": {
+      "name": "ConquestCapped — Vice City portal",
+      "url": "https://conquestcapped.com/guides/gta-6/vice-city-portal/"
+    },
+    "vgcritual": {
+      "name": "VGC — Capri satanic ritual",
+      "url": "https://www.videogameschronicle.com/guide/gta-6-satanic-ritual-guide-where-to-find-the-capri-pentagram-and-how-to-defeat-the-demon/"
+    },
+    "keengamerritual": {
+      "name": "KeenGamer — Capri ritual walkthrough",
+      "url": "https://www.keengamer.com/articles/guides/gta-6-capri-satanic-ritual-walkthrough/"
+    },
+    "redbullside": {
+      "name": "Red Bull — Best hidden side missions",
+      "url": "https://www.redbull.com/us-en/gta-6-best-side-missions"
+    },
+    "everyegg": {
+      "name": "EveryEasterEgg — Secret missions & encounters",
+      "url": "https://everyeasteregg.com/guides/secret-missions"
+    },
+    "gtabasepaws": {
+      "name": "GTABase — No Paws Clause",
+      "url": "https://www.gtabase.com/gta-6/strangers/no-paws-clause"
+    },
+    "beebompaws": {
+      "name": "Beebom — Furry mission & DW-9",
+      "url": "https://beebom.com/gta-6-furry-mission-location-furry-dw-9-reward/"
+    },
+    "patchcrazy": {
+      "name": "PatchCrazy — Capri cops secret",
+      "url": "https://patchcrazy.co.uk/capri-cops-kidnapping-secret-mission-guide-gta-6/"
+    },
+    "dualshockerssecrets": {
+      "name": "DualShockers — 10 hidden secrets",
+      "url": "https://www.dualshockers.com/hidden-secrets-in-gta-6-you-may-have-missed/"
+    },
+    "playdayeggs": {
+      "name": "Playday — Easter eggs & hidden quests",
+      "url": "https://playday.one/2026/12/01/gta-6-easter-eggs-secrets-hidden-quests/"
+    },
+    "pcgameratm": {
+      "name": "PC Gamer — Stealing an ATM",
+      "url": "https://pcgamer.com/games/grand-theft-auto/gta-6-atm-winched-vehicle"
+    },
+    "alcastatm": {
+      "name": "AlcastHQ — ATM robbery",
+      "url": "https://alcasthq.com/gta-6-atm-robbery/"
+    },
+    "gamesggatm": {
+      "name": "games.gg — Opening a stolen ATM",
+      "url": "https://games.gg/grand-theft-auto-vi/guides/gta-6-how-to-open-a-stolen-atm-and-rob-atms-with-a-winch/"
+    },
+    "gamesradaroutfits": {
+      "name": "GamesRadar+ — Favourite outfits & hair",
+      "url": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-outfits/"
+    },
+    "apocanow": {
+      "name": "ApocaNow — Lucia outfits & unlockables",
+      "url": "https://www.apocanow.com/games/grand-theft-auto-vi-31689/guides/gta-6-lucia-outfits-best-looks-where-to-buy-and-unlockables"
+    },
+    "kotakudog": {
+      "name": "Kotaku — Pet the dog",
+      "url": "https://kotaku.com/pet-dog-gta-6-throw-poop-2000729352"
     }
   },
   "categories": [
@@ -670,6 +814,13 @@
       "subtitle": "Who she is and how her story opens",
       "symbol": "person.crop.circle.badge.exclamationmark",
       "tint": "pink"
+    },
+    {
+      "id": "personality",
+      "title": "Shape Her Personality",
+      "subtitle": "How your play changes who Lucia becomes",
+      "symbol": "theatermasks.fill",
+      "tint": "purple"
     },
     {
       "id": "family",
@@ -1312,6 +1463,129 @@
       "hiddenGem": true
     },
     {
+      "id": "pers-profile",
+      "category": "personality",
+      "title": "Her Criminal Profile is her personality",
+      "summary": "How you commit crimes defines what kind of criminal she becomes.",
+      "body": [
+        "Lucia and Jason each have their own Criminal Profile — a long-term record of how you approach crime, not a good-versus-evil meter. Play Lucia carefully and she trends Professional. Rack up violence and she slides toward Violent, Hardened or worse, even while Jason stays clean.",
+        "The profile affects how police react, the relationship, and the ending."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "viceromance",
+        "g2aprofiles",
+        "conquestprofile"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "pers-selfless",
+      "category": "personality",
+      "title": "Make her colder — or kinder",
+      "summary": "Your choices push her toward restraint or brutality.",
+      "body": [
+        "Coverage describes Lucia becoming more selfless and less violent, or harder-edged, depending on how you play her. One player's account: under money pressure they leaned on force as Lucia, and she moved into the Hardened tier while Jason stayed Professional.",
+        "The shift comes from what you do in the world, not from obvious dialogue choices."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbull",
+        "g2aprofiles"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "pers-banter-tone",
+      "category": "personality",
+      "title": "Flirty or frosty: the banter follows the meter",
+      "summary": "The relationship level sets how they talk.",
+      "body": [
+        "Banter between the two shifts with the relationship meter, from flirty at 'Hot Together' to terse at 'Running on Empty'. One report says the tone becomes fixed for the rest of the save once the late-game split choice is made."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "bytewire",
+        "meowdbrel"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "pers-hangout-banter",
+      "category": "personality",
+      "title": "Invite her along for hidden banter",
+      "summary": "Lines you only hear when you travel together.",
+      "body": [
+        "From Chapter 2 you can invite your partner along, which unlocks banter you won't hear otherwise. Examples include Lucia's jokes about country music, a bicycle story, and a running gag where she tears into an AI robocall while Jason laughs."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "banter"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 2",
+      "proTip": "Drive around with her and the Back Country Radio station on."
+    },
+    {
+      "id": "pers-split-choice",
+      "category": "personality",
+      "title": "The Stay Together / Split Up choice",
+      "summary": "Only appears if the relationship is low.",
+      "body": [
+        "One report says that if the relationship is at 'Not So Hot' (level 2) or lower, Jason and Lucia argue before the final job and you choose Stay Together or Split Up. Split Up drops to a hidden 'Breakdown' tier, locks out the happiest ending and opens two tower endings. Single source, so unconfirmed."
+      ],
+      "confidence": "theory",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "bytewire"
+      ]
+    },
+    {
+      "id": "pers-body",
+      "category": "personality",
+      "title": "Change her body: gym, food and sleep",
+      "summary": "Muscle and body fat are tracked separately.",
+      "body": [
+        "Lucia starts lean, with low muscle and low body fat. Muscle and fat are tracked separately: gym work builds muscle, and eating more than she burns adds fat that settles in after she sleeps, up to a cap.",
+        "Her maximum weight change is smaller than Jason's. Players have measured her between about 134 and 142 lb across builds — community figures, not official ones."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "game8weight",
+        "keengamerfitness",
+        "meowdbbody"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "pers-look",
+      "category": "personality",
+      "title": "Change her look completely",
+      "summary": "Hair, makeup, nails, tattoos and up to ten saved outfits.",
+      "body": [
+        "Her wardrobe saves up to 10 outfits, and her personal vehicle's trunk holds 5 quick-change outfits so you can switch looks anywhere. Combine that with Lucia-only makeup and nails, 37+ hairstyles and tattoo parlours and she can look like a different person every chapter."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "apocanow",
+        "redbullstyle",
+        "gamesradaroutfits"
+      ]
+    },
+    {
       "id": "family-overview",
       "category": "family",
       "title": "Who's who in her family",
@@ -1543,6 +1817,141 @@
         "fandomchars",
         "gamesradarcast"
       ]
+    },
+    {
+      "id": "cast-kat",
+      "category": "cast",
+      "title": "Kat (Katerina Rosselli)",
+      "summary": "Lucia's former cellmate.",
+      "body": [
+        "Kat — Katerina Rosselli — is Lucia's former prison cellmate and Mattia's partner. She brings Mattia to Lucia's welcome-home celebration at The Rusty Anchor. In 'Day Release' she and Mattia take the couple out on the yacht for jet-ski races and a night at the Nine1Nine club, and she takes Lucia below deck to change for the evening."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "techwiserkat",
+        "meowdbkat"
+      ],
+      "chapter": "Chapter 1"
+    },
+    {
+      "id": "cast-mattia",
+      "category": "cast",
+      "title": "Mattia Tauro",
+      "summary": "Kat's boyfriend, and a $10,000 offer.",
+      "body": [
+        "Mattia is Kat's boyfriend. After the yacht day he offers Jason and Lucia a $10,000 job, which leads into 'Tourist Trap' — the Chapter 1 point of no return. Sources disagree on what happens to him later."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "techwisermattia",
+        "gamerantmiss"
+      ]
+    },
+    {
+      "id": "cast-burim",
+      "category": "cast",
+      "title": "Burim",
+      "summary": "The man who takes off her tag — and comes back.",
+      "body": [
+        "Burim is an Albanian mafia henchman working for Mattia. He removes Lucia's ankle monitor in 'Day Release'. At the end of Chapter 1 he's one of the two men who trash and burn Jason's house in 'Home Sweet Home', and Lucia kills him in the fight. Who he really was is only explained in the Chapter 5 mission 'Bird in the Hand'. Guides credit Nickola Shreli as his voice."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "gtabaseburim",
+        "techwisermattia"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "cast-stefanie",
+      "category": "cast",
+      "title": "Stefanie Gates",
+      "summary": "The corrections counselor from the prologue.",
+      "body": [
+        "Stefanie Gates is linked to Hamlet Correctional and handles Lucia's case in the prologue. Her questions trigger the playable flashback. A desk nameplate shows her first name and last initial, and her badge marks her as Leonida Department of Corrections staff."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "meowdbstefanie",
+        "gameswikiprison",
+        "redbull"
+      ],
+      "chapter": "Prologue"
+    },
+    {
+      "id": "cast-wilson",
+      "category": "cast",
+      "title": "CO Wilson and Yolanda",
+      "summary": "The guard and the cellmate.",
+      "body": [
+        "CO Wilson is the guard who opens Lucia's cell and escorts her in the prologue. One wiki names her cellmate in cell B35 as Yolanda, working on a crossword."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "meowdbwilson",
+        "gameswikiprison"
+      ],
+      "chapter": "Prologue"
+    },
+    {
+      "id": "cast-father",
+      "category": "cast",
+      "title": "Her father",
+      "summary": "Unnamed — but he's the reason she can fight.",
+      "body": [
+        "Lucia's father is never named. The only firm detail comes from Rockstar's bio: he taught her to fight almost as soon as she could walk. Rockstar hasn't said whether he appears on screen."
+      ],
+      "confidence": "official",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "rockstar",
+        "starfold"
+      ]
+    },
+    {
+      "id": "cast-mandy",
+      "category": "cast",
+      "title": "Mandy",
+      "summary": "Brian's tenant, the severed finger, and a theory.",
+      "body": [
+        "Mandy, voiced by Lexie Shoaibi, is one of Brian's tenants. In 'Pipework' she won't pay rent until Jason unclogs her sink — where he finds a severed finger, which started a fan theory that she's a serial killer. Rockstar hasn't confirmed it. She flirts, but she can't be romanced."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "beebommandy",
+        "gameswikimandy"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 1"
+    },
+    {
+      "id": "cast-mandy-line",
+      "category": "cast",
+      "title": "The hidden line about Mandy",
+      "summary": "Only heard in an optional Lucia scene.",
+      "body": [
+        "During an optional Lucia meditation sequence that replays moments from her past, Jason lets slip a line implying a brief past encounter with Mandy. He doesn't name her, but the context makes it clear. You only hear it if you do that optional content."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "fandomwiremandy"
+      ],
+      "hiddenGem": true
     },
     {
       "id": "duo-switching",
@@ -2757,6 +3166,43 @@
       "hiddenGem": true
     },
     {
+      "id": "money-atm-tow",
+      "category": "money",
+      "title": "Rip an ATM out of the wall",
+      "summary": "Tow truck or winch, then crack it open.",
+      "body": [
+        "Attach a tow truck or a winch-equipped pickup to an outdoor ATM set into a wall and pull it free. Indoor ATMs can't be pulled, and not every outdoor one is towable. Open it with sticky bombs, or drag it until the casing breaks.",
+        "A winch pickup also holds six stash bags, which makes it the better vehicle for repeat jobs."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "pcgameratm",
+        "alcastatm",
+        "gamesggatm"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "money-dye-pack",
+      "category": "money",
+      "title": "Get the Dye Pack Jammer first",
+      "summary": "Stops marked bills from exploding pink.",
+      "body": [
+        "ATM cash comes as marked bills. Without the Dye Pack Jammer, dye packs can ruin the money. Guides tie the jammer to the Chapter 3 mission 'Credit Check'. Sell marked bills to a fence — Yasmani pays well."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "alcastatm",
+        "gamesggatm"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 3"
+    },
+    {
       "id": "gear-attachments",
       "category": "gear",
       "title": "How weapon upgrades work",
@@ -3164,6 +3610,88 @@
       ]
     },
     {
+      "id": "style-story-dress",
+      "category": "style",
+      "title": "Unlock her Vice City dress",
+      "summary": "After 'Welcome to Vice City' in Chapter 3.",
+      "body": [
+        "After 'Welcome to Vice City', collect the '55 Vapid Stanier at the Ocean View Hotel in Ocean Beach. The dress then appears in the Outfits tab of her wardrobe."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "apocanow"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 3"
+    },
+    {
+      "id": "style-vintage-couple",
+      "category": "style",
+      "title": "The matching couple outfit",
+      "summary": "A Vintage Vice City Pack bonus at yellow-tag shops.",
+      "body": [
+        "With the Vintage Vice City Pack, clothing shops marked with a yellow price tag offer a bonus look, including a matching couple outfit for Jason and Lucia."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "apocanow",
+        "vgceditions"
+      ]
+    },
+    {
+      "id": "style-ultimate-denim",
+      "category": "style",
+      "title": "Ultimate Edition denim",
+      "summary": "Red denim jacket and mini skirt by Chapter 4.",
+      "body": [
+        "Ultimate Edition items unlock when the story reaches them, not on day one. Lucia's red denim jacket and denim mini skirt are reported to arrive by Chapter 4."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "apocanow"
+      ],
+      "chapter": "Chapter 4"
+    },
+    {
+      "id": "style-magazines",
+      "category": "style",
+      "title": "Style Magazines unlock signature cuts",
+      "summary": "Collect them for stylist-exclusive hair.",
+      "body": [
+        "Collecting Style Magazines unlocks stylist-exclusive signature hairstyles at Clip & Fade and Crosstown Cutz."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "apocanow"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "style-tommy-shirt",
+      "category": "style",
+      "title": "Tommy Vercetti's shirt — for Lucia too",
+      "summary": "The Vice City portal reward.",
+      "body": [
+        "Finishing the Vice City portal easter egg reportedly gives Tommy Vercetti's teal Hawaiian shirt to both Jason and Lucia, plus a motorcycle. See Easter Eggs for the steps."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtaboomtommy",
+        "vicetommy"
+      ],
+      "hiddenGem": true
+    },
+    {
       "id": "phone-waink",
       "category": "phone",
       "title": "WAiNK tells you everything about a car",
@@ -3512,6 +4040,174 @@
         "conquestcollect"
       ],
       "hiddenGem": true
+    },
+    {
+      "id": "egg-vc-portal",
+      "category": "secrets",
+      "title": "The portal to old Vice City",
+      "summary": "12 substations, a 2002 cheat, and the Malibu Club.",
+      "body": [
+        "Start at the Badger radio tower in Key Lento. Once the Malibu logo shows on the tower TV, flip 12 LPL substations in order without fast travel. Their letters spell 'Life Is Passing Me By', a cheat from the original Vice City.",
+        "Then enter Reactor 2 at the T.H. Power Station east of Hamlet between 7 PM and 6 AM. You step into a PS2-style Malibu Club, complete with Kent Paul. Guides disagree on the substation order, so check two before you start."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "vicetommy",
+        "gtaboomtommy",
+        "conquestportal"
+      ],
+      "hiddenGem": true,
+      "proTip": "No fast travel during the substation run, or you may have to start over."
+    },
+    {
+      "id": "egg-satan",
+      "category": "secrets",
+      "title": "The Capri ritual",
+      "summary": "A pentagram, a sacrifice and a demon fight.",
+      "body": [
+        "In an abandoned warehouse on Capri's north side, near Tortoise Lake and west of Top Fun Drones, there's a pentagram ringed with candles and 'sacrifice' on the walls. Carry an unconscious NPC onto it to start the ritual. Fire — the gas can or Molotovs in the warehouse — is the way out.",
+        "Jason and Lucia see different hallucinations. Rewards are disputed: some guides say a permanent health boost and a Hellspawn shotgun, others say nothing."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "vgcritual",
+        "keengamerritual",
+        "everyegg"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "egg-no-paws",
+      "category": "secrets",
+      "title": "No Paws Clause",
+      "summary": "Rescue a man in a fox costume from the police.",
+      "body": [
+        "From Chapter 3, at night on Miramar Drive in Crosstown, a man in a fox costume (Chase) is cornered by police. Help him before they kill him or you may miss the mission. Getting him in your car gives you three stars instantly, and driving into the parking garage on the route clears them.",
+        "Reward: a unique Furry DW-9 SMG or $12,500. Either opens the hideout."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtabasepaws",
+        "beebompaws"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 3"
+    },
+    {
+      "id": "egg-capri-cops",
+      "category": "secrets",
+      "title": "The Capri cops' secret cells",
+      "summary": "Surrender in Capri and wake up somewhere else.",
+      "body": [
+        "One guide says that if you surrender to Capri police at one or two stars, you wake up in hidden cells instead of a station. You have to break out, take the keys, free the prisoners and deal with the crooked cops. A unique CPD Moreland 850 shotgun is reportedly inside. Single source."
+      ],
+      "confidence": "theory",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "patchcrazy",
+        "everyegg"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "egg-strangers-hidden",
+      "category": "secrets",
+      "title": "Hidden side stories worth finding",
+      "summary": "Strawberry farm, missing tourists, a stunt show.",
+      "body": [
+        "Red Bull's picks for hidden side stories include Kyle McKittrick's strawberry farm, the missing tourists of Port Gellhorn, and Papa Audacity's Auda City stunt show near Vice Beach — alongside the Skunk Ape and the UFO quest."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "redbullside"
+      ]
+    },
+    {
+      "id": "egg-skunk-flyer",
+      "category": "secrets",
+      "title": "Where Kirk's hunt really starts",
+      "summary": "A flyer at the Rusty Anchor.",
+      "body": [
+        "The Skunk Ape hunt starts from a flyer on the noticeboard inside the Rusty Anchor. The creature can be heard howling or seen eating deer carcasses around the Grassrivers."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "dualshockerssecrets"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "egg-nest",
+      "category": "secrets",
+      "title": "A literal easter egg nest",
+      "summary": "Climb the radio tower in South Vice-Dale County.",
+      "body": [
+        "Climb all the way to the top of a radio tower in South Vice-Dale County and you'll find a nest full of actual Easter eggs."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "dualshockerssecrets"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "egg-shark-stash",
+      "category": "secrets",
+      "title": "Shark attack, floating stash",
+      "summary": "A random event at sea.",
+      "body": [
+        "A random world event has a shark attacking a boat and leaving a floating drug stash behind. If you see it, grab the stash."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "everyegg"
+      ]
+    },
+    {
+      "id": "egg-dog-island",
+      "category": "secrets",
+      "title": "Cool Dog and Secret Dog Island",
+      "summary": "A dog encounter that leads to cash.",
+      "body": [
+        "Beyond the jet-ski rescue dog, guides mention a 'Cool Dog' and a Secret Dog Island encounter that leads to hidden cash. You can also pet, scold or study dogs you meet."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "playdayeggs",
+        "kotakudog"
+      ]
+    },
+    {
+      "id": "egg-lottery-dog",
+      "category": "secrets",
+      "title": "The lottery-predicting dog",
+      "summary": "A pre-launch rumour, not confirmed.",
+      "body": [
+        "Before launch, Kotaku speculated that a dog in the trailer might predict winning lottery numbers. No source has confirmed it works in the released game, so treat it as a myth until proven."
+      ],
+      "confidence": "theory",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "kotakudog"
+      ]
     },
     {
       "id": "miss-ponr",
