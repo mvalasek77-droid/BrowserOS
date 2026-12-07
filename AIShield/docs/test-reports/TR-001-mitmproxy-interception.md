@@ -22,9 +22,18 @@ Results were read from `Application Support/scan-history.json` on the device, no
 2. **www.apple.com read "iOS rejected" while the root was trusted.** That's true, not a detection error: iOS refuses user-installed roots for some Apple sites. The finding now names the issuer and says this (CertificateHeuristics.rejectedIssuerNote).
 3. **Doubled period after iOS's error text (2322ca0).**
 
-## To verify on the next build
+## Verified on the fixed build (5ce1598)
 
-Repeat (b) on 233463d or later. Every intercepted site, sampled ones included, should be "Confirmed by a second, independent test" and critical. The apple.com finding should name "mitmproxy". Then clean up as in (c).
+Scenario (b) was rerun with the same proxy, phone and trust state: level 2, 10 critical, 1 warning (the proxy), 22 findings, **0 "Possible:" titles**.
+
+| Site | Finding | Result |
+|---|---|---|
+| www.apple.com | Fake certificate presented (names "mitmproxy" and explains iOS's refusal) | Confirmed, critical |
+| github.com, login.yahoo.com, outlook.live.com, signal.org, www.chase.com, www.google.com, www.instagram.com, www.microsoft.com, www.wellsfargo.com | HTTPS traffic is being decrypted | Confirmed, critical |
+
+The randomly sampled sites, including chase, wellsfargo, yahoo and outlook, are now confirmed as critical. The old build labelled sites like these a "passing glitch".
+
+Cleanup after the rerun: level 0, 0 critical, 0 warning (2026-12-07T05:47:01Z, read from the device). Proxy off, profile and trusted root removed; on the Mac, mitmdump stopped and the flows file and ~/.mitmproxy deleted. Interception testing complete.
 
 ## Reading results off the phone
 
