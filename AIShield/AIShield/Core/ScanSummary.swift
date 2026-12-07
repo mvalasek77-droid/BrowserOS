@@ -39,6 +39,8 @@ enum ScanSummaryBuilder {
         let lookedFor: String
         let attackerMove: String
         let idPrefixes: [String]
+        /// Plan- or audit-only checks: left out of the summary when they didn't run.
+        var optional = false
     }
 
     private static let catalog: [Check] = [
@@ -54,6 +56,14 @@ enum ScanSummaryBuilder {
               lookedFor: "Whether this network's DNS has changed since AI Shield last saw it: who handles your lookups, whether something new answers in place of public DNS services, and whether protections were switched off.",
               attackerMove: "Quietly change a router's DNS settings so every device on the network is sent to their servers.",
               idPrefixes: ["network.watch.dns"]),
+        Check(name: "Watched sites",
+              lookedFor: "Whether the sites you chose to watch prove their identity and resolve to their real addresses.",
+              attackerMove: "Target the specific bank or email you use with a convincing copy.",
+              idPrefixes: ["network.watched"], optional: true),
+        Check(name: "DNS deep dive",
+              lookedFor: "Who answers your lookups, whether other DNS services are reachable, and whether every answer is honest.",
+              attackerMove: "Take over how your phone looks up sites, so every app connects where they choose.",
+              idPrefixes: ["network.audit.dns"], optional: true),
         Check(name: "Traffic redirection",
               lookedFor: "Whether a proxy, proxy script or unknown VPN is routing your traffic elsewhere.",
               attackerMove: "Trick you into a profile or VPN that sends all your traffic through their machine.",
@@ -87,8 +97,9 @@ enum ScanSummaryBuilder {
     static func build(_ report: ScanReport) -> ScanSummary {
         let findings = report.findings
 
-        let checked: [ScanSummary.CheckedItem] = catalog.map { check in
+        let checked: [ScanSummary.CheckedItem] = catalog.compactMap { check in
             let matches = findings.filter { f in check.idPrefixes.contains { f.id.hasPrefix($0) } }
+            if check.optional && matches.isEmpty { return nil }
             guard let worst = matches.map(\.severity).max() else {
                 return .init(name: check.name, lookedFor: check.lookedFor, attackerMove: check.attackerMove, outcome: nil, result: "Not checked in this scan")
             }

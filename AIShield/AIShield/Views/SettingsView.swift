@@ -36,11 +36,7 @@ struct SettingsView: View {
                     } label: {
                         Label("How AI Shield Works", systemImage: "book.pages")
                     }
-                    NavigationLink {
-                        DNSDeepDiveView()
-                    } label: {
-                        Label("DNS Deep Dive", systemImage: "signpost.right.and.left")
-                    }
+
                     if subscriptions.isUltra {
                         Link(destination: AppLinks.manageSubscriptions) {
                             LabeledContent {
@@ -65,7 +61,21 @@ struct SettingsView: View {
                         Button("Restore Purchases") { Task { await subscriptions.restore() } }
                     }
                 } footer: {
-                    Text("Free: every scan, the message checker and Apple Intelligence investigations. Ultra (monthly): connect Claude, Gemini, Grok or Apex AI for deeper investigations. Max (monthly): Claude Fable investigates with obsessive rigor; Anthropic bills its usage, usually $0.50–$4 per investigation.")
+                    Text("Free: 9 attack tests on every scan, the message checker and Apple Intelligence investigations. Ultra (monthly): the full banking sweep, DNS Deep Dive and password breach check, plus Claude, Gemini, Grok or Apex AI investigators (your provider bills AI usage, about $0.10–$1 per investigation with Claude). Max (monthly): watched sites, the full audit and Claude Fable investigating with obsessive rigor (usually $0.50–$4 per investigation).")
+                }
+
+                Section {
+                    NavigationLink { TierTestsView() } label: {
+                        Label("What Each Plan Tests", systemImage: "list.bullet.clipboard")
+                    }
+                    testLink(TierTests.dnsDeepDive) { DNSDeepDiveView() }
+                    testLink(TierTests.passwordCheck) { PasswordBreachView() }
+                    testLink(TierTests.watchedSites) { WatchedSitesView() }
+                    testLink(TierTests.fullAudit) { FullAuditView() }
+                } header: {
+                    Text("Tests")
+                } footer: {
+                    Text("Every scan runs the free tests automatically. Ultra adds the full banking sweep, the DNS Deep Dive and the password breach check; Max adds watched sites and the full audit.")
                 }
 
                 Section {
@@ -136,6 +146,21 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .sheet(isPresented: $showingUltra) { UltraPaywallView() }
             .sensoryFeedback(.selection, trigger: [alertsEnabled, monitorNetworkChanges, backgroundScans])
+        }
+    }
+
+    private func testLink<Destination: View>(_ name: String, @ViewBuilder destination: @escaping () -> Destination) -> some View {
+        let test = TierTests.named(name)
+        return NavigationLink(destination: destination) {
+            HStack {
+                Label(test.name, systemImage: test.symbol)
+                Spacer()
+                if test.tier > subscriptions.tier {
+                    Text(test.tier.name.uppercased())
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(test.tier == .max ? .purple : .orange)
+                }
+            }
         }
     }
 

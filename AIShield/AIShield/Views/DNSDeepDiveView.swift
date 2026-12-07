@@ -3,6 +3,7 @@ import SwiftUI
 /// Runs the DNS deep dive and explains, in plain language, who answers this phone's
 /// lookups, whether other DNS services can be reached, and whether the answers are honest.
 struct DNSDeepDiveView: View {
+    @EnvironmentObject private var subscriptions: SubscriptionManager
     @State private var report: DNSDeepDiveReport?
     @State private var running = false
     @State private var step = ""
@@ -13,7 +14,11 @@ struct DNSDeepDiveView: View {
             AmbientBackground(tint: tint)
             ScrollView {
                 VStack(spacing: Metrics.spacing) {
-                    if let report {
+                    if !subscriptions.isUltra {
+                        PlanLockedView(test: TierTests.named(TierTests.dnsDeepDive))
+                        Text("Free scans still run the DNS hijacking test and DNS watch every time.")
+                            .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    } else if let report {
                         verdictCard(report)
                         if !report.actions.isEmpty { actionsCard(report.actions) }
                         ForEach(report.sections) { section($0) }

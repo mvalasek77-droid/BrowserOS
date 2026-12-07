@@ -2,25 +2,6 @@ import Foundation
 import StoreKit
 import SwiftUI
 
-/// Plans:
-/// - **Free**: every scan, the message checker and Apple Intelligence investigations.
-/// - **Ultra** (monthly): connect Claude, Gemini, Grok or Apex AI.
-/// - **Max** (monthly): everything in Ultra plus Claude Fable, the most capable model,
-///   in a maximum-rigor investigation mode.
-/// AI usage on the cloud tiers is billed by the provider to the customer's own account.
-enum PlanTier: Int, Comparable, Codable {
-    case free = 0, ultra = 1, max = 2
-    static func < (a: PlanTier, b: PlanTier) -> Bool { a.rawValue < b.rawValue }
-
-    var name: String {
-        switch self {
-        case .free: return "Free"
-        case .ultra: return "Ultra"
-        case .max: return "Max"
-        }
-    }
-}
-
 @MainActor
 final class SubscriptionManager: ObservableObject {
     static let shared = SubscriptionManager()
@@ -46,7 +27,7 @@ final class SubscriptionManager: ObservableObject {
     var isUltra: Bool { tier >= .ultra }
     var isMax: Bool { tier >= .max }
 
-    private let cacheKey = "aishield.plan.tier"
+    private let cacheKey = PlanTier.storageKey
     private var updates: Task<Void, Never>?
 
     private init() {

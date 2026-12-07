@@ -18,19 +18,21 @@ PLAN_TABLE = """| Feature | Free | Ultra | Max |
 """ + "\n".join(
     f"| {name} | {'✓' if t == 0 else '–'} | {'✓' if t <= 1 else '–'} | ✓ |"
     for name, t in [
-        ("Network & device attack scans", 0),
+        ("9 attack tests: interception, DNS, DNS watch, redirection, injection, device", 0),
         ("Scan summary: what was checked & what to do", 0),
         ("Automatic rescans & alerts", 0),
-        ("Scam message & link checker", 0),
         ("AI investigations with Apple Intelligence", 0),
         ("AI thinks like an attacker: 3 likeliest attack paths", 0),
+        ("Test: Full banking sweep (all 20 sites every scan)", 1),
+        ("Test: DNS Deep Dive", 1),
+        ("Test: Password breach check", 1),
         ("Claude, Gemini, Grok or Apex AI investigators", 1),
         ("Live web search for known scams (Claude)", 1),
-        ("Longer messages & deeper reports", 1),
         ("Deep hunt: 6+ attack paths & attacker's next moves", 1),
+        ("Test: Watched sites (up to 10 of your own)", 2),
+        ("Test: Full audit", 2),
         ("Claude Fable, obsessively rigorous mode", 2),
         ("Exhaustive hunt: full attack chain & evasion tricks", 2),
-        ("Every claim double-checked, up to 15 web searches", 2),
         ("Auto-investigate detected attacks", 2),
         ("Per-investigation spending cap & live cost", 2),
     ]
