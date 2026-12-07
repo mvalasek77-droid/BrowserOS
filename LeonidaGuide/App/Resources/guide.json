@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "2026.12.07.5",
+  "contentVersion": "2026.12.07.6",
   "updated": "2026-12-07",
   "sources": {
     "rockstar": {
@@ -966,6 +966,78 @@
     "vicedlucia": {
       "name": "viced.gg — Lucia's clothes with prices",
       "url": "https://viced.gg/style/lucia"
+    },
+    "pcgamercheats": {
+      "name": "PC Gamer — All cheats and how to unlock them",
+      "url": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-cheats-list/"
+    },
+    "destructoidcheats": {
+      "name": "Destructoid — Cheat codes and unlocks",
+      "url": "https://www.destructoid.com/all-gta-6-cheat-codes-and-how-to-unlock-them/"
+    },
+    "g2acheats": {
+      "name": "G2A News — All 61 cheats & requirements",
+      "url": "https://www.g2a.com/news/gta-6-news/gta-6-cheat-codes-guide-all-cheats/"
+    },
+    "gtabitescheats": {
+      "name": "GTABites — All 61 cheat codes",
+      "url": "https://www.gtabites.com/cheats"
+    },
+    "beebomcheats": {
+      "name": "Beebom — Cheat codes",
+      "url": "https://beebom.com/gta-6-cheat-codes/"
+    },
+    "beebomactivities": {
+      "name": "Beebom — Activities list",
+      "url": "https://beebom.com/gta-6-activities-list/"
+    },
+    "timesaveractivities": {
+      "name": "timesaver.gg — 40 races, 397 stunts",
+      "url": "https://timesaver.gg/blog/gta-6-side-activities"
+    },
+    "gtaculture": {
+      "name": "GTA Culture — Races, golf and minigames",
+      "url": "https://gtaculture.com/guides/gta-6-races-activities"
+    },
+    "mobalyticsmaster": {
+      "name": "Mobalytics — Master of None trophy",
+      "url": "https://mobalytics.gg/gamebase/guides/grand-theft-auto-6-master-of-none-trophy"
+    },
+    "finalbossrange": {
+      "name": "FinalBoss — All 42 shooting range golds",
+      "url": "https://finalboss.io/gta-6-shooting-range-gold-medals"
+    },
+    "beebomapps": {
+      "name": "Beebom — Every phone app",
+      "url": "https://beebom.com/all-gta-6-phone-apps/"
+    },
+    "gta6houseapps": {
+      "name": "gta6.house — All 14 phone apps",
+      "url": "https://gta6.house/guides/gta-6-phone-apps-list-unlocks"
+    },
+    "beebomendings": {
+      "name": "Beebom — Endings explained",
+      "url": "https://beebom.com/gta-6-endings/"
+    },
+    "skycoachendings": {
+      "name": "Skycoach — Endings guide",
+      "url": "https://skycoach.gg/blog/gta-6/articles/endings-guide"
+    },
+    "overgearendings": {
+      "name": "Overgear — How to get all endings",
+      "url": "https://overgear.com/guides/gta-6/endings/"
+    },
+    "fandomtomas": {
+      "name": "GTA Wiki — Tomás Caminos",
+      "url": "https://gta.fandom.com/wiki/Tom%C3%A1s_Caminos"
+    },
+    "outputlaganotherlife": {
+      "name": "OutputLag — Another Life walkthrough",
+      "url": "https://outputlag.com/guides/gta-6-another-life-mission/"
+    },
+    "solucemode": {
+      "name": "Solucemode — Another Life: Lucia's morning with Tomás",
+      "url": "https://solucemode.com/en/guides/gta-6-another-life-lucia-tomas/"
     }
   },
   "categories": [
@@ -5653,6 +5725,385 @@
         "vicedlucia"
       ],
       "chapter": "Chapter 2"
+    },
+    {
+      "id": "cheat-tab",
+      "category": "cheats",
+      "title": "The Cheats tab appears after the credits",
+      "summary": "Each cheat then has its own challenge.",
+      "body": [
+        "Finish the story and a Cheats tab opens under Progress. Guides count 61 cheats; a handful unlock straight away, and the rest each have a challenge, many of which you'll have half-done already."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "pcgamercheats",
+        "g2acheats"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "cheat-player-unlocks",
+      "category": "cheats",
+      "title": "Player cheats and how to earn them",
+      "summary": "Workouts, falls, skydives and escapes.",
+      "body": [
+        "Reported requirements: Body Armor — 100 workouts. No Fall Damage — survive a 40-foot fall 20 times. Parachute — 50 skydives or base jumps from 300 ft or higher. Drunk — spend $2,500 on alcohol. Raise Wanted Level — lose a three-star wanted level 50 times.",
+        "Sites disagree on some numbers, so check the in-game Cheats tab for the exact target."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "destructoidcheats",
+        "g2acheats",
+        "gtabitescheats"
+      ],
+      "proTip": "Lucia's gym sessions count toward Body Armor — workouts aren't wasted time."
+    },
+    {
+      "id": "cheat-combat-unlocks",
+      "category": "cheats",
+      "title": "Combat cheats and how to earn them",
+      "summary": "Shooting-range golds, Molotovs and wrecked cars.",
+      "body": [
+        "No Reload — 25 gold shooting-range medals. Exploding Bottles — throw 100 Molotovs. Explosive Shotgun — hit 100 enemies with explosive damage. Hauners H-AT rocket launcher — destroy 100 vehicles. Max Ammo and Infinite Ammo are tied to range medals, but sites disagree on the tier."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "destructoidcheats",
+        "g2acheats"
+      ]
+    },
+    {
+      "id": "cheat-vehicle-unlocks",
+      "category": "cheats",
+      "title": "Vehicle cheats and how to earn them",
+      "summary": "Races, stunt jumps — and the flamingo.",
+      "body": [
+        "Repair Vehicle — win 10 races across Gellhorn Raceway, Thrillbilly Mud Club and Boone Speedway. Unlimited Nitrous — 50 stunt jumps. Inflatable Flamingo — destroy 50 Cocaine Flamingos. Western Zombie Bobber — finish all criminal challenges. Stanier G2 Taxi — five sports challenges."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtabitescheats",
+        "g2acheats"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "cheat-faded-glory",
+      "category": "cheats",
+      "title": "A screen filter for robbing with your partner",
+      "summary": "Faded Glory: 50 store robberies together.",
+      "body": [
+        "The Faded Glory screen filter is reported to unlock after robbing 50 stores with your partner. Bring Lucia along on hold-ups and it comes naturally."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "gtabitescheats"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "cheat-focus-code",
+      "category": "cheats",
+      "title": "The Unlimited Focus code",
+      "summary": "Down, Up, Up, Down, Up, Down, Up, Down, Up, Right.",
+      "body": [
+        "Unlimited Focus unlocks when you finish the story. The most-cited input is Down, Up, Up, Down, Up, Down, Up, Down, Up, Right, entered on the phone while holding L1+R1 / LB+RB. Some sites list a different last input."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "beebomcheats",
+        "gtabitescheats"
+      ]
+    },
+    {
+      "id": "act-master-none",
+      "category": "activities",
+      "title": "Master of None: just try everything once",
+      "summary": "Nine activity types, no skill needed.",
+      "body": [
+        "The 'Master of None' trophy only asks you to take part in each of nine activity types once — one round of mini golf counts, and a single attempt at Griffin or Rodgers Ranch range counts. Guides disagree on the exact nine, so check Progress › Activities."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "mobalyticsmaster"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "act-mini-golf",
+      "category": "activities",
+      "title": "Mini golf is new to the series",
+      "summary": "King Gator, Frontier and Dino Golf.",
+      "body": [
+        "There are three mini-golf courses — King Gator, Frontier and Dino Golf — plus two full-size courses. For 100% you need two mini-golf courses and wins against five of the seven opponents."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "beebomactivities",
+        "gtaculture"
+      ]
+    },
+    {
+      "id": "act-range-golds",
+      "category": "activities",
+      "title": "42 gold medals at the range",
+      "summary": "12 challenges, The Shootist trophy, and cheats.",
+      "body": [
+        "Shooting ranges hold 12 challenges worth 42 gold medals. All 42 are needed for 100% and The Shootist trophy, and 25 golds unlock the No Reload cheat."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "finalbossrange",
+        "destructoidcheats"
+      ]
+    },
+    {
+      "id": "act-races",
+      "category": "activities",
+      "title": "40 street races — plus rally and dirt bikes",
+      "summary": "Rally and dirt bike races open early.",
+      "body": [
+        "One guide counts 40 street races, which open with story progress. Rally and dirt-bike races are available early. Ten wins across Gellhorn Raceway, Thrillbilly Mud Club and Boone Speedway also unlock the Repair Vehicle cheat."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "timesaveractivities",
+        "beebomactivities"
+      ]
+    },
+    {
+      "id": "act-yago",
+      "category": "activities",
+      "title": "Race Against Yago can be missed",
+      "summary": "A story-linked race with a window.",
+      "body": [
+        "One activities guide flags Race Against Yago as missable. Do it when it appears rather than leaving it for later."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "beebomactivities"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "act-jetski",
+      "category": "activities",
+      "title": "Rent a jet ski",
+      "summary": "Marinas in Vice City and the Keys.",
+      "body": [
+        "Jet ski rentals sit at marinas across Vice City and the Leonida Keys. Kayaking, pool, basketball and scuba round out the water and leisure activities."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "beebomactivities"
+      ]
+    },
+    {
+      "id": "phone-whatup-replies",
+      "category": "phone",
+      "title": "Reply to her texts",
+      "summary": "Ignoring Lucia costs relationship points.",
+      "body": [
+        "WhatUp carries story texts and tips. One guide notes that replying to Lucia or Jason helps the relationship meter and ignoring them hurts it — an easy win that also feeds the ending."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "beebomapps"
+      ],
+      "hiddenGem": true,
+      "proTip": "Clear your WhatUp notifications after every mission."
+    },
+    {
+      "id": "phone-rydeme",
+      "category": "phone",
+      "title": "RydeMe is your fast travel",
+      "summary": "Book a ride to a safehouse or marker.",
+      "body": [
+        "RydeMe is the ride-hailing app and the nearest thing to fast travel: book a ride to your safehouse or any map marker. Paradise Taxi is also in Contacts from Chapter 1."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": false,
+      "sources": [
+        "beebomapps",
+        "gta6houseapps"
+      ]
+    },
+    {
+      "id": "phone-scooter-bros",
+      "category": "phone",
+      "title": "Scooter Bros delivers your car",
+      "summary": "Unlocks in Chapter 2.",
+      "body": [
+        "From Chapter 2, Scooter Bros brings your registered car to you. Vice City Real Estate unlocks around the same time and sells garages for extra storage."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "beebomapps",
+        "gta6houseapps"
+      ],
+      "chapter": "Chapter 2"
+    },
+    {
+      "id": "phone-fitness",
+      "category": "phone",
+      "title": "The Fitness app tracks her gym work",
+      "summary": "Useful for the Body Armor cheat too.",
+      "body": [
+        "The Fitness app logs workouts. Lucia's and Jason's sessions both count, and 100 workouts are reported to unlock the Body Armor cheat after the story."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "beebomapps",
+        "destructoidcheats"
+      ]
+    },
+    {
+      "id": "end-best-shape",
+      "category": "endings",
+      "title": "What the best ending looks like",
+      "summary": "Both free, both alive, raising Tomás.",
+      "body": [
+        "Most guides describe the best ending as Jason and Lucia both surviving, staying free and raising their son together. Names vary — 'Happily Ever After' or 'Family Reunion'."
+      ],
+      "confidence": "reported",
+      "isFree": true,
+      "spoiler": true,
+      "sources": [
+        "beebomendings",
+        "conquestendings"
+      ]
+    },
+    {
+      "id": "end-final-choices",
+      "category": "endings",
+      "title": "The two final choices guides point to",
+      "summary": "The bridge, and one decision in Protective Custody.",
+      "body": [
+        "Guides say to choose 'Swim for It' on the bridge. Skycoach adds that shooting Méndez during Protective Custody is required; Overgear lists the bridge choice without the Méndez step.",
+        "A couple that has broken up never reaches the bridge scene, so the relationship has to be intact going in."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "skycoachendings",
+        "overgearendings"
+      ],
+      "chapter": "Chapter 5"
+    },
+    {
+      "id": "end-how-many",
+      "category": "endings",
+      "title": "How many endings are there?",
+      "summary": "Somewhere between 5 and 14, depending on who's counting.",
+      "body": [
+        "Counts range from five to 14. Overgear says eight with small variations. Most of the gap comes from whether minor variations count as separate endings."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "conquestendings",
+        "overgearendings"
+      ]
+    },
+    {
+      "id": "end-savings-dispute",
+      "category": "endings",
+      "title": "$2M or $3M?",
+      "summary": "One guide sets a higher savings bar.",
+      "body": [
+        "Most guides put the savings target at $2 million in Family Savings. One says $3 million. If you're near the threshold, keep depositing — there's no downside."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "skycoachendings",
+        "beebomendings"
+      ]
+    },
+    {
+      "id": "family-another-life",
+      "category": "family",
+      "title": "Another Life: her last morning with Tomás",
+      "summary": "A Chapter 4 flashback you play.",
+      "body": [
+        "'Another Life' flashes back to Lucia's last morning with her baby son before her arrest. You take a phone call, comfort Tomás and dance with him. Guides place it as the second mission of Chapter 4."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "outputlaganotherlife",
+        "solucemode"
+      ],
+      "hiddenGem": true,
+      "chapter": "Chapter 4"
+    },
+    {
+      "id": "family-tomas-calls",
+      "category": "family",
+      "title": "Tomás is mostly a voice on the phone",
+      "summary": "Calls and photos from Lorena.",
+      "body": [
+        "During the main story, you learn about Tomás's life with Lorena mainly through phone calls and photos rather than scenes. In one call Lorena tells Lucia he's doing well and enjoying time with his cousins.",
+        "Answer Lorena's calls — they're also where the optional $5,000 money requests come from."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": false,
+      "sources": [
+        "fandomtomas"
+      ],
+      "hiddenGem": true
+    },
+    {
+      "id": "family-glass-visit",
+      "category": "family",
+      "title": "The visit through the glass",
+      "summary": "One ending variant introduces father and son.",
+      "body": [
+        "In one ending variant, Jason stays in prison and Lucia brings Tomás to meet him through a glass divider. It's one of the outcomes the savings and relationship factors decide."
+      ],
+      "confidence": "reported",
+      "isFree": false,
+      "spoiler": true,
+      "sources": [
+        "fandomtomas"
+      ],
+      "chapter": "Chapter 5"
     }
   ]
 }
