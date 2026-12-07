@@ -557,6 +557,16 @@ final class VPNContextTests: XCTestCase {
         XCTAssertTrue(s.innocentExplanations.contains { $0.contains("VPN") })
     }
 
+    /// Users must be told how to tell a VPN from a hostile network (turn it off, rescan).
+    func testFindingsTeachTheVPNSelfTest() {
+        let transit = DNSIntegrityEvaluator.evaluateTransit([.answered(rcode: 0, texts: ["x"])])
+        XCTAssertTrue(transit?.recommendation?.contains("Turn your VPN off and scan again") == true)
+        XCTAssertTrue(transit?.recommendation?.contains("VPN & Device Management") == true)
+        let unsure = vpnScan.applyingVPNAnswer(.notSure)
+        XCTAssertTrue(unsure.findings.first { $0.id == "network.dns.transit" }?.recommendation?.contains("Turn your VPN off") == true)
+        XCTAssertTrue(ScanSummaryBuilder.build(vpnScan).innocentExplanations.contains { $0.contains("turn your VPN off") })
+    }
+
     /// Old history files have no vpnAnswer key and must still decode.
     func testDecodesHistoryWithoutVPNAnswer() throws {
         let data = try JSONEncoder().encode(vpnScan)
