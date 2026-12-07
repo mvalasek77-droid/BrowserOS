@@ -66,6 +66,13 @@ enum CertificateHeuristics {
         baselineHosts + Array(highValueHosts.shuffled(using: &rng).prefix(sample))
     }
 
+    /// The hosts a confirmation pass must re-test: the fixed baseline, plus every sampled
+    /// host that one of the first pass's findings is about (finding IDs end in the host).
+    static func hostsToConfirm(_ first: [Finding]) -> [String] {
+        let flagged = highValueHosts.filter { host in first.contains { $0.id.hasSuffix(".\(host)") } }
+        return baselineHosts + flagged.filter { !baselineHosts.contains($0) }
+    }
+
     static func probeHosts(sample: Int = 6) -> [String] {
         var rng = SystemRandomNumberGenerator()
         return probeHosts(sample: sample, using: &rng)

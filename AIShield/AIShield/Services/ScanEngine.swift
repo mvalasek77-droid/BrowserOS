@@ -116,7 +116,7 @@ final class ScanEngine: ObservableObject {
         try? await Task.sleep(for: .seconds(2))
         let confirmed = await withTaskGroup(of: (Int, [Finding]).self) { group in
             for i in suspicious {
-                group.addTask { (i, FindingConfirmation.reconcile(first: firstPass[i], second: await checks[i].run())) }
+                group.addTask { (i, FindingConfirmation.reconcile(first: firstPass[i], second: await checks[i].confirm(after: firstPass[i]))) }
             }
             var out: [Int: [Finding]] = [:]
             for await (i, findings) in group { out[i] = findings }
