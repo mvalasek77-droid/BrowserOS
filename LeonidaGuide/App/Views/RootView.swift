@@ -22,6 +22,19 @@ struct RootView: View {
             }
         }
         .tint(Theme.accent)
+        .preferredColorScheme(forcedColorScheme)
+    }
+
+    /// QA-only override so screenshot runs can force light or dark.
+    /// Driven by `-uiStyle light|dark`; ignored in release builds.
+    private var forcedColorScheme: ColorScheme? {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-uiStyle"), arguments.indices.contains(index + 1) {
+            return arguments[index + 1].lowercased() == "dark" ? .dark : .light
+        }
+        #endif
+        return nil
     }
 
     private var onboardingBinding: Binding<Bool> {

@@ -38,7 +38,7 @@ struct GuideContentTests {
         for category in content.categories {
             let tips = content.tips(in: category)
             #expect(!tips.isEmpty, "\(category.id) is empty")
-            #expect(tips.contains(where: \.isFree), "\(category.id) has no free tip")
+            #expect(tips.contains { $0.isFree }, "\(category.id) has no free tip")
         }
     }
 
@@ -108,7 +108,7 @@ struct GuideContentTests {
 
     @Test func checklistsAreWellFormed() {
         #expect(!content.checklists.isEmpty)
-        #expect(content.checklists.contains(where: \.isFree), "at least one checklist must be free")
+        #expect(content.checklists.contains { $0.isFree }, "at least one checklist must be free")
         let itemIDs = content.checklists.flatMap { $0.items.map(\.id) }
         #expect(Set(itemIDs).count == itemIDs.count, "checklist item ids must be unique")
         for list in content.checklists {

@@ -7,6 +7,8 @@ screen a user can reach as a free and as a paid user, checking for dead ends,
 empty screens and inconsistent state. This complements, and does not replace,
 the XCTest/Swift Testing suite and on-device QA.
 """
+from __future__ import annotations
+
 import json
 import re
 import sys
