@@ -53,7 +53,7 @@ struct VPNQuestionCard: View {
                 VStack(spacing: 8) { buttons }
             }
             Text(tunnelSeen
-                 ? "We'll remember your answer for this VPN. Change it any time in Settings."
+                 ? "We'll remember your answer for this VPN for \(VPNAnswerFreshness.days) days, then ask again. Change it any time in Settings."
                  : "Real interception, forged certificates and redirected sites are always reported, whatever you answer.")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)

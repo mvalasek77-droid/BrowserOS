@@ -9,6 +9,56 @@ enum VPNAnswer: String, Codable, CaseIterable, Sendable {
     case notSure
 }
 
+/// How long a remembered answer keeps explaining VPN-shaped findings.
+///
+/// A VPN the user vouched for months ago must not excuse today's DNS warnings: people install
+/// and remove VPNs, and a profile they trusted in June can be gone (or swapped) by August. The
+/// answer therefore expires, the next scan reports those findings again, and AI Shield asks the
+/// question once more. Everything the user can't explain away (forged certificates, rewritten
+/// canaries, public sites pointing at private addresses) is reported regardless of freshness.
+enum VPNAnswerFreshness {
+    /// Re-ask a week after the last answer.
+    static let maxAge: TimeInterval = 7 * 24 * 60 * 60
+
+    /// `maxAge` in whole days, for UI copy.
+    static var days: Int { Int(maxAge / 86_400) }
+
+    enum State: Equatable, Sendable {
+        /// Nobody has answered yet.
+        case neverAnswered
+        /// Answered recently enough to explain findings.
+        case fresh(VPNAnswer, age: TimeInterval)
+        /// Answered, but too long ago to be trusted. Ask again.
+        case stale(VPNAnswer, age: TimeInterval)
+    }
+
+    /// - Parameters:
+    ///   - answer: the remembered answer, if any.
+    ///   - answeredAt: when the user gave it. `nil` means it predates timestamps (or was set
+    ///     by hand in Settings), which counts as stale so it gets confirmed once.
+    static func state(answer: VPNAnswer?, answeredAt: Date?, now: Date = Date(),
+                      maxAge: TimeInterval = VPNAnswerFreshness.maxAge) -> State {
+        guard let answer else { return .neverAnswered }
+        guard let answeredAt else { return .stale(answer, age: .infinity) }
+        let age = now.timeIntervalSince(answeredAt)
+        // A clock that jumped backwards (or a timestamp from the future) is not trustworthy.
+        if age < 0 { return .stale(answer, age: 0) }
+        return age < maxAge ? .fresh(answer, age: age) : .stale(answer, age: age)
+    }
+
+    /// The answer scans may use right now: fresh answers only.
+    static func usableAnswer(answer: VPNAnswer?, answeredAt: Date?, now: Date = Date()) -> VPNAnswer? {
+        if case .fresh(let answer, _) = state(answer: answer, answeredAt: answeredAt, now: now) { return answer }
+        return nil
+    }
+
+    /// True when there is an answer but it has aged out, so the question should come back.
+    static func needsReconfirm(answer: VPNAnswer?, answeredAt: Date?, now: Date = Date()) -> Bool {
+        if case .stale = state(answer: answer, answeredAt: answeredAt, now: now) { return true }
+        return false
+    }
+}
+
 /// VPNs legitimately do some things that look like attacks from inside the phone, mostly
 /// around DNS: ExpressVPN, NordVPN, Mullvad, Proton and others send every DNS lookup to
 /// their own servers (even lookups addressed to 1.1.1.1) to prevent leaks, and many block

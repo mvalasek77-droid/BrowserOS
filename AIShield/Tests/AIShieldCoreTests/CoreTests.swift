@@ -1084,3 +1084,70 @@ final class KeyTestTests: XCTestCase {
         XCTAssertFalse(KeyTest.prompt.isEmpty)
     }
 }
+
+/// A remembered "it's my VPN" answer must not excuse DNS warnings forever: the question comes
+/// back every `VPNAnswerFreshness.maxAge`, and the user can reset it from Settings at any time.
+final class VPNAnswerFreshnessTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    func testNeverAnswered() {
+        XCTAssertEqual(VPNAnswerFreshness.state(answer: nil, answeredAt: nil, now: now), .neverAnswered)
+        XCTAssertNil(VPNAnswerFreshness.usableAnswer(answer: nil, answeredAt: now, now: now))
+        XCTAssertFalse(VPNAnswerFreshness.needsReconfirm(answer: nil, answeredAt: now, now: now))
+    }
+
+    func testFreshAnswerIsUsable() {
+        let answered = now.addingTimeInterval(-6 * 86_400)
+        XCTAssertEqual(VPNAnswerFreshness.usableAnswer(answer: .mine, answeredAt: answered, now: now), .mine)
+        XCTAssertFalse(VPNAnswerFreshness.needsReconfirm(answer: .mine, answeredAt: answered, now: now))
+    }
+
+    func testAnswerExpiresAfterMaxAge() {
+        let justUnder = now.addingTimeInterval(-(VPNAnswerFreshness.maxAge - 60))
+        XCTAssertEqual(VPNAnswerFreshness.usableAnswer(answer: .mine, answeredAt: justUnder, now: now), .mine)
+
+        let exactly = now.addingTimeInterval(-VPNAnswerFreshness.maxAge)
+        XCTAssertNil(VPNAnswerFreshness.usableAnswer(answer: .mine, answeredAt: exactly, now: now))
+        XCTAssertTrue(VPNAnswerFreshness.needsReconfirm(answer: .mine, answeredAt: exactly, now: now))
+    }
+
+    /// Answers stored before timestamps existed (or typed straight into Settings) get confirmed
+    /// once rather than trusted indefinitely.
+    func testAnswerWithoutTimestampNeedsConfirming() {
+        XCTAssertNil(VPNAnswerFreshness.usableAnswer(answer: .mine, answeredAt: nil, now: now))
+        XCTAssertTrue(VPNAnswerFreshness.needsReconfirm(answer: .mine, answeredAt: nil, now: now))
+    }
+
+    /// A clock that moves backwards must not make an old answer valid forever.
+    func testFutureTimestampIsTreatedAsStale() {
+        let future = now.addingTimeInterval(86_400)
+        XCTAssertNil(VPNAnswerFreshness.usableAnswer(answer: .mine, answeredAt: future, now: now))
+        XCTAssertTrue(VPNAnswerFreshness.needsReconfirm(answer: .mine, answeredAt: future, now: now))
+    }
+
+    func testStaleAnswerStopsExcusingFindings() {
+        let findings = [
+            Finding(id: "network.dns.transit", category: .network, title: "DNS requests are being intercepted", detail: "D.", severity: .warning),
+            Finding(id: "network.vpn", category: .network, title: "VPN tunnel", detail: "D.", severity: .info),
+        ]
+        let scan = ScanReport(kind: .full, findings: findings)
+
+        // Fresh answer: applied to the scan, so the warning becomes informational and the
+        // question stops being asked.
+        let fresh = ScanReport(kind: .full, findings: VPNContext.apply(.mine, to: findings))
+        XCTAssertEqual(fresh.findings.first { $0.id == "network.dns.transit" }?.severity, .info)
+        XCTAssertFalse(VPNContext.shouldAsk(fresh))
+
+        // Stale answer: scans must not use it, so the warning is reported and the card returns.
+        let staleAnswer = VPNAnswerFreshness.usableAnswer(answer: .mine,
+                                                          answeredAt: now.addingTimeInterval(-8 * 86_400),
+                                                          now: now)
+        XCTAssertNil(staleAnswer)
+        XCTAssertEqual(scan.findings.first { $0.id == "network.dns.transit" }?.severity, .warning)
+        XCTAssertTrue(VPNContext.shouldAsk(scan))
+    }
+
+    func testSevenDaysIsTheAdvertisedWindow() {
+        XCTAssertEqual(VPNAnswerFreshness.days, 7)
+    }
+}

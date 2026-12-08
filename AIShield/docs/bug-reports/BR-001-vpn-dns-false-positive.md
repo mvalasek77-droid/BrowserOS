@@ -86,3 +86,23 @@ The user later saw "DNS requests are being intercepted" with ExpressVPN **off**.
 - iOS keeps ~46 `utun` interfaces. Most carry only `fe80::` link-local addresses, but **utun0 and utun4 carry 192.0.0.6 and `fd74:6572:6d6e:7573::/64`** (an always-on system tunnel). The interface detector treated those as routable, so it would report a VPN even with none, and a remembered "Yes, it's mine" would then have excused DNS findings on VPN-less networks.
 - Fix: `VPNInterfaceDetector.isRoutable` now excludes 192.0.0.0/24 (IETF special-purpose; iOS also uses 192.0.0.2 for 464XLAT on `pdp_ip0`) and the `fd74:6572:6d6e:7573::/64` prefix. Other ULAs (WireGuard) and 10/8, 100.64/10, 172.16/12 still count. Regression test uses the probe's exact records.
 - Pending: a VPN-off capture, to confirm utun18 is the only difference and to record utun18's own address.
+
+## Addendum: remembered answers expire (7 days)
+
+A remembered "it's my VPN" answer used to be permanent. That is wrong in both directions: a
+VPN the user uninstalled keeps excusing DNS warnings on a network that is now intercepting,
+and a phone passed to someone else keeps an answer they never gave. The answer is now stamped
+when it is given (`vpnAnsweredAt`) and only used while it is younger than
+`VPNAnswerFreshness.maxAge` (7 days).
+
+- **Scans:** `VPNTrust.stored` returns a fresh answer only, so `VPNTrust.applyRemembered` stops
+  excusing `network.dns.transit` / `.blocked` / `.nxdomain` once it ages out. The next scan
+  reports them as warnings again and the question card returns.
+- **Answers without a timestamp** (upgraded installs, or a value typed into Settings before this
+  change) count as stale, so they are confirmed once rather than trusted indefinitely.
+- **Reset:** Settings > VPN > "Ask me about the VPN again" clears the answer and immediately
+  rescans, so the findings are judged from scratch instead of re-labelling an old report.
+- **Never weakened:** forged certificates, rewritten canaries and public sites resolving to
+  private addresses are still reported regardless of the answer or its age.
+- Tests: `VPNAnswerFreshnessTests` (fresh, exactly 7 days, missing timestamp, future timestamp,
+  stale answer no longer excuses findings).

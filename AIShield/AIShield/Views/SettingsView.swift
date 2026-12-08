@@ -10,7 +10,25 @@ struct SettingsView: View {
 
     @EnvironmentObject private var ai: AISettings
     @EnvironmentObject private var subscriptions: SubscriptionManager
+    @EnvironmentObject private var engine: ScanEngine
     @State private var showingUltra = false
+    /// Bumped whenever the VPN answer changes so the status row re-reads UserDefaults.
+    @State private var statusRefresh = false
+
+    private var vpnStatusText: String {
+        _ = statusRefresh
+        switch VPNAnswerFreshness.state(answer: VPNTrust.rememberedRaw, answeredAt: VPNTrust.answeredAt) {
+        case .neverAnswered:
+            return "Not asked yet"
+        case .fresh(_, let age):
+            let dayCount = max(0, Int(age / 86_400))
+            if dayCount == 0 { return "Answered today" }
+            let unit = dayCount == 1 ? "day" : "days"
+            return "Answered \(dayCount) \(unit) ago"
+        case .stale:
+            return "Needs re-confirming"
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -86,10 +104,32 @@ struct SettingsView: View {
                     } label: {
                         Label("The VPN on this iPhone", systemImage: "network.badge.shield.half.filled")
                     }
+                    .onChange(of: vpnAnswer) { _, newValue in
+                        // Picking here is an answer: stamp it so the expiry clock starts.
+                        if let answer = VPNAnswer(rawValue: newValue) {
+                            VPNTrust.record(answer)
+                        } else {
+                            VPNTrust.reset()
+                        }
+                        statusRefresh.toggle()
+                    }
+
+                    LabeledContent("Answer") {
+                        Text(vpnStatusText)
+                            .foregroundStyle(VPNTrust.needsReconfirm ? .orange : .secondary)
+                    }
+
+                    Button("Ask me about the VPN again", systemImage: "arrow.counterclockwise") {
+                        vpnAnswer = ""
+                        VPNTrust.reset()
+                        statusRefresh.toggle()
+                        Task { await engine.resetVPNAnswer() }
+                    }
+                    .disabled(engine.isScanning)
                 } header: {
                     Text("VPN")
                 } footer: {
-                    Text("VPNs like ExpressVPN, NordVPN and Mullvad send DNS through their own servers, which looks like interception. If the VPN is yours, those results are marked as expected while it's on. Forged certificates and redirected sites are always reported.")
+                    Text("VPNs like ExpressVPN, NordVPN and Mullvad send DNS through their own servers, which looks like interception. If the VPN is yours, those results are marked as expected while it's on. Answers expire after \(VPNAnswerFreshness.days) days so an old answer never hides what a new network is doing; the question then comes back. Forged certificates and redirected sites are always reported.")
                 }
 
                 Section {

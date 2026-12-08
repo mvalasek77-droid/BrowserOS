@@ -24,7 +24,10 @@ struct DashboardView: View {
                     VStack(spacing: Metrics.spacing + 4) {
                         hero
                         if let report = engine.latest, !engine.isScanning {
-                            if VPNContext.shouldAsk(report) {
+                            // Ask when a VPN could explain what we saw, and again once a
+                            // remembered answer has expired (`VPNTrust.needsReconfirm`).
+                            if VPNContext.shouldAsk(report)
+                                || (VPNTrust.needsReconfirm && VPNContext.tunnelDetected(report.findings)) {
                                 VPNQuestionCard(report: report)
                                     .transition(.opacity.combined(with: .move(edge: .top)))
                             }

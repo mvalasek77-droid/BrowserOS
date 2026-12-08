@@ -76,16 +76,26 @@ final class ScanEngine: ObservableObject {
 
     /// Records the user's answer to "Are you using a VPN?" for the latest scan. The answer is
     /// remembered for future scans only when a VPN tunnel was actually seen, so it attaches to
-    /// that VPN rather than excusing DNS interception on networks without one.
+    /// that VPN rather than excusing DNS interception on networks without one. Remembered
+    /// answers expire after `VPNAnswerFreshness.maxAge`; see `resetVPNAnswer()`.
     func answerVPNQuestion(_ answer: VPNAnswer) {
         guard let report = latest else { return }
         if VPNContext.tunnelDetected(report.findings), answer != .notSure {
-            VPNTrust.stored = answer
+            VPNTrust.record(answer)
         }
         let updated = report.applyingVPNAnswer(answer)
         withAnimation(.smooth(duration: 0.4)) { latest = updated }
         history.replace(updated)
         log.info("VPN answer \(answer.rawValue, privacy: .public) applied to latest scan")
+    }
+
+    /// Forgets the remembered VPN answer and immediately rescans, so VPN-shaped findings are
+    /// judged again from scratch and the question comes back. A rescan is the only honest way
+    /// to undo an answer: the stored report was already re-written with that answer applied.
+    func resetVPNAnswer() async {
+        VPNTrust.reset()
+        log.info("VPN answer reset; rescanning without it")
+        await runNetworkScan()
     }
 
     /// Runs checks concurrently. Usable off the main actor (background refresh).
