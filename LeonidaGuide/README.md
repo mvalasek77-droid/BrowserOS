@@ -1,4 +1,4 @@
-# Leonida Field Guide
+# Lucia Field Guide
 
 An unofficial, source-linked iOS 26 guide to **Lucia Caminos** and the world of *Grand Theft Auto VI*. SwiftUI with Liquid Glass. A $1.99 one-time unlock through StoreKit 2.
 
@@ -37,7 +37,7 @@ Content checks also run without Xcode:
 python3 Scripts/validate_content.py            # schema, sources, free preview per category, guideline 1.1 guard
 python3 Scripts/validate_content.py --release  # also fails on unfilled legal placeholders
 python3 Scripts/simulate_flows.py              # walks free/paid flows, consent gate, gating, search, index, perf budget
-python3 Scripts/build_legal_pages.py           # regenerates docs/leonida-guide/*.html from the bundled Markdown
+python3 Scripts/build_legal_pages.py           # regenerates docs/lucia-guide/*.html from the bundled Markdown
 ```
 
 ## Architecture
@@ -65,7 +65,7 @@ Tests/                      Swift Testing: content integrity, search, progress p
 ## Before you submit — checklist
 
 1. **Fill in the legal placeholders** in `App/Resources/TermsOfUse.md` and `PrivacyPolicy.md`: `{{DEVELOPER_LEGAL_NAME}}`, `{{DEVELOPER_ADDRESS}}`, `{{SUPPORT_EMAIL}}`. Then run `build_legal_pages.py` and `validate_content.py --release`.
-2. **Host `docs/leonida-guide/`** (GitHub Pages from `/docs` works). Confirm the URLs in `AppInfo` (`LegalDocumentView.swift`) resolve. Enter the Privacy Policy URL and support URL in App Store Connect.
+2. **Host `docs/lucia-guide/`** (GitHub Pages from `/docs` works). Confirm the URLs in `AppInfo` (`LegalDocumentView.swift`) resolve. Enter the Privacy Policy URL and support URL in App Store Connect.
 3. **Create the IAP** in App Store Connect: non-consumable, product ID `com.leonidaguide.app.fullguide`, price $1.99, with a review screenshot of the paywall.
 4. **App Privacy:** answer "Data Not Collected". `PrivacyInfo.xcprivacy` already declares no tracking, no collected data, and the UserDefaults reason `CA92.1`.
 5. **Age rating:** answer the questionnaire honestly. The app has no explicit imagery but discusses a mature-rated game; expect 12+ or higher.

@@ -2,7 +2,7 @@
 
 Effective December 7, 2026
 
-This policy explains how the Leonida Field Guide app (the "App") handles information. The short version: **the App doesn't collect, store on a server, sell, or share any personal data.**
+This policy explains how the Lucia Field Guide app (the "App") handles information. The short version: **the App doesn't collect, store on a server, sell, or share any personal data.**
 
 ## What the App stores, and where
 

@@ -46,7 +46,7 @@ struct GuidebookView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Lucia Caminos")
                         .font(.system(.largeTitle, design: .serif).weight(.bold))
-                    Text("Everything about her, her people and her Leonida.")
+                    Text("Everything about her, her people and her world.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

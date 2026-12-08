@@ -2,7 +2,7 @@
 
 Effective December 7, 2026
 
-These Terms of Use ("Terms") govern your use of the Leonida Field Guide app (the "App"). The App asks you to accept these Terms when you first open it. By accepting them, or by otherwise using the App, you agree to these Terms. If you don't agree, don't use the App.
+These Terms of Use ("Terms") govern your use of the Lucia Field Guide app (the "App"). The App asks you to accept these Terms when you first open it. By accepting them, or by otherwise using the App, you agree to these Terms. If you don't agree, don't use the App.
 
 ## 1. Unofficial fan guide
 

@@ -11,7 +11,7 @@ enum Theme {
     static let smallCornerRadius: CGFloat = 14
     static let spacing: CGFloat = 16
 
-    /// Brand accent: a Leonida sunset coral. Defined in the asset catalog
+    /// Brand accent: a sunset coral. Defined in the asset catalog
     /// (AccentColor) so it adapts per appearance; this mirrors it for code.
     static let accent = Color.accentColor
 

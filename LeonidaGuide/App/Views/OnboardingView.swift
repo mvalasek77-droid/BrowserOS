@@ -22,7 +22,7 @@ struct OnboardingView: View {
     private static let pages: [Page] = [
         Page(symbol: "book.closed.fill", tint: .pink,
              title: "The complete Lucia guide",
-             body: "Numbered chapters, a full walkthrough, an A–Z index and checklists — her story, her people and her Leonida in one book."),
+             body: "Numbered chapters, a full walkthrough, an A–Z index and checklists — her story, her people and her world in one book."),
         Page(symbol: "checkmark.seal.fill", tint: .green,
              title: "Know what's real",
              body: "Every section is labelled Official, Confirmed, Reported or Theory, and links to its sources. No rumours dressed up as facts."),

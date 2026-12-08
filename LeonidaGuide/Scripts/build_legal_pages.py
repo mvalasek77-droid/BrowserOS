@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT.parent / "docs" / "leonida-guide"
+OUT = ROOT.parent / "docs" / "lucia-guide"
 DOCS = {
     "TermsOfUse.md": ("terms-of-use.html", "Terms of Use"),
     "PrivacyPolicy.md": ("privacy-policy.html", "Privacy Policy"),
@@ -31,7 +31,7 @@ footer { margin-top: 48px; font-size: 13px; opacity: 0.7; }
 """
 
 NAV = '<nav><a href="index.html">Support</a><a href="terms-of-use.html">Terms of Use</a><a href="privacy-policy.html">Privacy Policy</a></nav>'
-FOOTER = "<footer>Leonida Field Guide is an unofficial fan guide and is not affiliated with Rockstar Games or Take-Two Interactive.</footer>"
+FOOTER = "<footer>Lucia Field Guide is an unofficial fan guide and is not affiliated with Rockstar Games or Take-Two Interactive.</footer>"
 
 
 def inline(text: str) -> str:
@@ -79,7 +79,7 @@ def page(title: str, body: str) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} — Leonida Field Guide</title>
+<title>{html.escape(title)} — Lucia Field Guide</title>
 <style>{STYLE}</style>
 </head>
 <body>
@@ -98,8 +98,8 @@ def main() -> None:
         (OUT / dest).write_text(page(title, render(md)), encoding="utf-8")
         print(f"wrote {OUT / dest}")
 
-    support = """<h1>Leonida Field Guide — Support</h1>
-<p>An unofficial, source-linked guide to Lucia Caminos and the world of Leonida.</p>
+    support = """<h1>Lucia Field Guide — Support</h1>
+<p>An unofficial, source-linked guide to Lucia Caminos, her story and her world.</p>
 <h2>Restoring your purchase</h2>
 <p>Open <strong>Settings › Restore Purchase</strong> in the app while signed in to the Apple Account you bought the Full Guide with.</p>
 <h2>Refunds</h2>

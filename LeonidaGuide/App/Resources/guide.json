@@ -1211,8 +1211,8 @@
     },
     {
       "id": "leonida",
-      "title": "Leonida",
-      "subtitle": "The state at a glance",
+      "title": "Her World",
+      "subtitle": "The state of Leonida at a glance",
       "symbol": "map.fill",
       "tint": "blue"
     }
@@ -6162,7 +6162,7 @@
     {
       "id": "world",
       "numeral": "V",
-      "title": "Leonida",
+      "title": "Her World",
       "subtitle": "Activities, secrets and 100%",
       "categories": [
         "activities",

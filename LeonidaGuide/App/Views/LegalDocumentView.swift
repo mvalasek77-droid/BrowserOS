@@ -36,10 +36,10 @@ enum AppInfo {
     /// effective date.
     static let legalVersion = "2026-12-07"
 
-    // Hosted via GitHub Pages from /docs/leonida-guide. Update if you host elsewhere.
-    static let termsURL = URL(string: "https://mvalasek77-droid.github.io/BrowserOS/leonida-guide/terms-of-use.html")!
-    static let privacyURL = URL(string: "https://mvalasek77-droid.github.io/BrowserOS/leonida-guide/privacy-policy.html")!
-    static let supportURL = URL(string: "https://mvalasek77-droid.github.io/BrowserOS/leonida-guide/")!
+    // Hosted via GitHub Pages from /docs/lucia-guide. Update if you host elsewhere.
+    static let termsURL = URL(string: "https://mvalasek77-droid.github.io/BrowserOS/lucia-guide/terms-of-use.html")!
+    static let privacyURL = URL(string: "https://mvalasek77-droid.github.io/BrowserOS/lucia-guide/privacy-policy.html")!
+    static let supportURL = URL(string: "https://mvalasek77-droid.github.io/BrowserOS/lucia-guide/")!
 
     static var version: String {
         let info = Bundle.main.infoDictionary
