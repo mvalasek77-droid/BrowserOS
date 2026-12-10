@@ -8,12 +8,26 @@ struct LeonidaGuideApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(library)
-                .environment(progress)
-                .environment(purchases)
-                .task { await purchases.prepare() }
+            if Self.isUnitTestHost {
+                // Unit tests only need the process, not the UI. Skipping the
+                // Liquid Glass scene keeps tests independent of GPU shader
+                // compilation, which crashes the iOS 26 Simulator's display
+                // server on some Intel Macs.
+                Color.clear
+            } else {
+                RootView()
+                    .environment(library)
+                    .environment(progress)
+                    .environment(purchases)
+                    .task { await purchases.prepare() }
+            }
         }
+    }
+
+    /// True when launched by XCTest/Swift Testing as the host for unit tests.
+    private static var isUnitTestHost: Bool {
+        let environment = ProcessInfo.processInfo.environment
+        return environment["XCTestConfigurationFilePath"] != nil || environment["XCTestBundlePath"] != nil
     }
 }
 
