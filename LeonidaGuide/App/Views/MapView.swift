@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A neon, schematic map of Vice City and its surroundings. Areas show a count bubble at full view;
+/// A neon, schematic map of Leonida. Areas show a count bubble at full view;
 /// tap one (or pinch) to zoom in and see each pin. Every pin opens the
 /// section that explains it, and the same pins are listed below the map so
 /// nothing depends on precise tapping.
@@ -151,8 +151,8 @@ struct MapView: View {
         }
         .overlay(alignment: .topLeading) {
             VStack(alignment: .leading, spacing: 0) {
-                Eyebrow(text: "Welcome to", color: Theme.Vice.cyan)
-                NeonText(text: "Vice City", size: 30)
+                Eyebrow(text: "State of", color: Theme.Vice.cyan)
+                NeonText(text: "Leonida", size: 30)
             }
             .padding(Theme.spacing)
             .allowsHitTesting(false)
@@ -161,7 +161,7 @@ struct MapView: View {
         .overlay(alignment: .bottomTrailing) { zoomControls }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Map of Vice City and its surroundings")
+        .accessibilityLabel("Map of Leonida")
     }
 
     @ViewBuilder
