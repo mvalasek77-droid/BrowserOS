@@ -35,6 +35,17 @@ struct SettingsView: View {
                     Text("Purchase")
                 }
 
+                if purchases.isTestEnvironment && purchases.ownsFullGuide {
+                    Section {
+                        Toggle("See the store as a new customer", systemImage: "person.crop.circle.badge.questionmark",
+                               isOn: Bindable(purchases).previewAsNewCustomer)
+                    } header: {
+                        Text("Testing")
+                    } footer: {
+                        Text("Test builds only. Locks the guide on this device so the store screen can be checked. Your purchase isn't changed; turn this off or tap Restore Purchase to unlock again.")
+                    }
+                }
+
                 Section {
                     Toggle("Show story spoilers", systemImage: "eye", isOn: $store.showSpoilers)
                     Picker("Controller buttons", systemImage: "gamecontroller", selection: $store.platform) {

@@ -75,6 +75,8 @@ struct GuideMap: Decodable, Sendable {
     let note: String
     let areas: [MapArea]
     let pins: [MapPin]
+    /// District and landmark names shown once the map is zoomed in.
+    let labels: [MapLabel]
 
     /// Where each pin is drawn, in unit coordinates. Pins sharing an area are
     /// fanned out on a golden-angle spiral inside its ellipse, so they never
@@ -83,12 +85,13 @@ struct GuideMap: Decodable, Sendable {
 
     static let empty = GuideMap(note: "", areas: [], pins: [])
 
-    private enum CodingKeys: String, CodingKey { case note, areas, pins }
+    private enum CodingKeys: String, CodingKey { case note, areas, pins, labels }
 
-    init(note: String, areas: [MapArea], pins: [MapPin]) {
+    init(note: String, areas: [MapArea], pins: [MapPin], labels: [MapLabel] = []) {
         self.note = note
         self.areas = areas
         self.pins = pins
+        self.labels = labels
         positions = Self.layout(areas: areas, pins: pins)
     }
 
@@ -97,7 +100,8 @@ struct GuideMap: Decodable, Sendable {
         self.init(
             note: try c.decodeIfPresent(String.self, forKey: .note) ?? "",
             areas: try c.decode([MapArea].self, forKey: .areas),
-            pins: try c.decode([MapPin].self, forKey: .pins)
+            pins: try c.decode([MapPin].self, forKey: .pins),
+            labels: try c.decodeIfPresent([MapLabel].self, forKey: .labels) ?? []
         )
     }
 
@@ -119,8 +123,12 @@ struct GuideMap: Decodable, Sendable {
     private static func layout(areas: [MapArea], pins: [MapPin]) -> [String: CGPoint] {
         let golden = Double.pi * (3 - 5.0.squareRoot())
         var result: [String: CGPoint] = [:]
+        // Pins with a surveyed spot (x, y) go exactly there.
+        for pin in pins {
+            if let x = pin.x, let y = pin.y { result[pin.id] = CGPoint(x: x, y: y) }
+        }
         for area in areas {
-            let members = pins.filter { $0.area == area.id }
+            let members = pins.filter { $0.area == area.id && ($0.x == nil || $0.y == nil) }
             for (index, pin) in members.enumerated() {
                 // r = sqrt((i + 0.5) / n) spreads points evenly over the disc.
                 let r = ((Double(index) + 0.5) / Double(members.count)).squareRoot()
@@ -143,6 +151,15 @@ struct MapArea: Decodable, Identifiable, Hashable, Sendable {
     let spreadX: Double
     let spreadY: Double
     let tint: String
+    /// Zoom used when the area's bubble is tapped; nil for the default.
+    let zoom: Double?
+}
+
+struct MapLabel: Decodable, Identifiable, Hashable, Sendable {
+    let name: String
+    let x: Double
+    let y: Double
+    var id: String { name }
 }
 
 struct MapPin: Decodable, Identifiable, Hashable, Sendable {
@@ -194,6 +211,9 @@ struct MapPin: Decodable, Identifiable, Hashable, Sendable {
     let area: String?
     let place: String
     let tip: String
+    /// Optional exact spot on the map; otherwise laid out inside the area.
+    let x: Double?
+    let y: Double?
 }
 
 /// A top-level division of the book ("Part II · The Story").

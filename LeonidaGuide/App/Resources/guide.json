@@ -6590,17 +6590,17 @@
       {
         "id": "portGellhorn",
         "name": "Port Gellhorn",
-        "x": 0.2,
-        "y": 0.2,
-        "spreadX": 0.1,
-        "spreadY": 0.06,
+        "x": 0.22,
+        "y": 0.205,
+        "spreadX": 0.08,
+        "spreadY": 0.045,
         "tint": "orange"
       },
       {
         "id": "kalaga",
         "name": "Mount Kalaga",
-        "x": 0.56,
-        "y": 0.14,
+        "x": 0.58,
+        "y": 0.13,
         "spreadX": 0.08,
         "spreadY": 0.05,
         "tint": "green"
@@ -6608,47 +6608,49 @@
       {
         "id": "ambrosia",
         "name": "Ambrosia",
-        "x": 0.64,
-        "y": 0.36,
-        "spreadX": 0.07,
-        "spreadY": 0.05,
+        "x": 0.63,
+        "y": 0.35,
+        "spreadX": 0.06,
+        "spreadY": 0.04,
         "tint": "yellow"
       },
       {
         "id": "grassrivers",
         "name": "Grassrivers",
-        "x": 0.6,
-        "y": 0.6,
-        "spreadX": 0.08,
-        "spreadY": 0.06,
+        "x": 0.67,
+        "y": 0.67,
+        "spreadX": 0.07,
+        "spreadY": 0.05,
         "tint": "teal"
       },
       {
         "id": "vice",
         "name": "Vice City",
-        "x": 0.84,
-        "y": 0.62,
-        "spreadX": 0.07,
-        "spreadY": 0.1,
-        "tint": "pink"
+        "x": 0.835,
+        "y": 0.59,
+        "spreadX": 0.06,
+        "spreadY": 0.09,
+        "tint": "pink",
+        "zoom": 4.0
       },
       {
         "id": "hamlet",
         "name": "Hamlet",
-        "x": 0.72,
-        "y": 0.79,
-        "spreadX": 0.05,
-        "spreadY": 0.035,
+        "x": 0.765,
+        "y": 0.775,
+        "spreadX": 0.04,
+        "spreadY": 0.028,
         "tint": "purple"
       },
       {
         "id": "keys",
         "name": "Leonida Keys",
-        "x": 0.5,
-        "y": 0.92,
+        "x": 0.52,
+        "y": 0.935,
         "spreadX": 0.17,
-        "spreadY": 0.035,
-        "tint": "cyan"
+        "spreadY": 0.034,
+        "tint": "cyan",
+        "zoom": 2.8
       }
     ],
     "pins": [
@@ -6658,7 +6660,9 @@
         "kind": "weapon",
         "area": "keys",
         "place": "Lookout tower, Key Lento",
-        "tip": "arm-free-early"
+        "tip": "arm-free-early",
+        "x": 0.6116,
+        "y": 0.9371
       },
       {
         "id": "pin-kenton",
@@ -6666,7 +6670,9 @@
         "kind": "collectible",
         "area": "keys",
         "place": "Waters around Key Lento",
-        "tip": "money-kenton"
+        "tip": "money-kenton",
+        "x": 0.5825,
+        "y": 0.9679
       },
       {
         "id": "pin-scuba",
@@ -6674,7 +6680,9 @@
         "kind": "shop",
         "area": "keys",
         "place": "Kenton's boat and dock, Key Lento",
-        "tip": "comp-scuba"
+        "tip": "comp-scuba",
+        "x": 0.5698,
+        "y": 0.9492
       },
       {
         "id": "pin-yacht",
@@ -6682,7 +6690,9 @@
         "kind": "secret",
         "area": "keys",
         "place": "Yard of Jason's Keys safehouse",
-        "tip": "egg-yacht"
+        "tip": "egg-yacht",
+        "x": 0.6713,
+        "y": 0.9131
       },
       {
         "id": "pin-portal-start",
@@ -6690,7 +6700,9 @@
         "kind": "secret",
         "area": "keys",
         "place": "Badger radio tower, Key Lento",
-        "tip": "egg-vc-portal"
+        "tip": "egg-vc-portal",
+        "x": 0.5263,
+        "y": 0.9581
       },
       {
         "id": "pin-nipper",
@@ -6698,7 +6710,9 @@
         "kind": "weapon",
         "area": "keys",
         "place": "Shipwreck hatch off the Permit Keys",
-        "tip": "arm-shipwreck-pistol"
+        "tip": "arm-shipwreck-pistol",
+        "x": 0.386,
+        "y": 0.986
       },
       {
         "id": "pin-lazer",
@@ -6706,7 +6720,9 @@
         "kind": "vehicle",
         "area": "keys",
         "place": "Mile Zero Air Station (guarded)",
-        "tip": "car-first-plane"
+        "tip": "car-first-plane",
+        "x": 0.312,
+        "y": 0.9565
       },
       {
         "id": "pin-maverick",
@@ -6714,7 +6730,9 @@
         "kind": "vehicle",
         "area": "keys",
         "place": "Dock by Sherwin Boatworks, Southwind",
-        "tip": "car-first-heli"
+        "tip": "car-first-heli",
+        "x": 0.7236,
+        "y": 0.8843
       },
       {
         "id": "pin-prison",
@@ -6746,7 +6764,9 @@
         "kind": "radio",
         "area": "vice",
         "place": "Inside The Vault nightclub",
-        "tip": "radio-vault"
+        "tip": "radio-vault",
+        "x": 0.856,
+        "y": 0.598
       },
       {
         "id": "pin-dripdrops",
@@ -6754,7 +6774,9 @@
         "kind": "radio",
         "area": "vice",
         "place": "Drip Drops and two more spots in La Perle",
-        "tip": "radio-sniper"
+        "tip": "radio-sniper",
+        "x": 0.85,
+        "y": 0.536
       },
       {
         "id": "pin-jackofhearts",
@@ -6762,7 +6784,9 @@
         "kind": "radio",
         "area": "vice",
         "place": "Jack of Hearts club, Crosstown (Chapter 3)",
-        "tip": "walk-ch3-sniper"
+        "tip": "walk-ch3-sniper",
+        "x": 0.822,
+        "y": 0.558
       },
       {
         "id": "pin-nopaws",
@@ -6770,7 +6794,9 @@
         "kind": "secret",
         "area": "vice",
         "place": "Miramar Drive, Crosstown, at night",
-        "tip": "egg-no-paws"
+        "tip": "egg-no-paws",
+        "x": 0.84,
+        "y": 0.57
       },
       {
         "id": "pin-littlecuba",
@@ -6778,7 +6804,9 @@
         "kind": "story",
         "area": "vice",
         "place": "Little Cuba, west of Downtown",
-        "tip": "lucia-little-cuba"
+        "tip": "lucia-little-cuba",
+        "x": 0.814,
+        "y": 0.6
       },
       {
         "id": "pin-tucci",
@@ -6786,7 +6814,9 @@
         "kind": "shop",
         "area": "vice",
         "place": "Ocean Beach (also Decor District, Capri)",
-        "tip": "style-stores-lucia"
+        "tip": "style-stores-lucia",
+        "x": 0.906,
+        "y": 0.622
       },
       {
         "id": "pin-yachts",
@@ -6794,7 +6824,9 @@
         "kind": "vehicle",
         "area": "vice",
         "place": "Leaf Links, north of Vice City Beach",
-        "tip": "car-boats"
+        "tip": "car-boats",
+        "x": 0.905,
+        "y": 0.505
       },
       {
         "id": "pin-airport",
@@ -6802,7 +6834,9 @@
         "kind": "secret",
         "area": "vice",
         "place": "Vice City International",
-        "tip": "start-airport-gun"
+        "tip": "start-airport-gun",
+        "x": 0.784,
+        "y": 0.58
       },
       {
         "id": "pin-kalinga",
@@ -6810,7 +6844,9 @@
         "kind": "weapon",
         "area": "vice",
         "place": "Warehouse, South Vice-Dale",
-        "tip": "arm-free-early"
+        "tip": "arm-free-early",
+        "x": 0.804,
+        "y": 0.66
       },
       {
         "id": "pin-nest",
@@ -6818,7 +6854,9 @@
         "kind": "secret",
         "area": "vice",
         "place": "Top of a radio tower, South Vice-Dale County",
-        "tip": "egg-nest"
+        "tip": "egg-nest",
+        "x": 0.826,
+        "y": 0.672
       },
       {
         "id": "pin-andy",
@@ -6826,7 +6864,9 @@
         "kind": "story",
         "area": "vice",
         "place": "Andy's new place, Belville",
-        "tip": "comp-andy-strand"
+        "tip": "comp-andy-strand",
+        "x": 0.796,
+        "y": 0.548
       },
       {
         "id": "pin-starlet",
@@ -6915,6 +6955,63 @@
         "area": null,
         "place": "Stranded in Leonida Bay or Gambit Bay",
         "tip": "egg-jetski-dog"
+      }
+    ],
+    "labels": [
+      {
+        "name": "Downtown",
+        "x": 0.85,
+        "y": 0.582
+      },
+      {
+        "name": "Little Cuba",
+        "x": 0.812,
+        "y": 0.612
+      },
+      {
+        "name": "Crosstown",
+        "x": 0.828,
+        "y": 0.546
+      },
+      {
+        "name": "La Perle",
+        "x": 0.856,
+        "y": 0.524
+      },
+      {
+        "name": "Belville",
+        "x": 0.792,
+        "y": 0.536
+      },
+      {
+        "name": "VC International",
+        "x": 0.782,
+        "y": 0.592
+      },
+      {
+        "name": "South Vice-Dale",
+        "x": 0.814,
+        "y": 0.686
+      },
+      {
+        "name": "Leaf Links",
+        "x": 0.905,
+        "y": 0.492
+      },
+      {
+        "name": "Vice City Beach",
+        "x": 0.906,
+        "y": 0.56
+      },
+      {
+        "name": "Ocean Beach",
+        "x": 0.906,
+        "y": 0.634
+      },
+      {
+        "name": "Washington Beach",
+        "x": 0.906,
+        "y": 0.668
       }
     ]
   }

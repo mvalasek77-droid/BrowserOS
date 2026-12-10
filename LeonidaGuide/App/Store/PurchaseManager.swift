@@ -24,8 +24,19 @@ final class PurchaseManager {
     }
 
     private(set) var product: Product?
-    private(set) var isUnlocked = false
+    /// Whether this Apple Account owns the Full Guide (verified by StoreKit).
+    private(set) var ownsFullGuide = false
     private(set) var state: State = .idle
+
+    /// TestFlight / Xcode builds only: lets testers see the store as a new
+    /// customer would, so the paywall can be checked after buying. It only
+    /// ever locks content; it can't unlock anything. Not persisted.
+    var previewAsNewCustomer = false
+    /// True outside the App Store (TestFlight, App Review sandbox, Xcode).
+    private(set) var isTestEnvironment = false
+
+    /// What the app shows: owned, unless a tester is previewing as new.
+    var isUnlocked: Bool { ownsFullGuide && !previewAsNewCustomer }
 
     /// Localised price from the App Store (e.g. "$1.99", "1,99 €").
     /// Falls back to a neutral label while the product is loading.
@@ -47,6 +58,9 @@ final class PurchaseManager {
     // MARK: Lifecycle
 
     func prepare() async {
+        if let result = try? await AppTransaction.shared, case .verified(let app) = result {
+            isTestEnvironment = app.environment != .production
+        }
         await loadProduct()
         await refreshEntitlements()
     }
@@ -73,7 +87,7 @@ final class PurchaseManager {
                 unlocked = true
             }
         }
-        isUnlocked = unlocked
+        ownsFullGuide = unlocked
     }
 
     // MARK: Purchasing
@@ -84,6 +98,7 @@ final class PurchaseManager {
         switch result {
         case .success(let verification):
             await handle(verification)
+            previewAsNewCustomer = false
             state = .idle
         case .pending:
             state = .pending
@@ -105,7 +120,8 @@ final class PurchaseManager {
         do {
             try await AppStore.sync()
             await refreshEntitlements()
-            state = isUnlocked ? .idle : .failed("No previous purchase was found for this Apple Account.")
+            if ownsFullGuide { previewAsNewCustomer = false }
+            state = ownsFullGuide ? .idle : .failed("No previous purchase was found for this Apple Account.")
         } catch {
             state = .failed("Restore didn't complete. Please try again.")
         }
@@ -123,7 +139,7 @@ final class PurchaseManager {
             return
         }
         if transaction.productID == Self.fullGuideProductID {
-            isUnlocked = transaction.revocationDate == nil
+            ownsFullGuide = transaction.revocationDate == nil
         }
         await transaction.finish()
     }

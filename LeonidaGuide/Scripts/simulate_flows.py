@@ -143,16 +143,18 @@ FOCUS_ZOOM = 3.0               # tapping an area bubble
 MARKER = 26.0                  # PinMarker diameter (counter-scaled, so constant)
 golden = math.pi * (3 - math.sqrt(5))
 for area in gmap["areas"]:
+    zoom = area.get("zoom", FOCUS_ZOOM)
     members = [p for p in gmap["pins"] if p.get("area") == area["id"]]
-    pts = []
-    for i, _ in enumerate(members):
-        r = math.sqrt((i + 0.5) / len(members))
+    spiral = [p for p in members if "x" not in p]
+    pts = [(p["x"], p["y"]) for p in members if "x" in p]
+    for i, _ in enumerate(spiral):
+        r = math.sqrt((i + 0.5) / len(spiral))
         pts.append((area["x"] + area["spreadX"] * r * math.cos(i * golden),
                     area["y"] + area["spreadY"] * r * math.sin(i * golden)))
     for i, a in enumerate(pts):
         for b in pts[i + 1:]:
-            gap = math.hypot((a[0] - b[0]) * MAP_W * FOCUS_ZOOM, (a[1] - b[1]) * MAP_H * FOCUS_ZOOM)
-            check(gap >= MARKER, f"map: pins in {area['id']} overlap at {FOCUS_ZOOM:.0f}x ({gap:.0f} pt apart)")
+            gap = math.hypot((a[0] - b[0]) * MAP_W * zoom, (a[1] - b[1]) * MAP_H * zoom)
+            check(gap >= MARKER, f"map: pins in {area['id']} overlap at {zoom:.1f}x ({gap:.0f} pt apart)")
 for pin in gmap["pins"]:
     tip = tips_by_id.get(pin["tip"])
     check(tip is not None, f"map: pin {pin['id']} links to a real tip")

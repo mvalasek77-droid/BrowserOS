@@ -23,6 +23,8 @@ struct MapView: View {
     /// Below this zoom, areas show a count bubble instead of single pins.
     private static let pinZoom: CGFloat = 2
     private static let focusZoom: CGFloat = 3
+    /// District names appear from this zoom on.
+    private static let labelZoom: CGFloat = 2.5
 
     private var map: GuideMap { content.map }
 
@@ -130,7 +132,19 @@ struct MapView: View {
             let size = geometry.size
             let scale = self.scale
             ZStack(alignment: .topLeading) {
-                MapArtwork(areas: map.areas)
+                Image("LeonidaMap")
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: size.width, height: size.height)
+                    .accessibilityHidden(true)
+                if scale >= Self.labelZoom {
+                    ForEach(map.labels) { label in
+                        DistrictLabel(name: label.name)
+                            .scaleEffect(1 / scale)
+                            .position(x: label.x * size.width, y: label.y * size.height)
+                            .transition(.opacity)
+                    }
+                }
                 ForEach(map.areas) { area in
                     areaOverlay(area, size: size, scale: scale)
                 }
@@ -174,7 +188,7 @@ struct MapView: View {
                     AreaLabel(name: area.name, tint: tint)
                 } else {
                     Button {
-                        focus(on: CGPoint(x: area.x, y: area.y), zoom: Self.focusZoom)
+                        focus(on: CGPoint(x: area.x, y: area.y), zoom: area.zoom.map { CGFloat($0) } ?? Self.focusZoom)
                     } label: {
                         ClusterBubble(name: area.name, count: pins.count, tint: tint)
                     }
@@ -385,6 +399,22 @@ private struct ClusterBubble: View {
     }
 }
 
+private struct DistrictLabel: View {
+    let name: String
+
+    var body: some View {
+        Text(name)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.white.opacity(0.92))
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(.black.opacity(0.45), in: .capsule)
+            .fixedSize()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 private struct AreaLabel: View {
     let name: String
     let tint: Color
@@ -474,100 +504,5 @@ private struct PinCard: View {
                 }
             }
         }
-    }
-}
-
-// MARK: - Artwork
-
-/// The map drawing itself: neon coastline over a night sea. Shapes are
-/// schematic and drawn in a unit square, so they scale to any width.
-private struct MapArtwork: View {
-    let areas: [MapArea]
-
-    // Peninsula outline, clockwise from the north-west.
-    private static let coast: [CGPoint] = [
-        CGPoint(x: 0.02, y: 0.12), CGPoint(x: 0.16, y: 0.10), CGPoint(x: 0.30, y: 0.08), CGPoint(x: 0.45, y: 0.05),
-        CGPoint(x: 0.62, y: 0.03), CGPoint(x: 0.76, y: 0.04), CGPoint(x: 0.85, y: 0.12), CGPoint(x: 0.88, y: 0.28),
-        CGPoint(x: 0.92, y: 0.44), CGPoint(x: 0.95, y: 0.57), CGPoint(x: 0.94, y: 0.70), CGPoint(x: 0.89, y: 0.80),
-        CGPoint(x: 0.81, y: 0.86), CGPoint(x: 0.72, y: 0.87), CGPoint(x: 0.63, y: 0.81), CGPoint(x: 0.53, y: 0.71),
-        CGPoint(x: 0.47, y: 0.57), CGPoint(x: 0.45, y: 0.44), CGPoint(x: 0.47, y: 0.33), CGPoint(x: 0.40, y: 0.27),
-        CGPoint(x: 0.30, y: 0.29), CGPoint(x: 0.18, y: 0.31), CGPoint(x: 0.08, y: 0.29), CGPoint(x: 0.02, y: 0.27)
-    ]
-
-    var body: some View {
-        Canvas { context, size in
-            func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * size.width, y: y * size.height) }
-
-            // Sea.
-            context.fill(
-                Path(CGRect(origin: .zero, size: size)),
-                with: .linearGradient(
-                    Gradient(colors: [Color(red: 0.02, green: 0.06, blue: 0.18), Theme.Vice.night, Color(red: 0.12, green: 0.03, blue: 0.22)]),
-                    startPoint: .zero, endPoint: CGPoint(x: size.width, y: size.height))
-            )
-            var grid = Path()
-            let step = size.width / 12
-            for x in stride(from: step, to: size.width, by: step) {
-                grid.move(to: CGPoint(x: x, y: 0)); grid.addLine(to: CGPoint(x: x, y: size.height))
-            }
-            for y in stride(from: step, to: size.height, by: step) {
-                grid.move(to: CGPoint(x: 0, y: y)); grid.addLine(to: CGPoint(x: size.width, y: y))
-            }
-            context.stroke(grid, with: .color(Theme.Vice.cyan.opacity(0.08)), lineWidth: 0.5)
-
-            // Land: smoothed outline, barrier island and the Keys.
-            var land = Path()
-            let points = Self.coast.map { pt($0.x, $0.y) }
-            land.move(to: mid(points[points.count - 1], points[0]))
-            for (index, point) in points.enumerated() {
-                land.addQuadCurve(to: mid(point, points[(index + 1) % points.count]), control: point)
-            }
-            land.closeSubpath()
-            land.addRoundedRect(in: CGRect(x: 0.957 * size.width, y: 0.48 * size.height, width: 0.018 * size.width, height: 0.24 * size.height),
-                                cornerSize: CGSize(width: 4, height: 4))
-            for index in 0..<11 {
-                let t = CGFloat(index) / 10
-                let p = quad(pt(0.74, 0.885), pt(0.56, 0.985), pt(0.28, 0.935), t)
-                let w = size.width * (0.045 - 0.02 * t)
-                land.addEllipse(in: CGRect(x: p.x - w / 2, y: p.y - w * 0.18, width: w, height: w * 0.36))
-            }
-
-            context.drawLayer { glow in
-                glow.addFilter(.blur(radius: 6))
-                glow.stroke(land, with: .color(Theme.Vice.pink.opacity(0.85)), lineWidth: 4)
-            }
-            context.fill(land, with: .linearGradient(
-                Gradient(colors: [Color(red: 0.26, green: 0.07, blue: 0.36), Color(red: 0.14, green: 0.04, blue: 0.24)]),
-                startPoint: .zero, endPoint: CGPoint(x: size.width, y: size.height)))
-            context.stroke(land, with: .color(Theme.Vice.pink), lineWidth: 1.2)
-
-            // Area glows.
-            for area in areas {
-                let rect = CGRect(x: (area.x - area.spreadX * 1.5) * size.width, y: (area.y - area.spreadY * 1.5) * size.height,
-                                  width: area.spreadX * 3 * size.width, height: area.spreadY * 3 * size.height)
-                context.drawLayer { layer in
-                    layer.addFilter(.blur(radius: 12))
-                    layer.fill(Path(ellipseIn: rect), with: .color(Theme.tint(named: area.tint).opacity(0.35)))
-                }
-            }
-
-            // Route 1: down the east coast and out along the Keys.
-            var road = Path()
-            road.move(to: pt(0.86, 0.48))
-            road.addQuadCurve(to: pt(0.74, 0.87), control: pt(0.90, 0.76))
-            road.addQuadCurve(to: pt(0.28, 0.935), control: pt(0.56, 0.985))
-            context.stroke(road, with: .color(Theme.Vice.cyan.opacity(0.6)), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func mid(_ a: CGPoint, _ b: CGPoint) -> CGPoint {
-        CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
-    }
-
-    private func quad(_ a: CGPoint, _ c: CGPoint, _ b: CGPoint, _ t: CGFloat) -> CGPoint {
-        let u = 1 - t
-        return CGPoint(x: u * u * a.x + 2 * u * t * c.x + t * t * b.x,
-                       y: u * u * a.y + 2 * u * t * c.y + t * t * b.y)
     }
 }

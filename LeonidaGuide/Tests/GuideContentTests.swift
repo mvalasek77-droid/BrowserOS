@@ -168,7 +168,7 @@ struct GuideContentTests {
         let map = content.map
         for area in map.areas {
             var points: [CGPoint] = []
-            for pin in map.pins(in: area) {
+            for pin in map.pins(in: area) where pin.x == nil {
                 points.append(try #require(map.positions[pin.id], "\(pin.id) has no position"))
             }
             for point in points {
@@ -184,5 +184,12 @@ struct GuideContentTests {
             }
         }
         #expect(map.unplacedPins.allSatisfy { map.positions[$0.id] == nil })
+        for pin in map.pins where pin.x != nil {
+            let point = try #require(map.positions[pin.id])
+            #expect(point == CGPoint(x: pin.x ?? -1, y: pin.y ?? -1), "\(pin.id) ignores its exact spot")
+        }
+        for label in map.labels {
+            #expect((0...1).contains(label.x) && (0...1).contains(label.y), "\(label.name) is off the map")
+        }
     }
 }

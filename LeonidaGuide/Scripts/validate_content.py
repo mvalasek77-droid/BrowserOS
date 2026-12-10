@@ -184,6 +184,18 @@ def main() -> int:
                 err(f"map pin {pid} needs a title and a place")
             if BANNED.search(json.dumps(pin)):
                 err(f"map pin {pid} contains content outside App Store guideline 1.1")
+            if ("x" in pin) != ("y" in pin):
+                err(f"map pin {pid} needs both x and y, or neither")
+            if "x" in pin and not (0 <= pin["x"] <= 1 and 0 <= pin["y"] <= 1):
+                err(f"map pin {pid} is off the map")
+        for a in gmap.get("areas", []):
+            if "zoom" in a and not (1 < a["zoom"] <= 5):
+                err(f"map area {a.get('id')} zoom must be in (1, 5]")
+        for lab in gmap.get("labels", []):
+            if not lab.get("name") or not (0 <= lab.get("x", -1) <= 1 and 0 <= lab.get("y", -1) <= 1):
+                err(f"map label {lab.get('name')} needs a name and an on-map position")
+        if not (ROOT / "App" / "Assets.xcassets" / "LeonidaMap.imageset" / "LeonidaMap.jpg").exists():
+            err("map artwork missing: run Scripts/render_map.py")
         if not gmap.get("note", "").strip():
             err("map needs a note saying it is schematic")
         map_pins = len(pin_ids)
