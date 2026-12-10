@@ -14,10 +14,10 @@ struct WatchedSitesCheck: SecurityCheck {
         let observations = await withTaskGroup(of: WatchedSites.Observation.self) { group in
             for host in hosts {
                 group.addTask {
-                    async let tls = TLSInterceptionCheck.probe(host)
-                    async let system = SystemResolver.resolve(host)
-                    async let doh = DoHResolver.resolve(host, session: session)
-                    return WatchedSites.Observation(host: host, tls: await tls, systemAnswers: await system, dohAnswers: await doh)
+                    let tls = Started { await TLSInterceptionCheck.probe(host) }
+                    let system = Started { await SystemResolver.resolve(host) }
+                    let doh = Started { await DoHResolver.resolve(host, session: session) }
+                    return WatchedSites.Observation(host: host, tls: await tls.value, systemAnswers: await system.value, dohAnswers: await doh.value)
                 }
             }
             var out: [WatchedSites.Observation] = []

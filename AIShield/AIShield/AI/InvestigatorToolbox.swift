@@ -201,18 +201,19 @@ final class InvestigatorToolbox: @unchecked Sendable {
 
         let session = Probe.makeSession(timeout: 6)
         defer { session.finishTasksAndInvalidate() }
-        async let rdap = DomainRegistration.lookup(analysis.registrableDomain, session: session)
-        async let system = SystemResolver.resolve(host)
-        async let doh = DoHResolver.resolve(host, session: session)
-        async let tls = TLSInterceptionCheck.probe(host)
+        let domain = analysis.registrableDomain
+        let rdap = Started { await DomainRegistration.lookup(domain, session: session) }
+        let system = Started { await SystemResolver.resolve(host) }
+        let doh = Started { await DoHResolver.resolve(host, session: session) }
+        let tls = Started { await TLSInterceptionCheck.probe(host) }
 
-        if let reg = await rdap {
+        if let reg = await rdap.value {
             lines.append(reg)
         } else {
             lines.append("Registration: not found in RDAP (unregistered, or a registry without RDAP).")
         }
 
-        let sys = await system, encrypted = await doh
+        let sys = await system.value, encrypted = await doh.value
         if sys.isEmpty && (encrypted ?? []).isEmpty {
             lines.append("DNS: does not resolve (site may be down or taken offline).")
         } else {
@@ -220,7 +221,7 @@ final class InvestigatorToolbox: @unchecked Sendable {
             lines.append("DNS: \(sys.prefix(3).joined(separator: ", "))" + (bogons.isEmpty ? "" : " — WARNING: resolves to private address \(bogons[0])"))
         }
 
-        let cert = await tls
+        let cert = await tls.value
         if cert.certificateFailure {
             lines.append("HTTPS: certificate rejected by iOS (\(cert.error ?? "invalid")).")
         } else if !cert.chainSubjects.isEmpty {

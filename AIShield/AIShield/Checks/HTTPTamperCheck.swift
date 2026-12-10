@@ -13,9 +13,9 @@ struct HTTPTamperCheck: SecurityCheck {
         // Two independent fixed pages from two companies (both allowed over plain HTTP by
         // App Transport Security exceptions in Info.plist). An attacker who only rewrites
         // one, or a glitch on one, can't produce a false all-clear or a false alarm alone.
-        async let apple = fetch("http://captive.apple.com/hotspot-detect.html", session: session)
-        async let google = fetch("http://connectivitycheck.gstatic.com/generate_204", session: session)
-        let a = await apple, g = await google
+        let apple = Started { await self.fetch("http://captive.apple.com/hotspot-detect.html", session: session) }
+        let google = Started { await self.fetch("http://connectivitycheck.gstatic.com/generate_204", session: session) }
+        let a = await apple.value, g = await google.value
 
         let appleFinding = a.map { Self.evaluate(statusCode: $0.status, body: $0.body, finalHost: $0.host) }
         let googleFinding = g.map { Self.evaluate204(statusCode: $0.status, body: $0.body, finalHost: $0.host) }

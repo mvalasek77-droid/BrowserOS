@@ -29,67 +29,71 @@ enum DNSDeepDiveRunner {
         o.vpnActive = !VPNInterfaceDetector.activeTunnels(ProxyVPNCheck.interfaces()).isEmpty
 
         progress("Asking Cloudflare and Google directly")
-        async let cloudflare = timed { await UDPDNSProbe.ask(server: "1.1.1.1", name: "id.server", type: .txt, class: .chaos) }
-        async let google = timed { await UDPDNSProbe.ask(server: "8.8.8.8", name: "o-o.myaddr.l.google.com", type: .txt, class: .internet) }
-        async let interceptorBanner = UDPDNSProbe.ask(server: "1.1.1.1", name: "version.bind", type: .txt, class: .chaos)
+        let cloudflare = Started { await timed { await UDPDNSProbe.ask(server: "1.1.1.1", name: "id.server", type: .txt, class: .chaos) } }
+        let google = Started { await timed { await UDPDNSProbe.ask(server: "8.8.8.8", name: "o-o.myaddr.l.google.com", type: .txt, class: .internet) } }
+        let interceptorBanner = Started { await UDPDNSProbe.ask(server: "1.1.1.1", name: "version.bind", type: .txt, class: .chaos) }
         // Only a server on the local network needs the prompt; a provider's public server doesn't.
         let firstServer = o.configuredServers.first.flatMap { server -> String? in
             let local = [.privateNetwork, .linkLocal, .carrierGradeNAT].contains(IPClassifier.classify(server))
             return local && !askLocalServer ? nil : server
         }
-        async let localBanner: DNSTransitObservation = {
+        let localBanner = Started { () -> DNSTransitObservation in
             guard let firstServer else { return .noResponse }
             return await UDPDNSProbe.ask(server: firstServer, name: "version.bind", type: .txt, class: .chaos)
-        }()
-        async let doh = DoHResolver.resolve("www.apple.com", session: session)
-        async let dot = tcpReachable(host: "1.1.1.1", port: 853)
+        }
+        let doh = Started { await DoHResolver.resolve("www.apple.com", session: session) }
+        let dot = Started { await tcpReachable(host: "1.1.1.1", port: 853) }
 
         progress("Checking the answers are honest")
-        async let canaries: [String: [String]] = withTaskGroup(of: (String, [String]).self) { group in
-            for host in DNSIntegrityEvaluator.canaries.keys { group.addTask { (host, await SystemResolver.resolve(host)) } }
-            var out: [String: [String]] = [:]
-            for await (host, answers) in group { out[host] = answers }
-            return out
-        }
-        async let nx = timed { await SystemResolver.resolve(DNSIntegrityEvaluator.makeNXProbeHost()) }
-        async let nx2 = SystemResolver.resolve(DNSIntegrityEvaluator.makeNXProbeHost())
-        async let dnssecBroken = SystemResolver.resolve("dnssec-failed.org")
-        async let dnssecControl = SystemResolver.resolve("internetsociety.org")
-        async let egress = SystemResolver.resolve("whoami.akamai.net")
-        async let sites: [SiteCheck] = withTaskGroup(of: SiteCheck.self) { group in
-            for host in CertificateHeuristics.highValueHosts.shuffled().prefix(includeSites ? 5 : 0) {
-                group.addTask {
-                    let t = await TLSInterceptionCheck.probe(host)
-                    let verified: Bool? = t.certificateFailure ? false : (t.error == nil && t.trusted ? true : nil)
-                    return SiteCheck(host: host, verified: verified)
-                }
+        let canaries = Started { () -> [String: [String]] in
+            await withTaskGroup(of: (String, [String]).self) { group in
+                for host in DNSIntegrityEvaluator.canaries.keys { group.addTask { (host, await SystemResolver.resolve(host)) } }
+                var out: [String: [String]] = [:]
+                for await (host, answers) in group { out[host] = answers }
+                return out
             }
-            var out: [SiteCheck] = []
-            for await s in group { out.append(s) }
-            return out.sorted { $0.host < $1.host }
+        }
+        let nx = Started { await timed { await SystemResolver.resolve(DNSIntegrityEvaluator.makeNXProbeHost()) } }
+        let nx2 = Started { await SystemResolver.resolve(DNSIntegrityEvaluator.makeNXProbeHost()) }
+        let dnssecBroken = Started { await SystemResolver.resolve("dnssec-failed.org") }
+        let dnssecControl = Started { await SystemResolver.resolve("internetsociety.org") }
+        let egress = Started { await SystemResolver.resolve("whoami.akamai.net") }
+        let sites = Started { () -> [SiteCheck] in
+            await withTaskGroup(of: SiteCheck.self) { group in
+                for host in CertificateHeuristics.highValueHosts.shuffled().prefix(includeSites ? 5 : 0) {
+                    group.addTask {
+                        let t = await TLSInterceptionCheck.probe(host)
+                        let verified: Bool? = t.certificateFailure ? false : (t.error == nil && t.trusted ? true : nil)
+                        return SiteCheck(host: host, verified: verified)
+                    }
+                }
+                var out: [SiteCheck] = []
+                for await s in group { out.append(s) }
+                return out.sorted { $0.host < $1.host }
+            }
         }
 
-        let (cf, cfMs) = await cloudflare
-        let (gg, ggMs) = await google
+        let (cf, cfMs) = await cloudflare.value
+        let (gg, ggMs) = await google.value
         o.cloudflare = DNSDeepDiveEvaluator.reply(cf, milliseconds: cfMs)
         o.google = DNSDeepDiveEvaluator.reply(gg, milliseconds: ggMs)
-        let local = await localBanner
-        let viaCloudflare = await interceptorBanner
+        let local = await localBanner.value
+        let viaCloudflare = await interceptorBanner.value
         o.softwareBanner = banner(local) ?? (DNSDeepDiveEvaluator.isGenuineCloudflare(o.cloudflare) ? nil : banner(viaCloudflare))
-        var dohAnswers = await doh
+        var dohAnswers = await doh.value
         // One failed request can be a slow network. Only call encrypted DNS blocked if it fails twice.
         if dohAnswers == nil { dohAnswers = await DoHResolver.resolve("www.apple.com", session: session) }
         o.dohWorks = dohAnswers.map { !$0.isEmpty } ?? false
-        o.dotReachable = await dot
-        o.canariesCorrect = DNSDeepDiveEvaluator.canariesCorrect(await canaries)
-        let (nxAnswers, nxMs) = await nx
-        let nxAnswers2 = await nx2
+        o.dotReachable = await dot.value
+        o.canariesCorrect = DNSDeepDiveEvaluator.canariesCorrect(await canaries.value)
+        let (nxAnswers, nxMs) = await nx.value
+        let nxAnswers2 = await nx2.value
         o.inventsAnswers = !nxAnswers.isEmpty || !nxAnswers2.isEmpty
         o.lookupMilliseconds = nxMs
-        o.validatesDNSSEC = DNSDeepDiveEvaluator.dnssecValidation(brokenAnswers: await dnssecBroken, controlAnswers: await dnssecControl)
-        o.sites = await sites
+        o.validatesDNSSEC = DNSDeepDiveEvaluator.dnssecValidation(brokenAnswers: await dnssecBroken.value, controlAnswers: await dnssecControl.value)
+        o.sites = await sites.value
 
-        if let ip = await egress.first {
+        if let ip = await egress.value.first {
             o.resolverEgressIP = ip
             if let knownOwner, knownOwner.ip == ip {
                 o.resolverEgressOwner = knownOwner.owner
