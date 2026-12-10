@@ -147,10 +147,6 @@
       "name": "GTA Bites — Lucia's son (spoiler)",
       "url": "https://www.gtabites.com/news/gta-6-spoiler-jason-lucia-son-tomas"
     },
-    "gta6autos": {
-      "name": "GTA6Autos — Where is Lucia from?",
-      "url": "https://gta6autos.com/guides/where-is-lucia-from/"
-    },
     "gfinity": {
       "name": "Gfinity — Ages, birthdays & heights",
       "url": "https://www.gfinityesports.com/article/gta-6-how-old-are-jason-and-lucia-ages-birthdays-heights"
@@ -1532,7 +1528,6 @@
       "isFree": false,
       "spoiler": false,
       "sources": [
-        "gta6autos",
         "fandom"
       ]
     },

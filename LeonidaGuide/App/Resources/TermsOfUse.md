@@ -55,4 +55,4 @@ We may update these Terms. The effective date above shows when they last changed
 
 ## 11. Contact
 
-The App is published by {{DEVELOPER_LEGAL_NAME}}, {{DEVELOPER_ADDRESS}}. Questions, complaints, or claims about the App can be sent to {{SUPPORT_EMAIL}} or through the support page linked in the App's Settings and on the App Store listing.
+The App is published by Mike Valasek. Questions, complaints, or claims about the App can be sent to mv19770601@gmail.com or through the support page linked in the App's Settings and on the App Store listing.

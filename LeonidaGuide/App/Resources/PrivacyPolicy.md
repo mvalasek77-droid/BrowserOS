@@ -39,4 +39,4 @@ If this policy changes, the effective date above will be updated and the new ver
 
 ## Contact
 
-The App is published by {{DEVELOPER_LEGAL_NAME}}. Privacy questions can be sent to {{SUPPORT_EMAIL}} or through the support page linked in the App's Settings and on the App Store listing.
+The App is published by Mike Valasek. Privacy questions can be sent to mv19770601@gmail.com or through the support page linked in the App's Settings and on the App Store listing.
