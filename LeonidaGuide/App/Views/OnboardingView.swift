@@ -25,7 +25,7 @@ struct OnboardingView: View {
              body: "Numbered chapters, a full walkthrough, an A–Z index and checklists — her story, her people and her world in one book."),
         Page(symbol: "map.fill", tint: .cyan,
              title: "Find the good stuff",
-             body: "A map of Leonida marks free weapons, vehicles, secrets and collectibles, each linked to the section that explains it."),
+             body: "A map of Vice City and its surroundings marks free weapons, vehicles, secrets and collectibles, each linked to the section that explains it."),
         Page(symbol: "checkmark.seal.fill", tint: .green,
              title: "Know what's real",
              body: "Every section is labelled Official, Confirmed, Reported or Theory, and links to its sources. No rumours dressed up as facts."),

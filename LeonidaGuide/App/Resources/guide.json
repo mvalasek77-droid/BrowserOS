@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "2026.12.10.1",
+  "contentVersion": "2026.12.10.2",
   "updated": "2026-12-10",
   "sources": {
     "rockstar": {
@@ -1212,7 +1212,7 @@
     {
       "id": "leonida",
       "title": "Her World",
-      "subtitle": "The state of Leonida at a glance",
+      "subtitle": "Vice City and beyond at a glance",
       "symbol": "map.fill",
       "tint": "blue"
     }
@@ -1325,7 +1325,7 @@
       "title": "Don't sprint across the map on hour one",
       "summary": "The opening teaches systems you'll need.",
       "body": [
-        "Reviewers say the opening hours teach jobs, money and controls. Heading straight across Leonida first means arriving with systems still locked. Let Chapter 1 do its job."
+        "Reviewers say the opening hours teach jobs, money and controls. Heading straight across the map first means arriving with systems still locked. Let Chapter 1 do its job."
       ],
       "confidence": "reported",
       "isFree": false,
@@ -1340,7 +1340,7 @@
       "title": "Her official backstory, in short",
       "summary": "A fighter since childhood whose loyalty to family put her behind bars.",
       "body": [
-        "Rockstar's own character page says Lucia's father taught her to fight almost as soon as she could walk, and that standing up for her family is what landed her in the Leonida Penitentiary.",
+        "Rockstar's own character page says Lucia's father taught her to fight almost as soon as she could walk, and that standing up for her family is what landed her in the state penitentiary.",
         "She got out through luck rather than a clean record, and the promise she makes to herself is to only make smart moves from here. That tension drives most of her early scenes."
       ],
       "proTip": "Keep the 'smart moves' line in mind during Chapter 1: many of her dialogue beats pay it off.",
@@ -1488,7 +1488,7 @@
       "body": [
         "Rockstar never announced her age, but players found Lucia's in-game driver's license. It lists a date of birth of November 20, 2000, which makes her 26 when the story opens. Her birthday falls just three days before the opening events.",
         "The license gives her height as 5'3\" (about 160 cm). Jason's license puts him at 6'3\" and four years older.",
-        "Detail most players miss: her license was issued in Liberty State, not Leonida."
+        "Detail most players miss: her license was issued in Liberty State, not in the state she lives in."
       ],
       "confidence": "reported",
       "isFree": false,
@@ -1525,7 +1525,7 @@
       "title": "Puerto Rican, by way of Liberty City",
       "summary": "Her family moved south — and Liberty City stays off the map.",
       "body": [
-        "Lucia is Puerto Rican, and her family came to Leonida from Liberty City. The fan wiki lists Bohan as her birthplace.",
+        "Lucia is Puerto Rican, and her family came to Vice City from Liberty City. The fan wiki lists Bohan as her birthplace.",
         "Guides note this is about the only time Liberty City comes up in the story. Don't go looking for it: it isn't on the map."
       ],
       "confidence": "reported",
@@ -1540,10 +1540,10 @@
       "id": "lucia-real-prison",
       "category": "lucia",
       "title": "The prison isn't the one in her bio",
-      "summary": "Rockstar's bio says Leonida Penitentiary. The game says Hamlet.",
+      "summary": "Rockstar's bio says the state penitentiary. The game says Hamlet.",
       "body": [
-        "Rockstar's character bio says Lucia was locked up in the Leonida Penitentiary. In the game itself, the Prologue starts at Hamlet Correctional in northern Hamlet.",
-        "Look closely and her orange jumpsuit has 'LDC' across the chest, for Leonida Department of Corrections."
+        "Rockstar's character bio says Lucia was locked up in the state penitentiary. In the game itself, the Prologue starts at Hamlet Correctional in northern Hamlet.",
+        "Look closely and her orange jumpsuit has 'LDC' across the chest, the initials of the state's corrections department."
       ],
       "confidence": "reported",
       "isFree": false,
@@ -1894,7 +1894,7 @@
       "title": "Mia covers for her",
       "summary": "Her mother runs a real estate business — and lies to the parole board.",
       "body": [
-        "In Chapter 3, Mia is running a new real estate business in Vice City and gives Lucia the missions 'Mami Knows Best' and 'South Leonida Real Estate'.",
+        "In Chapter 3, Mia is running a new real estate business in Vice City and gives Lucia the missions 'Mami Knows Best' and a real-estate job.",
         "A detail players love: the parole board has been calling Mia about where Lucia is, and Mia tells them she's in Puerto Rico."
       ],
       "confidence": "reported",
@@ -2142,7 +2142,7 @@
       "title": "Stefanie Gates",
       "summary": "The corrections counselor from the prologue.",
       "body": [
-        "Stefanie Gates is linked to Hamlet Correctional and handles Lucia's case in the prologue. Her questions trigger the playable flashback. A desk nameplate shows her first name and last initial, and her badge marks her as Leonida Department of Corrections staff."
+        "Stefanie Gates is linked to Hamlet Correctional and handles Lucia's case in the prologue. Her questions trigger the playable flashback. A desk nameplate shows her first name and last initial, and her badge marks her as state corrections staff."
       ],
       "confidence": "reported",
       "isFree": false,
@@ -4167,7 +4167,7 @@
       "title": "A familiar boat in the front yard",
       "summary": "Look outside Jason's Keys safehouse.",
       "body": [
-        "A boat sitting in the yard outside Jason's safehouse in the Leonida Keys looks like the yacht stolen from Michael in GTA V."
+        "A boat sitting in the yard outside Jason's safehouse in the Keys looks like the yacht stolen from Michael in GTA V."
       ],
       "confidence": "confirmed",
       "isFree": true,
@@ -4199,7 +4199,7 @@
       "title": "Rescued by a dog on a jet ski",
       "summary": "Get stranded at sea and wait.",
       "body": [
-        "Get stranded in the water in Leonida Bay or Gambit Bay and you may be rescued by a dog driving a jet ski. It has no fixed spawn, so give it time."
+        "Get stranded in the water in Gambit Bay or the other big bay off Vice City and you may be rescued by a dog driving a jet ski. It has no fixed spawn, so give it time."
       ],
       "confidence": "confirmed",
       "isFree": false,
@@ -4232,7 +4232,7 @@
       "title": "The spaceship puzzle chain",
       "summary": "A model, a code and a hidden control room.",
       "body": [
-        "Aboard the spaceship, a model of the solar system shows an image of a place in Leonida. Solving a puzzle there gives you a random code.",
+        "Aboard the spaceship, a model of the solar system shows an image of a place on the map. Solving a puzzle there gives you a random code.",
         "Back on the ground, find the pictured compound: the code opens a control room."
       ],
       "confidence": "reported",
@@ -4249,7 +4249,7 @@
       "title": "The unexplained horse monument",
       "summary": "North of Port Gellhorn — nobody has cracked it yet.",
       "body": [
-        "North of Port Gellhorn stands the Monument of Leonidan Supremacy: a pillar holding a globe, ringed by four horse statues. Players haven't found what, if anything, it triggers."
+        "North of Port Gellhorn stands a strange monument: a pillar holding a globe, ringed by four horse statues. Players haven't found what, if anything, it triggers."
       ],
       "confidence": "theory",
       "isFree": false,
@@ -4682,9 +4682,9 @@
       "id": "comp-strangers",
       "category": "completion",
       "title": "Strangers & Freaks",
-      "summary": "Eight strands across Leonida.",
+      "summary": "Eight strands across the map.",
       "body": [
-        "Completing eight Strangers & Freaks mission strands across Leonida unlocks the trophy of the same name. Guides also tie trophies to character strands for Andy, Kenton and Lucia herself, plus Billy and Yago."
+        "Completing eight Strangers & Freaks mission strands across the map unlocks the trophy of the same name. Guides also tie trophies to character strands for Andy, Kenton and Lucia herself, plus Billy and Yago."
       ],
       "confidence": "reported",
       "isFree": false,
@@ -4903,9 +4903,9 @@
       "id": "leonida-regions",
       "category": "leonida",
       "title": "The six regions",
-      "summary": "Rockstar's official overview of Leonida.",
+      "summary": "Rockstar's official overview of the map.",
       "body": [
-        "Rockstar's site introduces Leonida through six areas: Vice City, the Leonida Keys, Grassrivers, Port Gellhorn, Ambrosia and Mount Kalaga National Park.",
+        "Rockstar's site introduces the map through six areas: Vice City, the Keys, Grassrivers, Port Gellhorn, Ambrosia and Mount Kalaga National Park.",
         "Lucia's story starts close to the Keys, which is why the Key Lento safehouse shows up so often in this guide."
       ],
       "confidence": "official",
@@ -5020,7 +5020,7 @@
       "title": "Prologue: Lucia in prison",
       "summary": "The game opens on her, not Jason.",
       "body": [
-        "You start as Lucia inside the Leonida Penitentiary. A counseling session with Stefanie Gates turns into a playable flashback that explains why she's there.",
+        "You start as Lucia inside the state penitentiary. A counseling session with Stefanie Gates turns into a playable flashback that explains why she's there.",
         "It's short, but it introduces her stronger melee, so it's worth experimenting with her fighting moves here."
       ],
       "confidence": "confirmed",
@@ -5652,7 +5652,7 @@
       "title": "The biggest stations",
       "summary": "Flash FM has around 80 tracks.",
       "body": [
-        "VICE counts about 80 tracks on Flash FM, 71 on Vice City FM and 70 on V-Rock. Other stations include VCRR, Leonida Jazz Radio, CircoLoco Records Radio and Radio On-U."
+        "VICE counts about 80 tracks on Flash FM, 71 on Vice City FM and 70 on V-Rock. Other stations include VCRR, a jazz station, CircoLoco Records Radio and Radio On-U."
       ],
       "confidence": "reported",
       "isFree": false,
@@ -5913,7 +5913,7 @@
       "title": "Rent a jet ski",
       "summary": "Marinas in Vice City and the Keys.",
       "body": [
-        "Jet ski rentals sit at marinas across Vice City and the Leonida Keys. Kayaking, pool, basketball and scuba round out the water and leisure activities."
+        "Jet ski rentals sit at marinas across Vice City and the Keys. Kayaking, pool, basketball and scuba round out the water and leisure activities."
       ],
       "confidence": "reported",
       "isFree": false,
@@ -6590,7 +6590,7 @@
     }
   ],
   "map": {
-    "note": "Schematic, not to scale. Pins mark the area a spot is in, not its exact position. Spots outside the labelled areas are listed under Other spots.",
+    "note": "Vice City and the areas around it. Schematic, not to scale: pins mark the area a spot is in, not its exact position. Spots outside the labelled areas are listed under Other spots.",
     "areas": [
       {
         "id": "portGellhorn",
@@ -6648,7 +6648,7 @@
       },
       {
         "id": "keys",
-        "name": "Leonida Keys",
+        "name": "The Keys",
         "x": 0.5,
         "y": 0.92,
         "spreadX": 0.17,
@@ -6918,7 +6918,7 @@
         "title": "Jet-ski dog rescue",
         "kind": "secret",
         "area": null,
-        "place": "Stranded in Leonida Bay or Gambit Bay",
+        "place": "Stranded in Gambit Bay or the other big bay",
         "tip": "egg-jetski-dog"
       }
     ]
