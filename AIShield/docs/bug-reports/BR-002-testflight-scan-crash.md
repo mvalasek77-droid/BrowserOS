@@ -24,6 +24,10 @@ The Swift runtime aborted while freeing an `async let`'s storage on the task's s
 
 The app no longer uses `async let`. Every site (DNSDeepDiveRunner, DNSIntegrityCheck, HTTPTamperCheck, WatchedSitesCheck, InvestigatorToolbox) now uses `Started { … }` (Services/Started.swift). It's a Task started at once and awaited later, with cancellation passed through. Task storage is on the heap, not the parent task's stack, so this failure can't recur. The probes still run in parallel.
 
+## Verified
+
+Build 1.0.0 (3) from TestFlight on the same iPhone: scans complete with no crash.
+
 ## Lesson
 
 Device tests ran Debug builds only. **Run a Release-configuration build on the phone before every TestFlight upload.** In Xcode: Edit Scheme → Run → Build Configuration → Release. Or archive and install it as an ad hoc build.
