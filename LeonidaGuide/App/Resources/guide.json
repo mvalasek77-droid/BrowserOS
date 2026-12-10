@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "2026.12.07.7",
-  "updated": "2026-12-07",
+  "contentVersion": "2026.12.10.1",
+  "updated": "2026-12-10",
   "sources": {
     "rockstar": {
       "name": "Rockstar Games — official GTA VI site",
@@ -6588,5 +6588,339 @@
         }
       ]
     }
-  ]
+  ],
+  "map": {
+    "note": "Schematic, not to scale. Pins mark the area a spot is in, not its exact position. Spots outside the labelled areas are listed under Other spots.",
+    "areas": [
+      {
+        "id": "portGellhorn",
+        "name": "Port Gellhorn",
+        "x": 0.2,
+        "y": 0.2,
+        "spreadX": 0.1,
+        "spreadY": 0.06,
+        "tint": "orange"
+      },
+      {
+        "id": "kalaga",
+        "name": "Mount Kalaga",
+        "x": 0.56,
+        "y": 0.14,
+        "spreadX": 0.08,
+        "spreadY": 0.05,
+        "tint": "green"
+      },
+      {
+        "id": "ambrosia",
+        "name": "Ambrosia",
+        "x": 0.64,
+        "y": 0.36,
+        "spreadX": 0.07,
+        "spreadY": 0.05,
+        "tint": "yellow"
+      },
+      {
+        "id": "grassrivers",
+        "name": "Grassrivers",
+        "x": 0.6,
+        "y": 0.6,
+        "spreadX": 0.08,
+        "spreadY": 0.06,
+        "tint": "teal"
+      },
+      {
+        "id": "vice",
+        "name": "Vice City",
+        "x": 0.84,
+        "y": 0.62,
+        "spreadX": 0.07,
+        "spreadY": 0.1,
+        "tint": "pink"
+      },
+      {
+        "id": "hamlet",
+        "name": "Hamlet",
+        "x": 0.72,
+        "y": 0.79,
+        "spreadX": 0.05,
+        "spreadY": 0.035,
+        "tint": "purple"
+      },
+      {
+        "id": "keys",
+        "name": "Leonida Keys",
+        "x": 0.5,
+        "y": 0.92,
+        "spreadX": 0.17,
+        "spreadY": 0.035,
+        "tint": "cyan"
+      }
+    ],
+    "pins": [
+      {
+        "id": "pin-sm69",
+        "title": "SM-69 sniper rifle",
+        "kind": "weapon",
+        "area": "keys",
+        "place": "Lookout tower, Key Lento",
+        "tip": "arm-free-early"
+      },
+      {
+        "id": "pin-kenton",
+        "title": "Kenton's treasure dives",
+        "kind": "collectible",
+        "area": "keys",
+        "place": "Waters around Key Lento",
+        "tip": "money-kenton"
+      },
+      {
+        "id": "pin-scuba",
+        "title": "Scuba gear",
+        "kind": "shop",
+        "area": "keys",
+        "place": "Kenton's boat and dock, Key Lento",
+        "tip": "comp-scuba"
+      },
+      {
+        "id": "pin-yacht",
+        "title": "The familiar yacht",
+        "kind": "secret",
+        "area": "keys",
+        "place": "Yard of Jason's Keys safehouse",
+        "tip": "egg-yacht"
+      },
+      {
+        "id": "pin-portal-start",
+        "title": "Old Vice City portal: start",
+        "kind": "secret",
+        "area": "keys",
+        "place": "Badger radio tower, Key Lento",
+        "tip": "egg-vc-portal"
+      },
+      {
+        "id": "pin-nipper",
+        "title": "Assassin Nipper .38",
+        "kind": "weapon",
+        "area": "keys",
+        "place": "Shipwreck hatch off the Permit Keys",
+        "tip": "arm-shipwreck-pistol"
+      },
+      {
+        "id": "pin-lazer",
+        "title": "P-996 Lazer jet",
+        "kind": "vehicle",
+        "area": "keys",
+        "place": "Mile Zero Air Station (guarded)",
+        "tip": "car-first-plane"
+      },
+      {
+        "id": "pin-maverick",
+        "title": "Maverick helicopter",
+        "kind": "vehicle",
+        "area": "keys",
+        "place": "Dock by Sherwin Boatworks, Southwind",
+        "tip": "car-first-heli"
+      },
+      {
+        "id": "pin-prison",
+        "title": "Hamlet Correctional",
+        "kind": "story",
+        "area": "hamlet",
+        "place": "Northern Hamlet",
+        "tip": "lucia-real-prison"
+      },
+      {
+        "id": "pin-thrax",
+        "title": "Free Truffade Thrax",
+        "kind": "vehicle",
+        "area": "hamlet",
+        "place": "Trailer by Boone Speedway",
+        "tip": "car-thrax-free"
+      },
+      {
+        "id": "pin-portal-end",
+        "title": "Old Vice City portal: Reactor 2",
+        "kind": "secret",
+        "area": "hamlet",
+        "place": "T.H. Power Station, east of Hamlet (7 PM–6 AM)",
+        "tip": "egg-vc-portal"
+      },
+      {
+        "id": "pin-vault",
+        "title": "The Vault radio poster",
+        "kind": "radio",
+        "area": "vice",
+        "place": "Inside The Vault nightclub",
+        "tip": "radio-vault"
+      },
+      {
+        "id": "pin-dripdrops",
+        "title": "Sniper of La Perle posters",
+        "kind": "radio",
+        "area": "vice",
+        "place": "Drip Drops and two more spots in La Perle",
+        "tip": "radio-sniper"
+      },
+      {
+        "id": "pin-jackofhearts",
+        "title": "Final La Perle poster",
+        "kind": "radio",
+        "area": "vice",
+        "place": "Jack of Hearts club, Crosstown (Chapter 3)",
+        "tip": "walk-ch3-sniper"
+      },
+      {
+        "id": "pin-nopaws",
+        "title": "No Paws Clause",
+        "kind": "secret",
+        "area": "vice",
+        "place": "Miramar Drive, Crosstown, at night",
+        "tip": "egg-no-paws"
+      },
+      {
+        "id": "pin-littlecuba",
+        "title": "Prologue rooftops",
+        "kind": "story",
+        "area": "vice",
+        "place": "Little Cuba, west of Downtown",
+        "tip": "lucia-little-cuba"
+      },
+      {
+        "id": "pin-tucci",
+        "title": "Ferruccio Tucci",
+        "kind": "shop",
+        "area": "vice",
+        "place": "Ocean Beach (also Decor District, Capri)",
+        "tip": "style-stores-lucia"
+      },
+      {
+        "id": "pin-yachts",
+        "title": "Unguarded yachts",
+        "kind": "vehicle",
+        "area": "vice",
+        "place": "Leaf Links, north of Vice City Beach",
+        "tip": "car-boats"
+      },
+      {
+        "id": "pin-airport",
+        "title": "Restricted airport gate",
+        "kind": "secret",
+        "area": "vice",
+        "place": "Vice City International",
+        "tip": "start-airport-gun"
+      },
+      {
+        "id": "pin-kalinga",
+        "title": "Kalinga .50 pistol",
+        "kind": "weapon",
+        "area": "vice",
+        "place": "Warehouse, South Vice-Dale",
+        "tip": "arm-free-early"
+      },
+      {
+        "id": "pin-nest",
+        "title": "Easter egg nest",
+        "kind": "secret",
+        "area": "vice",
+        "place": "Top of a radio tower, South Vice-Dale County",
+        "tip": "egg-nest"
+      },
+      {
+        "id": "pin-andy",
+        "title": "Andy's Cellerica jobs",
+        "kind": "story",
+        "area": "vice",
+        "place": "Andy's new place, Belville",
+        "tip": "comp-andy-strand"
+      },
+      {
+        "id": "pin-starlet",
+        "title": "Starlet Motel",
+        "kind": "story",
+        "area": "portGellhorn",
+        "place": "Port Gellhorn",
+        "tip": "walk-ch2-missions"
+      },
+      {
+        "id": "pin-couch",
+        "title": "Couch in the tree",
+        "kind": "weapon",
+        "area": "portGellhorn",
+        "place": "RV park off Tanglewood Lane",
+        "tip": "arm-couch"
+      },
+      {
+        "id": "pin-moses",
+        "title": "Moses' garage",
+        "kind": "story",
+        "area": "portGellhorn",
+        "place": "Port Gellhorn",
+        "tip": "money-moses"
+      },
+      {
+        "id": "pin-monument",
+        "title": "Horse monument",
+        "kind": "secret",
+        "area": "portGellhorn",
+        "place": "North of Port Gellhorn",
+        "tip": "egg-monument"
+      },
+      {
+        "id": "pin-skunkape",
+        "title": "Skunk Ape sightings",
+        "kind": "secret",
+        "area": "grassrivers",
+        "place": "Around the Grassrivers",
+        "tip": "egg-skunk-flyer"
+      },
+      {
+        "id": "pin-duster",
+        "title": "Bottcher Duster plane",
+        "kind": "vehicle",
+        "area": null,
+        "place": "Airstrip off Boundary Road, Mariana County",
+        "tip": "car-first-plane"
+      },
+      {
+        "id": "pin-hat",
+        "title": "Hauners H-AT launcher",
+        "kind": "weapon",
+        "area": null,
+        "place": "Bunker under an RV near Griffin Shooting Range",
+        "tip": "arm-free-early"
+      },
+      {
+        "id": "pin-pelican",
+        "title": "Pelican Valley guns",
+        "kind": "weapon",
+        "area": null,
+        "place": "Abandoned cabin, Pelican Valley",
+        "tip": "arm-pelican"
+      },
+      {
+        "id": "pin-ritual",
+        "title": "The Capri ritual",
+        "kind": "secret",
+        "area": null,
+        "place": "Warehouse on Capri's north side",
+        "tip": "egg-satan"
+      },
+      {
+        "id": "pin-capricells",
+        "title": "Capri's secret cells",
+        "kind": "secret",
+        "area": null,
+        "place": "Surrender to Capri police at 1–2 stars",
+        "tip": "egg-capri-cops"
+      },
+      {
+        "id": "pin-jetskidog",
+        "title": "Jet-ski dog rescue",
+        "kind": "secret",
+        "area": null,
+        "place": "Stranded in Leonida Bay or Gambit Bay",
+        "tip": "egg-jetski-dog"
+      }
+    ]
+  }
 }

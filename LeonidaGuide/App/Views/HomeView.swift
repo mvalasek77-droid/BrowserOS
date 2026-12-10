@@ -7,6 +7,7 @@ struct HomeView: View {
     @Environment(PurchaseManager.self) private var purchases
     @State private var showPaywall = false
     @State private var showSettings = false
+    @State private var showSaved = false
 
     private let columns = [GridItem(.adaptive(minimum: 160), spacing: Theme.spacing)]
 
@@ -31,14 +32,17 @@ struct HomeView: View {
             .scrollIndicators(.hidden)
             .background(AmbientBackground())
             .navigationTitle("Lucia")
+            .toolbarTitleDisplayMode(.inline)
             .guideDestinations(content: content)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button("Saved", systemImage: "bookmark") { showSaved = true }
                     Button("Settings", systemImage: "gearshape") { showSettings = true }
                 }
             }
             .sheet(isPresented: $showPaywall) { PaywallView() }
             .sheet(isPresented: $showSettings) { SettingsView(content: content) }
+            .sheet(isPresented: $showSaved) { SavedView(content: content) }
         }
     }
 
@@ -47,30 +51,24 @@ struct HomeView: View {
     private var hero: some View {
         let overall = progress.progress(of: content.tips)
         let readCount = content.tips.filter { progress.isRead($0) }.count
-        return GlassCard(tint: .pink) {
-            HStack(spacing: 18) {
-                ZStack {
-                    ProgressRing(progress: overall, lineWidth: 8, tint: .pink)
-                    Text(overall, format: .percent.precision(.fractionLength(0)))
-                        .font(.headline.monospacedDigit())
-                        .contentTransition(.numericText(value: overall))
-                }
-                .frame(width: 72, height: 72)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Your Lucia file")
-                        .font(.title3.weight(.bold))
-                    Text("\(readCount) of \(content.tips.count) tips read")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .contentTransition(.numericText())
-                    Text("Unofficial field guide · updated \(content.updated)")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                }
+        return VicePoster(
+            eyebrow: "Unofficial field guide",
+            title: "Lucia",
+            subtitle: "\(readCount) of \(content.tips.count) tips read · updated \(content.updated)",
+            height: 240,
+            titleSize: 64
+        ) {
+            ZStack {
+                Circle().fill(.black.opacity(0.35))
+                ProgressRing(progress: overall, lineWidth: 6, tint: Theme.Vice.cyan)
+                Text(overall, format: .percent.precision(.fractionLength(0)))
+                    .font(.subheadline.weight(.bold).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .contentTransition(.numericText(value: overall))
             }
+            .frame(width: 60, height: 60)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Your Lucia file. \(readCount) of \(content.tips.count) tips read, \(Int((overall * 100).rounded())) percent.")
     }
 
     // MARK: Tip of the day

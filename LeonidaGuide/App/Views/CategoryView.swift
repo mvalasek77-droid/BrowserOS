@@ -70,7 +70,22 @@ struct CategoryView: View {
         let all = content.tips(in: category)
         let value = progress.progress(of: all)
         let readCount = all.filter { progress.isRead($0) }.count
-        return GlassCard(tint: tint) {
+        return VStack(spacing: 12) {
+            VicePoster(
+                eyebrow: part.map { "Part \($0.numeral) · Chapter \(content.chapterNumber(of: category))" },
+                title: category.title,
+                symbol: category.symbol,
+                accent: tint,
+                height: 160,
+                titleSize: 38
+            )
+            .accessibilityHidden(true) // The card below carries the same facts.
+            chapterCard(all: all, value: value, readCount: readCount)
+        }
+    }
+
+    private func chapterCard(all: [Tip], value: Double, readCount: Int) -> some View {
+        GlassCard(tint: tint) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {

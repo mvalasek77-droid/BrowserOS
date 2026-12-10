@@ -6,6 +6,8 @@ An unofficial, source-linked iOS 26 guide to **Lucia Caminos** and the world of 
 - **120 "hidden gems"**: details most players miss, such as the cash-revealing parrot, the hidden prologue details, the free bunker rifle, the Chapter 1 money reset, the shared-workout trick, the parole cover-up, the stash-bag limit, the 100-of-112 WAiNK rule, the turn-signal input, the free Chapter 1 Thrax and the one-scan secret radio station.
 - **Laid out like a printed strategy guide.** Five parts and 25 numbered chapters. Every tip is a numbered section (for example "7.3"). Chapter openers carry key figures, with Strategy, Secret and Caution callouts and an A–Z index.
 - **10 tickable checklists (60 items):** Before Recalibration, Before Checking Out, Before Protective Custody, best ending, 100% completion, free weapons, secret radio, cheat challenges and more. Each item links to the section that explains it.
+- **Map of Leonida (33 spots).** A neon, schematic map with free weapons, vehicles, secrets, collectibles, radio posters, shops and story places. Pins sit in their area, not at exact coordinates. Pinch or tap an area to zoom. Each pin opens its section, and the same spots are listed under the map. Spoiler spots stay hidden until spoilers are on, and free users see the exact place only for sections they can read.
+- **Miami neon look, drawn in code.** Synthwave posters (striped sunset, perspective grid, palms) head Home, the Guidebook cover, every chapter opener, the map and the paywall. No game art, logos or fonts are used.
 - **Full walkthrough** of every chapter with each point of no return, plus Weapons, Garage and Radio & Music sections.
 - **Terms acceptance.** Onboarding ends with a required "I agree" checkbox. Acceptance is tied to `AppInfo.legalVersion`, so changing the documents asks users to agree again.
 - **Spoiler-safe.** Story reveals stay hidden until the reader opts in.
@@ -49,7 +51,8 @@ App/
   Model/ProgressStore.swift @Observable on-device progress & preferences
   Store/PurchaseManager.swift StoreKit 2: entitlement derived from verified transactions only
   Design/Theme.swift        Glass card, ambient mesh background, badges, progress ring
-  Views/                    Home, Guidebook (contents + index), Checklists, Category (chapter opener),
+  Design/ViceArt.swift      Neon palette, NeonText, SynthwaveScene (Canvas), VicePoster
+  Views/                    Home, Guidebook (contents + index), Map, Checklists, Category (chapter opener),
                             TipDetail, Search, Saved, Settings, Paywall, Onboarding (+ consent), Legal
   Resources/guide.json      All guide content (edit this, then run the validator)
   Resources/*.md            Terms of Use & Privacy Policy (bundled + rendered to docs/)

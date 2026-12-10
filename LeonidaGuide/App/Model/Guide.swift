@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 // MARK: - Guide content model
@@ -15,6 +16,8 @@ struct GuideContent: Decodable, Sendable {
     let categories: [GuideCategory]
     let tips: [Tip]
     let checklists: [Checklist]
+    /// Schematic map of where things are. Empty for older content.
+    let map: GuideMap
 
     // Lookup tables built once at decode time so list rows never scan the
     // whole tip array to find their section number.
@@ -24,7 +27,7 @@ struct GuideContent: Decodable, Sendable {
     private let sectionNumbers: [String: String]
 
     private enum CodingKeys: String, CodingKey {
-        case schemaVersion, contentVersion, updated, sources, parts, categories, tips, checklists
+        case schemaVersion, contentVersion, updated, sources, parts, categories, tips, checklists, map
     }
 
     init(from decoder: Decoder) throws {
@@ -40,6 +43,7 @@ struct GuideContent: Decodable, Sendable {
         self.categories = categories
         self.tips = tips
         checklists = try c.decodeIfPresent([Checklist].self, forKey: .checklists) ?? []
+        map = try c.decodeIfPresent(GuideMap.self, forKey: .map) ?? .empty
         // Older content without a table of contents still renders as one part.
         let decodedParts = try c.decodeIfPresent([GuidePart].self, forKey: .parts) ?? []
         parts = decodedParts.isEmpty
@@ -61,6 +65,135 @@ struct GuideContent: Decodable, Sendable {
         chapterNumbers = chapters
         sectionNumbers = sections
     }
+}
+
+// MARK: - Map
+
+/// A schematic (not to scale) map: named areas laid out on a unit square
+/// and pins that each point at the tip explaining them.
+struct GuideMap: Decodable, Sendable {
+    let note: String
+    let areas: [MapArea]
+    let pins: [MapPin]
+
+    /// Where each pin is drawn, in unit coordinates. Pins sharing an area are
+    /// fanned out on a golden-angle spiral inside its ellipse, so they never
+    /// sit on top of each other however many an area holds.
+    let positions: [String: CGPoint]
+
+    static let empty = GuideMap(note: "", areas: [], pins: [])
+
+    private enum CodingKeys: String, CodingKey { case note, areas, pins }
+
+    init(note: String, areas: [MapArea], pins: [MapPin]) {
+        self.note = note
+        self.areas = areas
+        self.pins = pins
+        positions = Self.layout(areas: areas, pins: pins)
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            note: try c.decodeIfPresent(String.self, forKey: .note) ?? "",
+            areas: try c.decode([MapArea].self, forKey: .areas),
+            pins: try c.decode([MapPin].self, forKey: .pins)
+        )
+    }
+
+    func area(withID id: String?) -> MapArea? {
+        guard let id else { return nil }
+        return areas.first { $0.id == id }
+    }
+
+    func pins(in area: MapArea) -> [MapPin] {
+        pins.filter { $0.area == area.id }
+    }
+
+    /// Pins outside every labelled area: listed, never drawn.
+    var unplacedPins: [MapPin] {
+        let ids = Set(areas.map(\.id))
+        return pins.filter { pin in pin.area.map { !ids.contains($0) } ?? true }
+    }
+
+    private static func layout(areas: [MapArea], pins: [MapPin]) -> [String: CGPoint] {
+        let golden = Double.pi * (3 - 5.0.squareRoot())
+        var result: [String: CGPoint] = [:]
+        for area in areas {
+            let members = pins.filter { $0.area == area.id }
+            for (index, pin) in members.enumerated() {
+                // r = sqrt((i + 0.5) / n) spreads points evenly over the disc.
+                let r = ((Double(index) + 0.5) / Double(members.count)).squareRoot()
+                let angle = Double(index) * golden
+                result[pin.id] = CGPoint(
+                    x: area.x + area.spreadX * r * cos(angle),
+                    y: area.y + area.spreadY * r * sin(angle)
+                )
+            }
+        }
+        return result
+    }
+}
+
+struct MapArea: Decodable, Identifiable, Hashable, Sendable {
+    let id: String
+    let name: String
+    let x: Double
+    let y: Double
+    let spreadX: Double
+    let spreadY: Double
+    let tint: String
+}
+
+struct MapPin: Decodable, Identifiable, Hashable, Sendable {
+    enum Kind: String, Decodable, CaseIterable, Identifiable, Sendable {
+        case weapon, vehicle, collectible, secret, radio, shop, story
+        var id: String { rawValue }
+
+        var label: String {
+            switch self {
+            case .weapon: "Weapons"
+            case .vehicle: "Vehicles"
+            case .collectible: "Collectibles"
+            case .secret: "Secrets"
+            case .radio: "Radio"
+            case .shop: "Shops"
+            case .story: "Story"
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .weapon: "scope"
+            case .vehicle: "car.fill"
+            case .collectible: "star.fill"
+            case .secret: "sparkles"
+            case .radio: "radio.fill"
+            case .shop: "bag.fill"
+            case .story: "flag.fill"
+            }
+        }
+
+        var tint: String {
+            switch self {
+            case .weapon: "red"
+            case .vehicle: "cyan"
+            case .collectible: "yellow"
+            case .secret: "purple"
+            case .radio: "pink"
+            case .shop: "mint"
+            case .story: "orange"
+            }
+        }
+    }
+
+    let id: String
+    let title: String
+    let kind: Kind
+    /// MapArea id, or nil for a spot outside the labelled areas.
+    let area: String?
+    let place: String
+    let tip: String
 }
 
 /// A top-level division of the book ("Part II · The Story").

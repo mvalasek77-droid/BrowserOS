@@ -3,6 +3,7 @@ import SwiftUI
 struct SavedView: View {
     let content: GuideContent
     @Environment(ProgressStore.self) private var progress
+    @Environment(\.dismiss) private var dismiss
 
     private var saved: [Tip] { content.tips.filter { progress.isSaved($0) } }
 
@@ -37,6 +38,11 @@ struct SavedView: View {
             }
             .background(AmbientBackground())
             .navigationTitle("Saved")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
             .guideDestinations(content: content)
         }
     }

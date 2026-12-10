@@ -23,6 +23,9 @@ struct OnboardingView: View {
         Page(symbol: "book.closed.fill", tint: .pink,
              title: "The complete Lucia guide",
              body: "Numbered chapters, a full walkthrough, an A–Z index and checklists — her story, her people and her world in one book."),
+        Page(symbol: "map.fill", tint: .cyan,
+             title: "Find the good stuff",
+             body: "A map of Leonida marks free weapons, vehicles, secrets and collectibles, each linked to the section that explains it."),
         Page(symbol: "checkmark.seal.fill", tint: .green,
              title: "Know what's real",
              body: "Every section is labelled Official, Confirmed, Reported or Theory, and links to its sources. No rumours dressed up as facts."),
@@ -46,7 +49,7 @@ struct OnboardingView: View {
             TabView(selection: $page) {
                 if !startAtConsent {
                     ForEach(pages.indices, id: \.self) { index in
-                        pageView(pages[index]).tag(index)
+                        pageView(pages[index], isCover: index == 0).tag(index)
                     }
                 }
                 consentView.tag(consentPage)
@@ -89,16 +92,22 @@ struct OnboardingView: View {
         }
     }
 
-    private func pageView(_ page: Page) -> some View {
+    private func pageView(_ page: Page, isCover: Bool) -> some View {
         VStack(spacing: 20) {
             Spacer()
-            Image(systemName: page.symbol)
-                .font(.system(size: 64, weight: .semibold))
-                .foregroundStyle(page.tint.gradient)
-                .symbolRenderingMode(.hierarchical)
-                .frame(width: 140, height: 140)
-                .glassEffect(.regular.tint(page.tint.opacity(0.2)), in: .circle)
-                .accessibilityHidden(true)
+            if isCover {
+                VicePoster(eyebrow: "Unofficial field guide", title: "Lucia", height: 260, titleSize: 72)
+                    .padding(.horizontal, 24)
+                    .accessibilityHidden(true)
+            } else {
+                Image(systemName: page.symbol)
+                    .font(.system(size: 64, weight: .semibold))
+                    .foregroundStyle(page.tint.gradient)
+                    .symbolRenderingMode(.hierarchical)
+                    .frame(width: 140, height: 140)
+                    .glassEffect(.regular.tint(page.tint.opacity(0.2)), in: .circle)
+                    .accessibilityHidden(true)
+            }
             Text(page.title)
                 .font(.largeTitle.weight(.bold))
                 .multilineTextAlignment(.center)

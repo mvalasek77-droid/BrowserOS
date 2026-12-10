@@ -133,6 +133,38 @@ for s in ["personality", "Kat", "Burim", "Thrax", "Vault", "Chapter 2", "suppres
           "flamingo", "helicopter", "Tomás"]:
     check(bool(search(s)), f"search suggestion '{s}' returns results")
 
+# --- Map ----------------------------------------------------------------------
+# Mirrors GuideMap.layout (golden-angle spiral per area) and MapView's zoom.
+import math
+gmap = data.get("map", {"areas": [], "pins": []})
+MAP_W = 358.0                  # map width on a 390 pt wide iPhone
+MAP_H = MAP_W / 0.8            # aspectRatio(0.8)
+FOCUS_ZOOM = 3.0               # tapping an area bubble
+MARKER = 26.0                  # PinMarker diameter (counter-scaled, so constant)
+golden = math.pi * (3 - math.sqrt(5))
+for area in gmap["areas"]:
+    members = [p for p in gmap["pins"] if p.get("area") == area["id"]]
+    pts = []
+    for i, _ in enumerate(members):
+        r = math.sqrt((i + 0.5) / len(members))
+        pts.append((area["x"] + area["spreadX"] * r * math.cos(i * golden),
+                    area["y"] + area["spreadY"] * r * math.sin(i * golden)))
+    for i, a in enumerate(pts):
+        for b in pts[i + 1:]:
+            gap = math.hypot((a[0] - b[0]) * MAP_W * FOCUS_ZOOM, (a[1] - b[1]) * MAP_H * FOCUS_ZOOM)
+            check(gap >= MARKER, f"map: pins in {area['id']} overlap at {FOCUS_ZOOM:.0f}x ({gap:.0f} pt apart)")
+for pin in gmap["pins"]:
+    tip = tips_by_id.get(pin["tip"])
+    check(tip is not None, f"map: pin {pin['id']} links to a real tip")
+# MapView.isVisible: spoiler pins stay hidden until spoilers are on.
+def map_visible(pin, show_spoilers):
+    return show_spoilers or not tips_by_id[pin["tip"]].get("spoiler")
+spoiler_pins = [p["id"] for p in gmap["pins"] if not map_visible(p, False)]
+check(all(map_visible(p, True) for p in gmap["pins"]), "map: spoilers on shows every pin")
+check(len(spoiler_pins) < len(gmap["pins"]), "map: spoilers off still shows pins")
+listed = sum(1 for p in gmap["pins"])
+check(listed == len({p["id"] for p in gmap["pins"]}), "map: every pin listed exactly once")
+
 # --- Performance budget -------------------------------------------------------
 start = time.perf_counter()
 for _ in range(100):
@@ -148,4 +180,4 @@ if failures:
         print("  -", f)
     sys.exit(1)
 print(f"OK  flows simulated for free and paid users · {len(tips)} tips · {len(data['checklists'])} checklists · "
-      f"search {elapsed:.1f} ms · content {size_kb:.0f} KB")
+      f"{len(gmap['pins'])} map pins · search {elapsed:.1f} ms · content {size_kb:.0f} KB")

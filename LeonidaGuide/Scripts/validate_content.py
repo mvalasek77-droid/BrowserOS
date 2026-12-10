@@ -146,6 +146,48 @@ def main() -> int:
     if checklists and not any(cl.get("isFree") for cl in checklists):
         err("at least one checklist must be free")
 
+    # Map: schematic areas on a unit square, pins linked to real tips.
+    gmap = data.get("map")
+    map_pins = 0
+    if gmap is not None:
+        KINDS = {"weapon", "vehicle", "collectible", "secret", "radio", "shop", "story"}
+        area_ids: set[str] = set()
+        for a in gmap.get("areas", []):
+            aid = a.get("id", "<no id>")
+            if aid in area_ids:
+                err(f"map area duplicate: {aid}")
+            area_ids.add(aid)
+            if not a.get("name"):
+                err(f"map area {aid} has no name")
+            if a.get("tint") not in TINTS:
+                err(f"map area {aid} has unknown tint {a.get('tint')}")
+            for k in ("x", "y", "spreadX", "spreadY"):
+                if not isinstance(a.get(k), (int, float)):
+                    err(f"map area {aid} missing number {k}")
+            if all(isinstance(a.get(k), (int, float)) for k in ("x", "y", "spreadX", "spreadY")):
+                if not (0 <= a["x"] - a["spreadX"] and a["x"] + a["spreadX"] <= 1
+                        and 0 <= a["y"] - a["spreadY"] and a["y"] + a["spreadY"] <= 1):
+                    err(f"map area {aid} spills outside the map")
+        pin_ids: set[str] = set()
+        for pin in gmap.get("pins", []):
+            pid = pin.get("id", "<no id>")
+            if not ID_RE.match(pid) or pid in pin_ids:
+                err(f"map pin id invalid or duplicate: {pid}")
+            pin_ids.add(pid)
+            if pin.get("kind") not in KINDS:
+                err(f"map pin {pid} has unknown kind {pin.get('kind')}")
+            if pin.get("area") is not None and pin.get("area") not in area_ids:
+                err(f"map pin {pid} in unknown area {pin.get('area')}")
+            if pin.get("tip") not in tip_ids:
+                err(f"map pin {pid} links to unknown tip {pin.get('tip')}")
+            if not pin.get("title", "").strip() or not pin.get("place", "").strip():
+                err(f"map pin {pid} needs a title and a place")
+            if BANNED.search(json.dumps(pin)):
+                err(f"map pin {pid} contains content outside App Store guideline 1.1")
+        if not gmap.get("note", "").strip():
+            err("map needs a note saying it is schematic")
+        map_pins = len(pin_ids)
+
     unused = set(sources) - used_sources
     if unused:
         err(f"unused sources: {sorted(unused)}")
@@ -186,7 +228,7 @@ def main() -> int:
         return 1
     items = sum(len(cl.get("items", [])) for cl in checklists)
     print(f"OK  {total} tips · {free} free · {len(parts)} parts · {len(cat_ids)} chapters · "
-          f"{len(checklists)} checklists ({items} items) · {len(sources)} sources")
+          f"{len(checklists)} checklists ({items} items) · {map_pins} map pins · {len(sources)} sources")
     return 0
 
 

@@ -50,7 +50,7 @@ struct RootView: View {
 private struct MainTabs: View {
     let content: GuideContent
 
-    enum TabID: Hashable { case home, guidebook, checklists, saved, search }
+    enum TabID: Hashable { case home, guidebook, map, checklists, search }
     @State private var selection: TabID = .home
 
     var body: some View {
@@ -61,11 +61,11 @@ private struct MainTabs: View {
             Tab("Guidebook", systemImage: "book.closed.fill", value: TabID.guidebook) {
                 GuidebookView(content: content)
             }
+            Tab("Map", systemImage: "map.fill", value: TabID.map) {
+                MapView(content: content)
+            }
             Tab("Checklists", systemImage: "checklist", value: TabID.checklists) {
                 ChecklistsView(content: content)
-            }
-            Tab("Saved", systemImage: "bookmark.fill", value: TabID.saved) {
-                SavedView(content: content)
             }
             Tab("Search", systemImage: "magnifyingglass", value: TabID.search, role: .search) {
                 SearchView(content: content)

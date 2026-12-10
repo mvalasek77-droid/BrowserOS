@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 @testable import LeonidaGuide
@@ -144,5 +145,44 @@ struct GuideContentTests {
         #expect(decoded.parts.count == 1)
         #expect(decoded.parts.first?.categories == ["a"])
         #expect(decoded.checklists.isEmpty)
+        #expect(decoded.map.pins.isEmpty)
+    }
+
+    @Test func mapPinsLinkToRealTipsAndKnownAreas() {
+        let map = content.map
+        #expect(!map.pins.isEmpty)
+        #expect(Set(map.pins.map(\.id)).count == map.pins.count)
+        let areaIDs = Set(map.areas.map(\.id))
+        for pin in map.pins {
+            #expect(content.tip(withID: pin.tip) != nil, "\(pin.id) links to a missing tip")
+            if let area = pin.area {
+                #expect(areaIDs.contains(area), "\(pin.id) is in unknown area \(area)")
+            }
+        }
+        // Placed pins plus "Other spots" account for every pin exactly once.
+        let placed = map.areas.reduce(0) { $0 + map.pins(in: $1).count }
+        #expect(placed + map.unplacedPins.count == map.pins.count)
+    }
+
+    @Test func mapPinsAreLaidOutInsideTheirAreaAndApart() throws {
+        let map = content.map
+        for area in map.areas {
+            var points: [CGPoint] = []
+            for pin in map.pins(in: area) {
+                points.append(try #require(map.positions[pin.id], "\(pin.id) has no position"))
+            }
+            for point in points {
+                let dx = (point.x - area.x) / area.spreadX
+                let dy = (point.y - area.y) / area.spreadY
+                #expect(dx * dx + dy * dy <= 1.0001, "a pin left \(area.id)")
+                #expect((0...1).contains(point.x) && (0...1).contains(point.y))
+            }
+            for (i, a) in points.enumerated() {
+                for b in points[(i + 1)...] {
+                    #expect(a != b, "two pins share a spot in \(area.id)")
+                }
+            }
+        }
+        #expect(map.unplacedPins.allSatisfy { map.positions[$0.id] == nil })
     }
 }

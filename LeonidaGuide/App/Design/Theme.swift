@@ -11,7 +11,7 @@ enum Theme {
     static let smallCornerRadius: CGFloat = 14
     static let spacing: CGFloat = 16
 
-    /// Brand accent: a sunset coral. Defined in the asset catalog
+    /// Brand accent: a Vice hot pink. Defined in the asset catalog
     /// (AccentColor) so it adapts per appearance; this mirrors it for code.
     static let accent = Color.accentColor
 
@@ -68,18 +68,19 @@ struct AmbientBackground: View {
         .accessibilityHidden(true)
     }
 
+    /// Miami palette: neon dusk at night, pastel Art Deco by day.
     private var palette: [Color] {
         if colorScheme == .dark {
             return [
-                Color(red: 0.07, green: 0.05, blue: 0.16), Color(red: 0.20, green: 0.06, blue: 0.24), Color(red: 0.05, green: 0.10, blue: 0.20),
-                Color(red: 0.32, green: 0.08, blue: 0.22), Color(red: 0.10, green: 0.06, blue: 0.18), Color(red: 0.03, green: 0.18, blue: 0.24),
-                Color(red: 0.05, green: 0.04, blue: 0.10), Color(red: 0.24, green: 0.10, blue: 0.10), Color(red: 0.04, green: 0.06, blue: 0.12)
+                Color(red: 0.06, green: 0.02, blue: 0.16), Color(red: 0.30, green: 0.04, blue: 0.34), Color(red: 0.02, green: 0.12, blue: 0.26),
+                Color(red: 0.42, green: 0.05, blue: 0.30), Color(red: 0.09, green: 0.03, blue: 0.20), Color(red: 0.00, green: 0.24, blue: 0.32),
+                Color(red: 0.05, green: 0.02, blue: 0.12), Color(red: 0.34, green: 0.10, blue: 0.16), Color(red: 0.03, green: 0.07, blue: 0.16)
             ]
         }
         return [
-            Color(red: 1.00, green: 0.86, blue: 0.80), Color(red: 1.00, green: 0.78, blue: 0.86), Color(red: 0.82, green: 0.92, blue: 1.00),
-            Color(red: 1.00, green: 0.80, blue: 0.70), Color(red: 0.99, green: 0.95, blue: 0.93), Color(red: 0.74, green: 0.95, blue: 0.94),
-            Color(red: 0.98, green: 0.90, blue: 0.86), Color(red: 1.00, green: 0.88, blue: 0.76), Color(red: 0.88, green: 0.93, blue: 1.00)
+            Color(red: 1.00, green: 0.80, blue: 0.88), Color(red: 1.00, green: 0.72, blue: 0.84), Color(red: 0.72, green: 0.94, blue: 1.00),
+            Color(red: 1.00, green: 0.82, blue: 0.70), Color(red: 1.00, green: 0.95, blue: 0.95), Color(red: 0.62, green: 0.96, blue: 0.94),
+            Color(red: 0.98, green: 0.86, blue: 0.92), Color(red: 1.00, green: 0.84, blue: 0.72), Color(red: 0.80, green: 0.90, blue: 1.00)
         ]
     }
 }

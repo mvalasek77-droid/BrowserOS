@@ -13,6 +13,7 @@ struct PaywallView: View {
     private var categoryCount: Int { library.content?.categories.count ?? 0 }
     private var gemCount: Int { library.content?.tips.filter(\.hiddenGem).count ?? 0 }
     private var checklistCount: Int { library.content?.checklists.count ?? 0 }
+    private var pinCount: Int { library.content?.map.pins.count ?? 0 }
 
     var body: some View {
         NavigationStack {
@@ -52,15 +53,14 @@ struct PaywallView: View {
 
     private var hero: some View {
         VStack(spacing: 12) {
-            Image(systemName: purchases.isUnlocked ? "lock.open.fill" : "book.pages.fill")
-                .font(.system(size: 52, weight: .semibold))
-                .foregroundStyle(.pink.gradient)
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: 104, height: 104)
-                .glassEffect(.regular.tint(.pink.opacity(0.2)), in: .circle)
-                .accessibilityHidden(true)
-            Text("The Full Guide")
-                .font(.largeTitle.weight(.bold))
+            VicePoster(
+                eyebrow: purchases.isUnlocked ? "Unlocked" : "One-time purchase",
+                title: "The Full Guide",
+                symbol: purchases.isUnlocked ? "lock.open.fill" : "book.pages.fill",
+                accent: Theme.Vice.orange,
+                height: 200,
+                titleSize: 44
+            )
             Text("Every tip, secret and source. One purchase, yours forever.")
                 .font(.body)
                 .foregroundStyle(.secondary)
@@ -74,6 +74,7 @@ struct PaywallView: View {
             VStack(alignment: .leading, spacing: 14) {
                 feature("book.closed.fill", "\(tipCount) numbered sections", "\(categoryCount) chapters with an A–Z index and every source linked.", .pink)
                 feature("checklist", "\(checklistCount) checklists", "Missables, 100% completion and the best-ending steps.", .yellow)
+                feature("map.fill", "\(pinCount) spots on the map", "Free guns, vehicles and secrets, each with its exact place.", .cyan)
                 feature("diamond.fill", "\(gemCount) hidden gems", "Mechanics and details most players never find.", .orange)
                 feature("checkmark.seal.fill", "Confidence on every claim", "Official, confirmed, reported or theory — never hype.", .green)
                 feature("eye.slash.fill", "Spoiler-safe", "Story reveals stay hidden until you ask.", .purple)

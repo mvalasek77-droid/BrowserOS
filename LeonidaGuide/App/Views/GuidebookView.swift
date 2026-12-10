@@ -40,16 +40,22 @@ struct GuidebookView: View {
 
     private var cover: some View {
         let overall = progress.progress(of: content.tips)
-        return GlassCard(tint: .pink) {
+        return VStack(spacing: 12) {
+            VicePoster(
+                eyebrow: "The Complete Field Guide",
+                title: "Lucia Caminos",
+                subtitle: "Everything about her, her people and her world.",
+                accent: Theme.Vice.purple,
+                height: 230,
+                titleSize: 50
+            )
+            coverDetails(overall: overall)
+        }
+    }
+
+    private func coverDetails(overall: Double) -> some View {
+        GlassCard(tint: .pink) {
             VStack(alignment: .leading, spacing: 16) {
-                Eyebrow(text: "The Complete Field Guide", color: .pink)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Lucia Caminos")
-                        .font(.system(.largeTitle, design: .serif).weight(.bold))
-                    Text("Everything about her, her people and her world.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
                 StatStrip(items: [
                     .init(value: content.parts.count, label: "Parts"),
                     .init(value: content.categories.count, label: "Chapters"),
