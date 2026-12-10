@@ -25,7 +25,7 @@
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.leonidaguide.app.fullguide",
+      "productID" : "com.luciaguide.app.fullguide",
       "referenceName" : "Full Guide",
       "type" : "NonConsumable"
     }

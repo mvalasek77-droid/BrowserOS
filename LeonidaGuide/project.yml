@@ -1,6 +1,6 @@
 name: LeonidaGuide
 options:
-  bundleIdPrefix: com.leonidaguide
+  bundleIdPrefix: com.luciaguide
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
@@ -26,7 +26,7 @@ targets:
           - "**/.DS_Store"
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.leonidaguide.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.luciaguide.app
         PRODUCT_NAME: LeonidaGuide
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: true
@@ -56,7 +56,7 @@ targets:
       - target: LeonidaGuide
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.leonidaguide.app.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.luciaguide.app.tests
         GENERATE_INFOPLIST_FILE: true
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/LeonidaGuide.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LeonidaGuide"
         BUNDLE_LOADER: "$(TEST_HOST)"

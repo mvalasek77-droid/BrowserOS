@@ -13,7 +13,7 @@ import StoreKit
 @Observable
 final class PurchaseManager {
 
-    static let fullGuideProductID = "com.leonidaguide.app.fullguide"
+    static let fullGuideProductID = "com.luciaguide.app.fullguide"
 
     enum State: Equatable {
         case idle

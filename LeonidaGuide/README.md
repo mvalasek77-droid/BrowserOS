@@ -11,7 +11,7 @@ An unofficial, source-linked iOS 26 guide to **Lucia Caminos** and the world of 
 - **Full walkthrough** of every chapter with each point of no return, plus Weapons, Garage and Radio & Music sections.
 - **Terms acceptance.** Onboarding ends with a required "I agree" checkbox. Acceptance is tied to `AppInfo.legalVersion`, so changing the documents asks users to agree again.
 - **Spoiler-safe.** Story reveals stay hidden until the reader opts in.
-- **Free preview.** At least one free tip in every category. The rest unlocks with **Full Guide** (`com.leonidaguide.app.fullguide`, non-consumable, $1.99 / Tier 2).
+- **Free preview.** At least one free tip in every category. The rest unlocks with **Full Guide** (`com.luciaguide.app.fullguide`, non-consumable, $1.99 / Tier 2).
 - **Private by design.** No accounts, analytics, ads or network calls. Progress lives in `UserDefaults` on the device.
 
 ## Build & run
@@ -69,7 +69,7 @@ Tests/                      Swift Testing: content integrity, search, progress p
 
 1. **Fill in the legal placeholders** in `App/Resources/TermsOfUse.md` and `PrivacyPolicy.md`: `{{DEVELOPER_LEGAL_NAME}}`, `{{DEVELOPER_ADDRESS}}`, `{{SUPPORT_EMAIL}}`. Then run `build_legal_pages.py` and `validate_content.py --release`.
 2. **Host `docs/lucia-guide/`** (GitHub Pages from `/docs` works). Confirm the URLs in `AppInfo` (`LegalDocumentView.swift`) resolve. Enter the Privacy Policy URL and support URL in App Store Connect.
-3. **Create the IAP** in App Store Connect: non-consumable, product ID `com.leonidaguide.app.fullguide`, price $1.99, with a review screenshot of the paywall.
+3. **Create the IAP** in App Store Connect: non-consumable, product ID `com.luciaguide.app.fullguide`, price $1.99, with a review screenshot of the paywall.
 4. **App Privacy:** answer "Data Not Collected". `PrivacyInfo.xcprivacy` already declares no tracking, no collected data, and the UserDefaults reason `CA92.1`.
 5. **Age rating:** answer the questionnaire honestly. The app has no explicit imagery but discusses a mature-rated game; expect 12+ or higher.
 6. **App icon:** `AppIcon.png` is a generated placeholder. For a proper Liquid Glass icon, build layered artwork in Icon Composer.
