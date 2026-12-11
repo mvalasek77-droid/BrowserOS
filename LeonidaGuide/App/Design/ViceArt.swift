@@ -238,9 +238,22 @@ struct VicePoster<Accessory: View>: View {
             LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                if let eyebrow {
-                    Eyebrow(text: eyebrow, color: Theme.Vice.cyan)
-                        .shadow(color: Theme.Vice.cyan.opacity(0.8), radius: 4)
+                // The symbol sits inline with the eyebrow so a two-line title
+                // can never push the text up underneath it.
+                if eyebrow != nil || symbol != nil {
+                    HStack(spacing: 8) {
+                        if let symbol {
+                            Image(systemName: symbol)
+                                .font(.system(size: 18, weight: .bold))
+                                .foregroundStyle(Theme.Vice.cyan)
+                                .shadow(color: Theme.Vice.cyan, radius: 5)
+                                .accessibilityHidden(true)
+                        }
+                        if let eyebrow {
+                            Eyebrow(text: eyebrow, color: Theme.Vice.cyan)
+                                .shadow(color: Theme.Vice.cyan.opacity(0.8), radius: 4)
+                        }
+                    }
                 }
                 NeonText(text: title, size: titleSize, lineLimit: 2)
                 if let subtitle {
@@ -251,16 +264,6 @@ struct VicePoster<Accessory: View>: View {
                 }
             }
             .padding(Theme.spacing)
-        }
-        .overlay(alignment: .topLeading) {
-            if let symbol {
-                Image(systemName: symbol)
-                    .font(.system(size: 26, weight: .bold))
-                    .foregroundStyle(Theme.Vice.cyan)
-                    .shadow(color: Theme.Vice.cyan, radius: 6)
-                    .padding(Theme.spacing)
-                    .accessibilityHidden(true)
-            }
         }
         .overlay(alignment: .topTrailing) {
             accessory.padding(Theme.spacing)
