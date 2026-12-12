@@ -64,6 +64,45 @@ TestFlight purchases use the sandbox and **cost nothing**. Subscriptions renew f
 
 Report anything odd with a screenshot, using TestFlight's own screenshot feedback (take a screenshot, then Share Beta Feedback).
 
+## StoreKit config: two traps, both verified 2026-12-12
+
+Both cost real time while chasing the paywall screenshot. Recorded so nobody re-derives them.
+
+**1. XcodeGen prepends `../../` to whatever path you give it.** The scheme resolves that
+identifier relative to `.xcodeproj/xcshareddata/xcschemes/`, so the StoreKit file — which
+sits beside the `.xcodeproj` — needs **three** levels up. Writing the obvious value produces
+a path that does not exist:
+
+| `project.yml` | generated identifier | real file? |
+|---|---|---|
+| `AIShield.storekit` | `../../AIShield.storekit` | ❌ `.xcodeproj/../..` |
+| `../AIShield.storekit` | `../../../AIShield.storekit` | ✅ |
+
+So the extra `../` is deliberate; `project.yml` carries a comment saying so. Verify after any
+regeneration rather than trusting it:
+
+```bash
+cd AIShield && xcodegen generate
+grep -A2 StoreKitConfiguration AIShield.xcodeproj/xcshareddata/xcschemes/AIShield.xcscheme
+ls AIShield.xcodeproj/xcshareddata/xcschemes/../../../AIShield.storekit   # must exist
+```
+
+A wrong path fails silently — the paywall simply reports products unavailable, exactly as it
+does when products genuinely aren't for sale. Row 5 of Phase 4 depends on this being right.
+
+**2. `xcodebuild test` never loads local StoreKit products.** Confirmed with both supported
+hooks and the provably-correct path: a `StoreKitConfigurationFileReference` in `TestAction`,
+and an `AIShield.xctestplan` with `defaultOptions.storeKitConfigurationFileReference`. Both
+still produced a screenshot named *"Paywall open, StoreKit products unavailable"*. Under test
+the app talks to the real App Store, where these subscriptions are `MISSING_METADATA` until
+they have a review screenshot — a loop tests cannot break.
+
+**Consequence: the paywall screenshot for App Review has to come from a real Xcode Run
+(⌘R), not from an automated test.** Then take it on the phone with Side + Volume Up — that
+gives exact device pixels. `devicectl` has no screenshot command, and a capture of the
+iPhone Mirroring window includes the Mac's window frame and needs cropping.
+
+
 ## Phase 5: External testing (optional, later)
 
 - [ ] Publish the privacy policy (docs/app-store/PRIVACY_POLICY.md) at a public URL and put it in Test Information.
