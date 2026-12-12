@@ -64,9 +64,16 @@ final class AIShieldUITests: XCTestCase {
     func testAISettingsOpensPaywall() {
         skipOnboarding()
         app.tabBars.buttons["Settings"].tap()
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'AI Investigator'")).firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["AI Investigator"].waitForExistence(timeout: 5))
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Claude'")).firstMatch.tap()
+        // A tap during the tab switch can be dropped (seen on device: the row was on screen but
+        // nothing opened), so wait for Settings to settle and the row to be hittable first.
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        let aiRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'AI Investigator'")).firstMatch
+        waitUntilHittable(aiRow)
+        aiRow.tap()
+        XCTAssertTrue(app.navigationBars["AI Investigator"].waitForExistence(timeout: 5), "tapping AI Investigator in Settings must open it")
+        let claude = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Claude'")).firstMatch
+        waitUntilHittable(claude)
+        claude.tap()
         // The Close button is ours and always present; "Ultra & Max" is inside StoreKit's view,
         // which hides it when the App Store can't load products (as under xcodebuild test).
         let paywall = app.buttons["paywall.close"].waitForExistence(timeout: 10)
@@ -131,6 +138,13 @@ final class AIShieldUITests: XCTestCase {
 
     private func skipOnboarding() {
         if app.buttons["onboarding.continue"].waitForExistence(timeout: 3) { completeOnboarding() }
+    }
+
+    /// Waits until the element can receive a tap (on screen, not mid-animation).
+    private func waitUntilHittable(_ element: XCUIElement, timeout: TimeInterval = 5) {
+        let ready = NSPredicate(format: "exists == true AND isHittable == true")
+        let expectation = XCTNSPredicateExpectation(predicate: ready, object: element)
+        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: timeout), .completed, "\(element) never became hittable")
     }
 
     /// Waits until the element exists and is enabled, then taps it.
