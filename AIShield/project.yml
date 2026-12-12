@@ -1,0 +1,88 @@
+name: AIShield
+options:
+  bundleIdPrefix: com.aishield
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+  xcodeVersion: "26.0"
+
+targets:
+  AIShield:
+    type: application
+    platform: iOS
+    sources:
+      - path: AIShield
+        excludes:
+          - "**/.DS_Store"
+    dependencies:
+      - sdk: libresolv.tbd
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aishield.app
+        MARKETING_VERSION: "1.0.0"
+        # App Store Connect rejects a build number it has already seen; bump for every upload.
+        CURRENT_PROJECT_VERSION: "3"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: AIShield/Info.plist
+        GENERATE_INFOPLIST_FILE: false
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: UDM4W27W9V
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        ENABLE_PREVIEWS: true
+        # Xcode 26 defaults this on, which puts the app's real code in
+        # AIShield.debug.dylib behind a stub executable. A hosted unit-test
+        # bundle injected via BUNDLE_LOADER cannot survive that: the runner
+        # kills the process before any test starts ("Test crashed with
+        # signal kill before establishing connection", 0 tests executed).
+        ENABLE_DEBUG_DYLIB: NO
+
+  AIShieldTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/AIShieldCoreTests
+      - path: Tests/AIShieldAppTests
+    dependencies:
+      - target: AIShield
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_VERSION: "5.9"
+        DEVELOPMENT_TEAM: UDM4W27W9V
+
+  AIShieldUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Tests/AIShieldUITests
+    dependencies:
+      - target: AIShield
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_VERSION: "5.9"
+        DEVELOPMENT_TEAM: UDM4W27W9V
+        TEST_TARGET_NAME: AIShield
+
+schemes:
+  AIShield:
+    build:
+      targets:
+        AIShield: all
+        AIShieldTests: [test]
+        AIShieldUITests: [test]
+    test:
+      targets:
+        - AIShieldTests
+        - AIShieldUITests
+    run:
+      config: Debug
+      executable: AIShield
+      # XcodeGen writes this path two levels up from the .xcscheme, but Xcode resolves it from
+      # the scheme's own folder, three levels below the project. The extra ../ makes the
+      # generated reference ../../../AIShield.storekit, which is the file next to project.yml.
+      storeKitConfiguration: ../AIShield.storekit
