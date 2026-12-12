@@ -22,8 +22,24 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "App" / "Assets.xcassets" / "LeonidaMap.imageset"
-W, H = 2400, 3000
+# The map is drawn at SCALE x the base size and cut into tiles for deep zoom;
+# the base image is the same drawing scaled down, so both always match.
+BASE_W, BASE_H = 2400, 3000
+SCALE = 2.5
+W, H = int(BASE_W * SCALE), int(BASE_H * SCALE)
+TILE_COLS, TILE_ROWS = 8, 10
+TILES = ROOT / "App" / "Resources" / "MapTiles"
 RNG = np.random.default_rng(1986)
+
+
+def px(v: float) -> int:
+    """A size in base-map pixels, at the render scale."""
+    return max(1, int(round(v * SCALE)))
+
+
+def odd(v: float) -> int:
+    n = px(v)
+    return n if n % 2 else n + 1
 
 
 def P(x: float, y: float) -> tuple[float, float]:
@@ -115,8 +131,9 @@ def fractal(shape, octaves=6, base=4, persistence=0.55):
     for o in range(octaves):
         cells = base * 2 ** o
         grid = RNG.random((cells + 1, int(cells * w / h) + 1)).astype(np.float32)
-        img = Image.fromarray((grid * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
-        total += amp * (np.asarray(img, dtype=np.float32) / 255)
+        # Float resampling: 8-bit noise turns into stripes under hillshade.
+        img = Image.fromarray(grid, mode="F").resize((w, h), Image.BICUBIC)
+        total += amp * np.asarray(img, dtype=np.float32)
         norm += amp
         amp *= persistence
     return total / norm
@@ -176,10 +193,10 @@ def render() -> Image.Image:
 
     # Rough up the coastline with noise so it reads as a real shore.
     n = fractal((H, W), octaves=8, base=10, persistence=0.6)
-    soft = mask_from(land_polys, blur=26)
+    soft = mask_from(land_polys, blur=px(26))
     land = ((soft - 0.5) + (n - 0.5) * 0.55 > 0).astype(np.float32)
     # Offshore islets in the shallows.
-    shallows = mask_from(land_polys, blur=70)
+    shallows = mask_from(land_polys, blur=px(70))
     islets = (shallows > 0.18) & (shallows < 0.42) & (n > 0.70)
     land = np.maximum(land, islets.astype(np.float32))
     # Thin islands would be eaten by the noise: keep their drawn shape.
@@ -188,12 +205,12 @@ def render() -> Image.Image:
     lake = gauss(lx, ly, lrx, lry) + (n - 0.5) * 0.9
     lake = (lake > 0.5).astype(np.float32)
     land = land * (1 - lake)
-    land_img = Image.fromarray((land * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
+    land_img = Image.fromarray((land * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2 * SCALE))
     land = np.asarray(land_img, dtype=np.float32) / 255
 
     # Ocean: depth from blurred land, bathymetry contours, faint chart grid.
-    near = np.asarray(land_img.filter(ImageFilter.GaussianBlur(60)), dtype=np.float32) / 255
-    mid = np.asarray(land_img.filter(ImageFilter.GaussianBlur(160)), dtype=np.float32) / 255
+    near = np.asarray(land_img.filter(ImageFilter.GaussianBlur(px(60))), dtype=np.float32) / 255
+    mid = np.asarray(land_img.filter(ImageFilter.GaussianBlur(px(160))), dtype=np.float32) / 255
     depth = np.clip(near * 1.4 + mid * 0.8, 0, 1)
     ys = np.linspace(0, 1, H, dtype=np.float32)[:, None]
     rgb = np.zeros((H, W, 3), dtype=np.float32)
@@ -203,16 +220,16 @@ def render() -> Image.Image:
     rgb = blend(rgb, (0, 150, 170), np.clip(near * 1.8 - 0.9, 0, 1) * 0.7)
     wobble = depth + (fractal((H, W), octaves=4, base=8) - 0.5) * 0.10
     for level, alpha in ((0.10, 0.18), (0.22, 0.24), (0.40, 0.30)):
-        band = (np.abs(wobble - level) < 0.004) & (land < 0.5)
+        band = (np.abs(wobble - level) < 0.004 / SCALE ** 0.5) & (land < 0.5)
         rgb[band] = rgb[band] * (1 - alpha) + np.array([0, 200, 255], np.float32) * alpha
     grid = np.zeros((H, W), bool)
-    for gx in range(0, W, 150):
-        grid[:, gx:gx + 2] = True
-    for gy in range(0, H, 150):
-        grid[gy:gy + 2, :] = True
+    for gx in range(0, W, px(150)):
+        grid[:, gx:gx + px(2)] = True
+    for gy in range(0, H, px(150)):
+        grid[gy:gy + px(2), :] = True
     rgb[grid] = rgb[grid] * 0.75 + np.array([60, 40, 160], np.float32) * 0.25
     # Sea sparkle.
-    sparkle = (RNG.random((H, W)) > 0.9993) & (land < 0.5)
+    sparkle = (RNG.random((H, W)) > 1 - 0.0007 / SCALE) & (land < 0.5)
     rgb[sparkle] = np.array([140, 220, 255], np.float32)
 
     # Land: height, hillshade and biomes.
@@ -221,7 +238,7 @@ def render() -> Image.Image:
     height += gauss(0.58, 0.12, 0.13, 0.08) * (0.7 + ridges ** 3 * 0.9)   # Mount Kalaga
     height += gauss(0.30, 0.10, 0.20, 0.06) * 0.35
     gy_, gx_ = np.gradient(height)
-    shade = np.clip(0.55 + (-gx_ * 0.7 - gy_ * 0.7) * 900, 0, 1)
+    shade = np.clip(0.55 + (-gx_ * 0.7 - gy_ * 0.7) * 900 * SCALE, 0, 1)
     tex = fractal((H, W), octaves=5, base=40)
 
     terrain = np.zeros((H, W, 3), np.float32)
@@ -231,12 +248,14 @@ def render() -> Image.Image:
     terrain = blend(terrain, (36, 70, 96), north * 0.45)
     hi = np.clip(height - 0.55, 0, 1) * 1.6
     terrain = blend(terrain, (96, 56, 128), np.clip(hi, 0, 1))                # highlands
-    terrain = blend(terrain, (255, 200, 235), np.clip(height - 1.05, 0, 1) * 2.2)  # peaks
+    terrain = blend(terrain, (255, 200, 235), np.clip(height - 1.12, 0, 1) * 1.4)  # peaks
     # Ambrosia farmland patchwork.
     farm = gauss(0.64, 0.36, 0.10, 0.07)
-    jit = (fractal((H, W), octaves=3, base=6) - 0.5) * 30
-    cx_ = np.floor((np.mgrid[0:H, 0:W][1] + jit) / 30)
-    cy_ = np.floor((np.mgrid[0:H, 0:W][0] - jit) / 22)
+    jit = (fractal((H, W), octaves=3, base=6) - 0.5) * px(30)
+    rows_, cols_ = np.mgrid[0:H, 0:W].astype(np.float32)
+    cx_ = np.floor((cols_ + jit) / px(30))
+    cy_ = np.floor((rows_ - jit) / px(22))
+    del rows_, cols_
     cells = (cx_ * 3 + cy_ * 7 + (cx_ * cy_) % 3) % 5
     farm_cols = np.array([[70, 90, 40], [96, 84, 46], [52, 96, 60], [110, 70, 80], [60, 70, 100]], np.float32)
     terrain = blend(terrain, (0, 0, 0), farm * 0)  # keeps dtype
@@ -249,8 +268,11 @@ def render() -> Image.Image:
     water_ch = ((np.abs(chan - 0.5) < 0.022) | (fractal((H, W), octaves=5, base=30) > 0.72)) & (marsh > 0.30)
     terrain[water_ch] = np.array([20, 150, 170], np.float32)
     terrain *= (0.45 + 0.95 * shade)[..., None]
+    # Fine grain (scrub, fields, tree cover) for the deep-zoom tiles.
+    grain = fractal((H, W), octaves=3, base=220, persistence=0.6)
+    terrain *= (0.90 + 0.20 * grain)[..., None]
     # Beaches: a bright rim along the shore.
-    rim = np.clip(land - np.asarray(land_img.filter(ImageFilter.MinFilter(9)), dtype=np.float32) / 255, 0, 1)
+    rim = np.clip(land - np.asarray(land_img.filter(ImageFilter.MinFilter(odd(9))), dtype=np.float32) / 255, 0, 1)
     terrain = blend(terrain, (230, 200, 150), rim * 0.9)
     rgb = rgb * (1 - land[..., None]) + terrain * land[..., None]
 
@@ -266,7 +288,7 @@ def render() -> Image.Image:
             x = start[0] + (end[0] - start[0]) * t + 0.012 * math.sin(t * 17 + start[0] * 9)
             y = start[1] + (end[1] - start[1]) * t + 0.006 * math.cos(t * 13 + start[1] * 7)
             pts.append(P(x, y))
-        rd.line(pts, fill=255, width=5, joint="curve")
+        rd.line(pts, fill=255, width=px(5), joint="curve")
     rv = np.asarray(river, dtype=np.float32) / 255 * land
     rgb = blend(rgb, (30, 170, 200), rv)
 
@@ -275,23 +297,25 @@ def render() -> Image.Image:
     rgb = blend(rgb, (0, 110, 150), np.clip(lake_m * 1.2 - 0.3, 0, 1) * 0.6)
 
     # Coastline neon.
-    edge_arr = np.clip(np.abs(np.asarray(land_img.filter(ImageFilter.FIND_EDGES), dtype=np.float32)) * 3, 0, 255)
-    edge_arr[:6, :] = 0; edge_arr[-6:, :] = 0; edge_arr[:, :6] = 0; edge_arr[:, -6:] = 0
+    edge_arr = np.clip(np.abs(np.asarray(land_img.filter(ImageFilter.FIND_EDGES), dtype=np.float32)) * 3 * min(SCALE, 2), 0, 255)
+    b = px(6)
+    edge_arr[:b, :] = 0; edge_arr[-b:, :] = 0; edge_arr[:, :b] = 0; edge_arr[:, -b:] = 0
     edge = Image.fromarray(edge_arr.astype(np.uint8))
     coast = Image.merge("RGB", [edge.point(lambda v: v), edge.point(lambda v: int(v * 0.25)), edge.point(lambda v: int(v * 0.6))])
-    rgb = add_glow(rgb, coast, radii=(3, 10, 30), gains=(0.9, 0.7, 0.5))
+    rgb = add_glow(rgb, coast, radii=(px(3), px(10), px(30)), gains=(0.9, 0.7, 0.5))
 
     # City lights and street grids.
     lights = Image.new("RGB", (W, H), (0, 0, 0))
     ld = ImageDraw.Draw(lights)
     landmask = land > 0.5
     for x, y, s, count, warm in SETTLEMENTS:
+        count = int(count * SCALE)        # more, finer lights at higher resolution
         xs = RNG.normal(x, s * 0.55, count)
         ys2 = RNG.normal(y, s * 0.55 / 0.8, count)
-        for px, py in zip(xs, ys2):
-            ix, iy = int(px * W), int(py * H)
+        for ux, uy in zip(xs, ys2):
+            ix, iy = int(ux * W), int(uy * H)
             if 0 <= ix < W and 0 <= iy < H and landmask[iy, ix]:
-                r = RNG.choice([1, 1, 1, 1, 2, 2])
+                r = RNG.choice([1, 1, 1, 1, 2, 2]) * SCALE * 0.8
                 col = (255, int(150 + 80 * (1 - warm)), int(90 + 140 * (1 - warm))) if RNG.random() > 0.25 else (255, 70, 170)
                 ld.ellipse([ix - r, iy - r, ix + r, iy + r], fill=col)
     # Vice City street grid (slightly rotated) and Downtown towers.
@@ -305,7 +329,15 @@ def render() -> Image.Image:
             for t in (-1, 1):
                 u, v = (t * 0.16, k * 0.0045) if horiz else (k * 0.0035, t * 0.20)
                 pts.append(P(vc[0] + u * math.cos(ang) - v * math.sin(ang) * 0.8, vc[1] + (u * math.sin(ang) + v * math.cos(ang)) / 0.8 * 0.8))
-            gd.line(pts, fill=(0, 190, 230) if k % 5 else (255, 70, 190), width=2 if k % 5 else 4)
+            gd.line(pts, fill=(0, 190, 230) if k % 5 else (255, 70, 190), width=px(2) if k % 5 else px(4))
+    # Side streets between the avenues: only legible once zoomed in.
+    for k in range(-80, 81, 2):
+        for horiz in (True, False):
+            pts = []
+            for t in (-1, 1):
+                u, v = (t * 0.16, (k + 1) * 0.00225) if horiz else ((k + 1) * 0.00175, t * 0.20)
+                pts.append(P(vc[0] + u * math.cos(ang) - v * math.sin(ang) * 0.8, vc[1] + (u * math.sin(ang) + v * math.cos(ang)) / 0.8 * 0.8))
+            gd.line(pts, fill=(70, 90, 170), width=px(1))
     city_mask = np.clip(gauss(vc[0], vc[1], 0.045, 0.080) * 1.5 - 0.15, 0, 1) * land
     rgb = blend(rgb, (34, 14, 58), np.clip(city_mask * 1.3, 0, 1) * 0.85)
     rgb = blend(rgb, (34, 14, 58), np.clip(gauss(0.906, 0.585, 0.010, 0.12) * land * 1.4, 0, 1) * 0.8)
@@ -315,24 +347,27 @@ def render() -> Image.Image:
     for i in range(70):
         tx, ty = RNG.normal(0.852, 0.008), RNG.normal(0.590, 0.010)
         ix, iy = int(tx * W), int(ty * H)
-        ld.rectangle([ix - 3, iy - 3, ix + 3, iy + 3], fill=(255, 240, 200) if i % 3 else (0, 240, 255))
+        q = px(3)
+        ld.rectangle([ix - q, iy - q, ix + q, iy + q], fill=(255, 240, 200) if i % 3 else (0, 240, 255))
     for i in range(160):
         ty = RNG.uniform(0.48, 0.70)
         ix, iy = int(RNG.normal(0.907, 0.002) * W), int(ty * H)
-        ld.rectangle([ix - 2, iy - 2, ix + 2, iy + 2], fill=(255, 120, 200) if i % 2 else (120, 255, 255))
+        q = px(2)
+        ld.rectangle([ix - q, iy - q, ix + q, iy + q], fill=(255, 120, 200) if i % 2 else (120, 255, 255))
     # Airport runways (VC International) and an air station on the Keys.
     for (ax, ay, a_deg, length) in [(0.784, 0.580, -20, 0.030), (0.786, 0.574, 70, 0.022), (0.312, 0.9565, -8, 0.010)]:
         a = math.radians(a_deg)
         dx, dy = math.cos(a) * length / 2, math.sin(a) * length / 2 / 0.8
-        ld.line([P(ax - dx, ay - dy), P(ax + dx, ay + dy)], fill=(255, 255, 255), width=5)
+        ld.line([P(ax - dx, ay - dy), P(ax + dx, ay + dy)], fill=(255, 255, 255), width=px(5))
         for s in range(9):
             t = s / 8 - 0.5
-            px, py = P(ax + dx * 2 * t, ay + dy * 2 * t)
-            ld.ellipse([px - 3, py - 3, px + 3, py + 3], fill=(255, 240, 160))
+            lx_, ly_ = P(ax + dx * 2 * t, ay + dy * 2 * t)
+            q = px(3)
+            ld.ellipse([lx_ - q, ly_ - q, lx_ + q, ly_ + q], fill=(255, 240, 160))
     # Speedway oval near Hamlet.
     sx, sy = P(0.782, 0.762)
-    ld.ellipse([sx - 34, sy - 20, sx + 34, sy + 20], outline=(255, 200, 80), width=5)
-    rgb = add_glow(rgb, lights, radii=(3, 9, 26), gains=(0.5, 0.35, 0.25))
+    ld.ellipse([sx - px(34), sy - px(20), sx + px(34), sy + px(20)], outline=(255, 200, 80), width=px(5))
+    rgb = add_glow(rgb, lights, radii=(px(3), px(9), px(26)), gains=(0.5, 0.35, 0.25))
 
     # Roads: glow pass then bright core.
     road_glow = Image.new("RGB", (W, H), (0, 0, 0))
@@ -340,15 +375,15 @@ def render() -> Image.Image:
     gdraw, cdraw = ImageDraw.Draw(road_glow), ImageDraw.Draw(road_core)
     for width, glow, core, pts in ROADS.values():
         line = [P(*p) for p in chaikin(pts, 3, closed=False)]
-        gdraw.line(line, fill=glow, width=width * 3, joint="curve")
-        cdraw.line(line, fill=core, width=max(2, width // 2), joint="curve")
+        gdraw.line(line, fill=glow, width=px(width * 3), joint="curve")
+        cdraw.line(line, fill=core, width=px(max(2, width // 2)), joint="curve")
     keys_line = [P(*quad(*KEYS_ARC, s / 80)) for s in range(81)]
-    gdraw.line(keys_line, fill=(255, 60, 150), width=16, joint="curve")
-    cdraw.line(keys_line, fill=(255, 210, 235), width=3, joint="curve")
+    gdraw.line(keys_line, fill=(255, 60, 150), width=px(16), joint="curve")
+    cdraw.line(keys_line, fill=(255, 210, 235), width=px(3), joint="curve")
     for y0 in (0.535, 0.585, 0.640):        # causeways to the beach
-        gdraw.line([P(0.875, y0), P(0.902, y0 - 0.004)], fill=(0, 220, 255), width=10)
-        cdraw.line([P(0.875, y0), P(0.902, y0 - 0.004)], fill=(220, 255, 255), width=3)
-    glow_arr = np.asarray(road_glow.filter(ImageFilter.GaussianBlur(10)), dtype=np.float32)
+        gdraw.line([P(0.875, y0), P(0.902, y0 - 0.004)], fill=(0, 220, 255), width=px(10))
+        cdraw.line([P(0.875, y0), P(0.902, y0 - 0.004)], fill=(220, 255, 255), width=px(3))
+    glow_arr = np.asarray(road_glow.filter(ImageFilter.GaussianBlur(px(10))), dtype=np.float32)
     rgb = np.clip(rgb + glow_arr * 0.9, 0, 255)
     core = np.asarray(road_core, dtype=np.float32)
     core_a = core.max(axis=2, keepdims=True) / 255
@@ -357,7 +392,7 @@ def render() -> Image.Image:
     # Compass rose in the gulf.
     rose = Image.new("RGB", (W, H), (0, 0, 0))
     rdw = ImageDraw.Draw(rose)
-    cx, cy, R = W * 0.13, H * 0.86, 120
+    cx, cy, R = W * 0.13, H * 0.86, px(120)
     for k in range(8):
         a = k * math.pi / 4 - math.pi / 2
         r = R if k % 2 == 0 else R * 0.55
@@ -365,17 +400,17 @@ def render() -> Image.Image:
         l = (cx + math.cos(a - 0.35) * r * 0.25, cy + math.sin(a - 0.35) * r * 0.25)
         rr = (cx + math.cos(a + 0.35) * r * 0.25, cy + math.sin(a + 0.35) * r * 0.25)
         rdw.polygon([tip, l, (cx, cy), rr], fill=(255, 60, 150) if k == 0 else (0, 200, 255))
-    rdw.ellipse([cx - R * 0.8, cy - R * 0.8, cx + R * 0.8, cy + R * 0.8], outline=(0, 200, 255), width=3)
+    rdw.ellipse([cx - R * 0.8, cy - R * 0.8, cx + R * 0.8, cy + R * 0.8], outline=(0, 200, 255), width=px(3))
     font = None
     for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf"):
         try:
-            font = ImageFont.truetype(f, 54)
+            font = ImageFont.truetype(f, px(54))
             break
         except OSError:
             pass
     if font:
-        rdw.text((cx, cy - R - 40), "N", font=font, fill=(255, 220, 240), anchor="mm")
-    rgb = add_glow(rgb, rose, radii=(4, 16), gains=(0.8, 0.5))
+        rdw.text((cx, cy - R - px(40)), "N", font=font, fill=(255, 220, 240), anchor="mm")
+    rgb = add_glow(rgb, rose, radii=(px(4), px(16)), gains=(0.8, 0.5))
 
     # Vignette.
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -385,8 +420,26 @@ def render() -> Image.Image:
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB")
 
 
+def write_tiles(img: Image.Image) -> int:
+    """Cuts the full-resolution drawing into TILE_COLS x TILE_ROWS JPEGs
+    named LeonidaMap-r{row}-c{col}.jpg, read by MapTiles.swift."""
+    TILES.mkdir(parents=True, exist_ok=True)
+    for old in TILES.glob("LeonidaMap-*.jpg"):
+        old.unlink()
+    tw, th = W // TILE_COLS, H // TILE_ROWS
+    total = 0
+    for r in range(TILE_ROWS):
+        for c in range(TILE_COLS):
+            path = TILES / f"LeonidaMap-r{r}-c{c}.jpg"
+            img.crop((c * tw, r * th, (c + 1) * tw, (r + 1) * th)).save(path, quality=84, optimize=True)
+            total += path.stat().st_size
+    return total
+
+
 def main() -> int:
-    img = render()
+    full = render()
+    tiles_bytes = write_tiles(full)
+    img = full.resize((BASE_W, BASE_H), Image.LANCZOS)
     OUT.mkdir(parents=True, exist_ok=True)
     img.save(OUT / "LeonidaMap.jpg", quality=88, optimize=True, progressive=True)
     (OUT / "Contents.json").write_text(json.dumps({
@@ -394,8 +447,12 @@ def main() -> int:
         "info": {"author": "xcode", "version": 1},
     }, indent=2) + "\n")
     if "--preview" in sys.argv:
-        img.resize((W // 3, H // 3), Image.LANCZOS).save(sys.argv[sys.argv.index("--preview") + 1])
-    print(f"wrote {OUT / 'LeonidaMap.jpg'} ({(OUT / 'LeonidaMap.jpg').stat().st_size // 1024} KB)")
+        img.resize((BASE_W // 3, BASE_H // 3), Image.LANCZOS).save(sys.argv[sys.argv.index("--preview") + 1])
+    if "--crop" in sys.argv:   # a full-resolution detail, e.g. Vice City
+        cx, cy = 0.835, 0.590
+        full.crop((int(cx * W) - 600, int(cy * H) - 600, int(cx * W) + 600, int(cy * H) + 600)).save(sys.argv[sys.argv.index("--crop") + 1])
+    print(f"wrote {OUT / 'LeonidaMap.jpg'} ({(OUT / 'LeonidaMap.jpg').stat().st_size // 1024} KB) "
+          f"and {TILE_COLS * TILE_ROWS} tiles of {W // TILE_COLS}x{H // TILE_ROWS} ({tiles_bytes // 1024} KB)")
     return 0
 
 

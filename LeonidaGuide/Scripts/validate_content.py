@@ -189,13 +189,18 @@ def main() -> int:
             if "x" in pin and not (0 <= pin["x"] <= 1 and 0 <= pin["y"] <= 1):
                 err(f"map pin {pid} is off the map")
         for a in gmap.get("areas", []):
-            if "zoom" in a and not (1 < a["zoom"] <= 5):
-                err(f"map area {a.get('id')} zoom must be in (1, 5]")
+            if "zoom" in a and not (1 < a["zoom"] <= 10):   # MapView.maxZoom
+                err(f"map area {a.get('id')} zoom must be in (1, 10]")
         for lab in gmap.get("labels", []):
             if not lab.get("name") or not (0 <= lab.get("x", -1) <= 1 and 0 <= lab.get("y", -1) <= 1):
                 err(f"map label {lab.get('name')} needs a name and an on-map position")
         if not (ROOT / "App" / "Assets.xcassets" / "LeonidaMap.imageset" / "LeonidaMap.jpg").exists():
             err("map artwork missing: run Scripts/render_map.py")
+        tiles = ROOT / "App" / "Resources" / "MapTiles"
+        missing = [f"r{r}-c{c}" for r in range(10) for c in range(8)
+                   if not (tiles / f"LeonidaMap-r{r}-c{c}.jpg").exists()]   # MapTiles rows x columns
+        if missing:
+            err(f"map tiles missing ({len(missing)}): run Scripts/render_map.py")
         if not gmap.get("note", "").strip():
             err("map needs a note saying it is schematic")
         map_pins = len(pin_ids)

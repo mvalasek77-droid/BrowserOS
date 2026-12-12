@@ -1,7 +1,9 @@
 import SwiftUI
 
 /// A neon, schematic map of Leonida. Areas show a count bubble at full view;
-/// tap one (or pinch) to zoom in and see each pin. Every pin opens the
+/// tap one (or pinch, or double-tap) to zoom in and see each pin. Past the
+/// base image's resolution the visible part is drawn from full-resolution
+/// tiles, so the map stays sharp up to `maxZoom`. Every pin opens the
 /// section that explains it, and the same pins are listed below the map so
 /// nothing depends on precise tapping.
 struct MapView: View {
@@ -10,6 +12,7 @@ struct MapView: View {
     @Environment(PurchaseManager.self) private var purchases
     @Environment(ProgressStore.self) private var progress
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
 
     @State private var hiddenKinds: Set<MapPin.Kind> = []
     @State private var selectedID: String?
@@ -19,7 +22,8 @@ struct MapView: View {
     @GestureState private var pinch: CGFloat = 1
     @GestureState private var drag: CGSize = .zero
 
-    private static let maxZoom: CGFloat = 5
+    private static let maxZoom: CGFloat = 10
+    private static let zoomStep: CGFloat = 2
     /// Below this zoom, areas show a count bubble instead of single pins.
     private static let pinZoom: CGFloat = 2
     private static let focusZoom: CGFloat = 3
@@ -131,12 +135,16 @@ struct MapView: View {
         GeometryReader { geometry in
             let size = geometry.size
             let scale = self.scale
+            let offset = clamped(pan + drag, scale: scale, size: size)
             ZStack(alignment: .topLeading) {
                 Image("LeonidaMap")
                     .resizable()
                     .interpolation(.high)
                     .frame(width: size.width, height: size.height)
                     .accessibilityHidden(true)
+                if scale * size.width * displayScale > MapTiles.baseWidth {
+                    MapTileLayer(visible: visibleRect(size: size, scale: scale, offset: offset), size: size)
+                }
                 if scale >= Self.labelZoom {
                     ForEach(map.labels) { label in
                         DistrictLabel(name: label.name)
@@ -151,11 +159,13 @@ struct MapView: View {
             }
             .frame(width: size.width, height: size.height)
             .scaleEffect(scale)
-            .offset(clamped(pan + drag, scale: scale, size: size))
+            .offset(offset)
             .contentShape(.rect)
             .simultaneousGesture(magnifyGesture(size: size))
             .simultaneousGesture(panGesture(size: size), including: zoom > 1 ? .all : .subviews)
+            .simultaneousGesture(doubleTapGesture(size: size))
         }
+        .coordinateSpace(.named(Self.frameSpace))
         .onGeometryChange(for: CGSize.self) { $0.size } action: { mapSize = $0 }
         .aspectRatio(0.8, contentMode: .fit)
         .clipShape(.rect(cornerRadius: Theme.cornerRadius))
@@ -230,9 +240,9 @@ struct MapView: View {
                     }
                     .transition(.blurReplace)
                 }
-                Button("Zoom out", systemImage: "minus") { changeZoom(by: 1 / 1.6) }
+                Button("Zoom out", systemImage: "minus") { changeZoom(by: 1 / Self.zoomStep) }
                     .disabled(zoom <= 1)
-                Button("Zoom in", systemImage: "plus") { changeZoom(by: 1.6) }
+                Button("Zoom in", systemImage: "plus") { changeZoom(by: Self.zoomStep) }
                     .disabled(zoom >= Self.maxZoom)
             }
             .labelStyle(.iconOnly)
@@ -258,6 +268,34 @@ struct MapView: View {
         DragGesture(minimumDistance: 8)
             .updating($drag) { value, state, _ in state = value.translation }
             .onEnded { value in pan = clamped(pan + value.translation, scale: zoom, size: size) }
+    }
+
+    private static let frameSpace = "mapFrame"
+
+    /// Double-tap zooms in on the tapped spot; at full zoom it goes back out.
+    private func doubleTapGesture(size: CGSize) -> some Gesture {
+        SpatialTapGesture(count: 2, coordinateSpace: .named(Self.frameSpace))
+            .onEnded { value in
+                guard zoom < Self.maxZoom else {
+                    focus(on: CGPoint(x: 0.5, y: 0.5), zoom: 1)
+                    return
+                }
+                let offset = clamped(pan, scale: zoom, size: size)
+                let point = CGPoint(
+                    x: 0.5 + (value.location.x - size.width / 2 - offset.width) / (zoom * size.width),
+                    y: 0.5 + (value.location.y - size.height / 2 - offset.height) / (zoom * size.height)
+                )
+                focus(on: point, zoom: min(zoom * Self.zoomStep, Self.maxZoom))
+            }
+    }
+
+    /// The part of the map on screen, in unit coordinates. `scaleEffect`
+    /// scales about the centre, then `offset` moves the result.
+    private func visibleRect(size: CGSize, scale: CGFloat, offset: CGSize) -> CGRect {
+        guard size.width > 0, size.height > 0 else { return .zero }
+        let x0 = 0.5 - (0.5 + offset.width / size.width) / scale
+        let y0 = 0.5 - (0.5 + offset.height / size.height) / scale
+        return CGRect(x: x0, y: y0, width: 1 / scale, height: 1 / scale)
     }
 
     private func changeZoom(by factor: CGFloat) {
@@ -329,6 +367,34 @@ private func + (lhs: CGSize, rhs: CGSize) -> CGSize {
 
 private func * (lhs: CGSize, rhs: CGFloat) -> CGSize {
     CGSize(width: lhs.width * rhs, height: lhs.height * rhs)
+}
+
+/// Draws the full-resolution tiles that cover `visible` (unit coordinates)
+/// over the base image. Only those few tiles are ever decoded.
+private struct MapTileLayer: View {
+    let visible: CGRect
+    let size: CGSize
+
+    var body: some View {
+        let columns = MapTiles.range(visible.minX, visible.maxX, count: MapTiles.columns)
+        let rows = MapTiles.range(visible.minY, visible.maxY, count: MapTiles.rows)
+        let tileWidth = size.width / CGFloat(MapTiles.columns)
+        let tileHeight = size.height / CGFloat(MapTiles.rows)
+        ForEach(rows, id: \.self) { row in
+            ForEach(columns, id: \.self) { column in
+                if let image = MapTiles.image(row: row, column: column) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: tileWidth, height: tileHeight)
+                        .position(x: (CGFloat(column) + 0.5) * tileWidth,
+                                  y: (CGFloat(row) + 0.5) * tileHeight)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
 }
 
 private struct KindChip: View {

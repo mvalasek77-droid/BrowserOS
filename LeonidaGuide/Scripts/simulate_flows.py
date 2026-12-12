@@ -155,6 +155,32 @@ for area in gmap["areas"]:
         for b in pts[i + 1:]:
             gap = math.hypot((a[0] - b[0]) * MAP_W * zoom, (a[1] - b[1]) * MAP_H * zoom)
             check(gap >= MARKER, f"map: pins in {area['id']} overlap at {zoom:.1f}x ({gap:.0f} pt apart)")
+
+# Deep-zoom tiles: mirrors MapView.visibleRect and MapTiles.range. Wherever
+# the map is panned, the tiles drawn must cover the whole visible part, and
+# only a handful are decoded at once.
+COLS, ROWS, MAX_ZOOM = 8, 10, 10.0
+def tile_range(lo, hi, count):
+    first = min(max(math.floor(lo * count), 0), count - 1)
+    last = min(max(math.ceil(hi * count) - 1, first), count - 1)
+    return first, last
+for scale in (2.0, 2.5, 3.3, 5.0, 7.5, MAX_ZOOM):
+    max_x, max_y = (scale - 1) * MAP_W / 2, (scale - 1) * MAP_H / 2
+    for fx in (-1, -0.37, 0, 0.61, 1):
+        for fy in (-1, -0.52, 0, 0.29, 1):
+            ox, oy = fx * max_x, fy * max_y          # clamped pan extremes and between
+            x0 = 0.5 - (0.5 + ox / MAP_W) / scale
+            y0 = 0.5 - (0.5 + oy / MAP_H) / scale
+            x1, y1 = x0 + 1 / scale, y0 + 1 / scale
+            check(-1e-9 <= x0 and x1 <= 1 + 1e-9 and -1e-9 <= y0 and y1 <= 1 + 1e-9,
+                  f"map: visible rect leaves the map at {scale}x")
+            c0, c1 = tile_range(x0, x1, COLS)
+            r0, r1 = tile_range(y0, y1, ROWS)
+            check(c0 / COLS <= x0 + 1e-9 and (c1 + 1) / COLS >= x1 - 1e-9 and
+                  r0 / ROWS <= y0 + 1e-9 and (r1 + 1) / ROWS >= y1 - 1e-9,
+                  f"map: tiles miss part of the view at {scale}x")
+            check((c1 - c0 + 1) * (r1 - r0 + 1) <= 30, f"map: too many tiles at {scale}x")
+
 for pin in gmap["pins"]:
     tip = tips_by_id.get(pin["tip"])
     check(tip is not None, f"map: pin {pin['id']} links to a real tip")
