@@ -82,4 +82,7 @@ schemes:
     run:
       config: Debug
       executable: AIShield
-      storeKitConfiguration: AIShield.storekit
+      # XcodeGen writes this path two levels up from the .xcscheme, but Xcode resolves it from
+      # the scheme's own folder, three levels below the project. The extra ../ makes the
+      # generated reference ../../../AIShield.storekit, which is the file next to project.yml.
+      storeKitConfiguration: ../AIShield.storekit
