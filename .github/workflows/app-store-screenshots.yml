@@ -1,0 +1,67 @@
+# Takes the App Store screenshots of AI Threat Scan on a 6.9" iPhone simulator
+# (1320 x 2868), with a real scan, and uploads them as the "app-store-screenshots" artifact.
+# Run it from the Actions tab (Run workflow), or push a change to the screenshot test.
+name: App Store screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      appearance:
+        description: Light or dark mode
+        type: choice
+        options: [light, dark]
+        default: light
+  push:
+    branches: [claude/intelligent-sagan-e9xt98]
+    paths:
+      - AIShield/Tests/AIShieldScreenshots/**
+      - .github/workflows/app-store-screenshots.yml
+
+jobs:
+  screenshots:
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: AIShield
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: |
+          brew install xcodegen
+          xcodebuild -version
+          xcodegen generate
+
+      - name: Pick and boot a 6.9-inch iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devs = json.load(sys.stdin)["devices"]
+          picks = [(rt, d) for rt, ds in devs.items() if "iOS" in rt for d in ds if d["name"].endswith("Pro Max")]
+          picks.sort(key=lambda p: (p[1]["name"], p[0]))
+          rt, d = picks[-1]
+          print(d["udid"]); print(d["name"], rt, file=sys.stderr)')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance "${{ inputs.appearance || 'light' }}"
+          xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+
+      - name: Take the screenshots
+        run: |
+          set -o pipefail
+          xcodebuild test -project AIShield.xcodeproj -scheme Screenshots \
+            -destination "id=$UDID" -resultBundlePath "$RUNNER_TEMP/Screenshots.xcresult" \
+            CODE_SIGNING_ALLOWED=NO | tail -n 80
+
+      - name: Export
+        if: always()
+        run: python3 scripts/export_screenshots.py "$RUNNER_TEMP/Screenshots.xcresult" "$RUNNER_TEMP/screenshots"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-store-screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: warn

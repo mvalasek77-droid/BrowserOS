@@ -68,6 +68,21 @@ targets:
         DEVELOPMENT_TEAM: UDM4W27W9V
         TEST_TARGET_NAME: AIShield
 
+  # App Store screenshots only (Screenshots scheme); not part of the regular test run.
+  AIShieldScreenshots:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Tests/AIShieldScreenshots
+    dependencies:
+      - target: AIShield
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_VERSION: "5.9"
+        DEVELOPMENT_TEAM: UDM4W27W9V
+        TEST_TARGET_NAME: AIShield
+
 schemes:
   AIShield:
     build:
@@ -86,3 +101,13 @@ schemes:
       # the scheme's own folder, three levels below the project. The extra ../ makes the
       # generated reference ../../../AIShield.storekit, which is the file next to project.yml.
       storeKitConfiguration: ../AIShield.storekit
+
+  # Runs only the App Store screenshot test (see .github/workflows/app-store-screenshots.yml).
+  Screenshots:
+    build:
+      targets:
+        AIShield: all
+        AIShieldScreenshots: [test]
+    test:
+      targets:
+        - AIShieldScreenshots
