@@ -51,11 +51,13 @@ enum KeyTester {
             url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(model):generateContent")
             headers = ["x-goog-api-key": key]
             body = ["contents": [["parts": [["text": KeyTest.prompt]]]], "generationConfig": ["maxOutputTokens": 16]]
-        case .grok, .apex:
+        case .openai, .grok, .apex:
             guard let base = URL(string: baseURL), base.scheme == "https" else { return nil }
             url = base.appendingPathComponent("chat/completions")
             headers = ["Authorization": "Bearer \(key)"]
-            body = ["model": model, "max_tokens": 16, "messages": [["role": "user", "content": KeyTest.prompt]]]
+            // OpenAI's current models reject max_tokens and take max_completion_tokens instead.
+            let limitKey = provider == .openai ? "max_completion_tokens" : "max_tokens"
+            body = ["model": model, limitKey: 16, "messages": [["role": "user", "content": KeyTest.prompt]]]
         }
         guard let url, let data = try? JSONSerialization.data(withJSONObject: body) else { return nil }
         var request = URLRequest(url: url)

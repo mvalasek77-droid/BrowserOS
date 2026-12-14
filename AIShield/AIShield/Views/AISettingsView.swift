@@ -53,7 +53,7 @@ struct AISettingsView: View {
             } header: {
                 Text("Investigator")
             } footer: {
-                Text("Apple Intelligence is free and keeps everything on your iPhone. With an Ultra subscription, add your own Claude, Gemini, Grok or Apex AI key for Ultra Protection: larger models and, with Claude, live web search for known scams. Max adds Claude Fable, which checks every claim twice. Swipe a provider to edit or remove it.")
+                Text("Apple Intelligence is free and keeps everything on your iPhone. With an Ultra subscription, add your own Claude, ChatGPT, Gemini, Grok or Apex AI key for Ultra Protection: larger models and, with Claude, live web search for known scams. Max adds Claude Fable, which checks every claim twice. Swipe a provider to edit or remove it.")
             }
 
             if subscriptions.isMax {

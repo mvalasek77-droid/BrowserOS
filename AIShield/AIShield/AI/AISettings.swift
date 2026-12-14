@@ -90,7 +90,7 @@ final class AISettings: ObservableObject {
             return AnthropicEngine(apiKey: apiKey(p) ?? "", model: model(p), profile: .maxRigor(costCapUSD: maxCostCap))
         case .gemini:
             return GeminiEngine(apiKey: apiKey(p) ?? "", model: model(p))
-        case .grok, .apex:
+        case .openai, .grok, .apex:
             guard let url = URL(string: baseURL(p)) else { return nil }
             return OpenAICompatibleEngine(providerName: p.displayName, baseURL: url, apiKey: apiKey(p) ?? "", model: model(p))
         }

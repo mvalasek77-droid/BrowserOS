@@ -79,7 +79,7 @@ struct SettingsView: View {
                         Button("Restore Purchases") { Task { await subscriptions.restore() } }
                     }
                 } footer: {
-                    Text("Free: 9 attack tests on every scan, the message checker and Apple Intelligence investigations. Ultra (monthly): the full banking sweep, DNS Deep Dive and password breach check, plus Claude, Gemini, Grok or Apex AI investigators (your provider bills AI usage, about $0.10–$1 per investigation with Claude). Max (monthly): watched sites, the full audit and Claude Fable investigating with obsessive rigor (usually $0.50–$4 per investigation).")
+                    Text("Free: 9 attack tests on every scan, the message checker and Apple Intelligence investigations. Ultra (monthly): the full banking sweep, DNS Deep Dive and password breach check, plus Claude, ChatGPT, Gemini, Grok or Apex AI investigators (your provider bills AI usage, about $0.10–$1 per investigation with Claude). Max (monthly): watched sites, the full audit and Claude Fable investigating with obsessive rigor (usually $0.50–$4 per investigation).")
                 }
 
                 Section {

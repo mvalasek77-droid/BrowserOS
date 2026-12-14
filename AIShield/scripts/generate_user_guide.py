@@ -26,7 +26,7 @@ PLAN_TABLE = """| Feature | Free | Ultra | Max |
         ("Test: Full banking sweep (all 20 sites every scan)", 1),
         ("Test: DNS Deep Dive", 1),
         ("Test: Password breach check", 1),
-        ("Claude, Gemini, Grok or Apex AI investigators", 1),
+        ("Claude, ChatGPT, Gemini, Grok or Apex AI investigators", 1),
         ("Live web search for known scams (Claude)", 1),
         ("Deep hunt: 6+ attack paths & attacker's next moves", 1),
         ("Test: Watched sites (up to 10 of your own)", 2),

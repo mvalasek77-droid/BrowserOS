@@ -3,7 +3,7 @@ import Foundation
 /// Plans:
 /// - **Free**: every attack scan, the message checker and Apple Intelligence investigations.
 /// - **Ultra** (monthly): deeper tests (all banking sites every scan, the DNS deep dive, the
-///   password breach check) and Claude, Gemini, Grok or Apex AI investigators.
+///   password breach check) and Claude, ChatGPT, Gemini, Grok or Apex AI investigators.
 /// - **Max** (monthly): everything in Ultra plus watched sites, the full audit and Claude
 ///   Fable in a maximum-rigor investigation mode.
 /// AI usage on the cloud tiers is billed by the provider to the customer's own account.

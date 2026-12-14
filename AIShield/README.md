@@ -122,7 +122,7 @@ Max runs Claude Fable with a dedicated profile (`AnthropicEngine.Profile.maxRigo
 |---|---|---|---|
 | All scans, scan summaries, monitoring, alerts, message & link checker | ✓ | ✓ | ✓ |
 | AI investigations with Apple Intelligence (on-device) | ✓ | ✓ | ✓ |
-| Claude, Gemini, Grok or Apex AI investigators | | ✓ | ✓ |
+| Claude, ChatGPT, Gemini, Grok or Apex AI investigators | | ✓ | ✓ |
 | Live web search during investigations (Claude) | | ✓ | ✓ |
 | Claude Fable max-rigor investigations, spending cap, auto-investigate attacks | | | ✓ |
 

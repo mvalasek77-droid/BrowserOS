@@ -211,12 +211,13 @@ enum Guide {
             ]),
         GuideChapter(
             id: "setup", title: "Setting Up Ultra", symbol: "key.fill", tint: .yellow,
-            summary: "Connect Claude, Gemini, Grok or Apex AI in about five minutes.", minutes: 5,
+            summary: "Connect Claude, ChatGPT, Gemini, Grok or Apex AI in about five minutes.", minutes: 5,
             blocks: [
                 .heading("1. Subscribe"),
                 .text("Open **Settings > AI Investigator**, tap any provider marked **ULTRA**, and start your free trial."),
                 .heading("2. Get an API key from your chosen provider"),
                 .term("Claude (Anthropic): recommended", "Go to console.anthropic.com and sign up (separate from a Claude.ai subscription). Under **Billing**, add a payment method and buy prepaid credits (from $5). Under **Settings > Limits**, set a monthly spend limit. Then open **API Keys**, tap **Create Key** and copy it; it starts with \"sk-ant-\" and is shown only once. **Fees:** $4 per million input tokens and $20 per million output tokens for Claude Opus 5.5, plus $0.01 per web search; about $0.10–$1 per investigation. Claude can also search the web during investigations."),
+                .term("ChatGPT (OpenAI)", "Go to platform.openai.com and sign up (separate from a ChatGPT subscription). Under **Settings > Billing**, add a payment method and buy credits; under **Settings > Limits**, set a monthly budget. Then open **API keys**, tap **Create new secret key** and copy it; it starts with \"sk-\" and is shown only once. **Fees:** OpenAI charges per token at the rates on its pricing page; an investigation usually costs cents to about a dollar."),
                 .term("Gemini (Google)", "Go to aistudio.google.com, sign in with your Google account, tap **Get API key**, then **Create API key**. Copy it. **Fees:** Google charges per token at the rates on its pricing page and offers limited free usage; to go beyond it, turn on billing in Google Cloud and set a budget alert. An investigation usually costs cents to about a dollar."),
                 .term("Grok (xAI)", "Go to console.x.ai, sign up, add credits under Billing (and set a spending limit), then open **API Keys** and create one. Copy it. **Fees:** xAI charges per token at the rates on its pricing page; an investigation usually costs cents to about a dollar."),
                 .term("Apex AI", "From your Apex AI account, copy three things: the **API base URL** (starting with https://), the **model name**, and your **API key**. **Fees:** your provider's own rates."),

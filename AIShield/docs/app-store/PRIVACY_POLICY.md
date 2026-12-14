@@ -13,7 +13,7 @@ These are stored only on your device and are deleted when you delete the app:
 - **Scan results and history:** findings, scores and dates.
 - **Remembered networks for DNS watch:** for up to 30 networks, the DNS servers your iPhone was given, the company that handled your lookups, and how those lookups behaved. These let AI Threat Scan notice when a network's DNS changes. You can clear them in Settings → DNS Deep Dive → Forget remembered networks.
 - **Your settings:** your answers (for example, whether a VPN is yours), the sites you chose to watch, your plan and the date you accepted the terms.
-- **AI provider keys:** if you add an API key for Claude, Gemini, Grok or another provider, it's kept in the iOS Keychain on your iPhone. It is sent only to that provider, to make requests you ask for.
+- **AI provider keys:** if you add an API key for Claude, ChatGPT, Gemini, Grok or another provider, it's kept in the iOS Keychain on your iPhone. It is sent only to that provider, to make requests you ask for.
 
 AI Threat Scan does not read your contacts, photos, location, messages, call history or other apps' data. It sees a message only when you paste or share it into the app.
 
@@ -32,7 +32,7 @@ To check your network, AI Threat Scan has to talk to services on the internet. N
 ## 3. AI investigations
 
 - **Apple Intelligence (default)** runs on your iPhone. Nothing is sent anywhere.
-- **Cloud AI (Claude, Gemini, Grok or a provider you configure)** is used only if you add your own API key and agree to the on-screen notice for that provider. When you then start an investigation, the app sends that provider the message you asked about or a summary of your scan results, plus the results of checks the AI asks for.
+- **Cloud AI (Claude, ChatGPT, Gemini, Grok or a provider you configure)** is used only if you add your own API key and agree to the on-screen notice for that provider. When you then start an investigation, the app sends that provider the message you asked about or a summary of your scan results, plus the results of checks the AI asks for.
 
   That request goes **directly from your iPhone to the provider, under your own account.** It is governed by your agreement with that provider and their privacy policy. The provider bills you directly. We never see these requests or their answers.
 

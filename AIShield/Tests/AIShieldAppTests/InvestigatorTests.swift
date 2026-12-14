@@ -67,6 +67,20 @@ final class GuideTests: XCTestCase {
         XCTAssertTrue(a.links.contains { $0.isSuspicious })
     }
 
+    /// OpenAI is a full provider: Ultra, its own endpoint and key page, setup steps, fees.
+    func testOpenAIProviderIsComplete() {
+        let p = AIProviderKind.openai
+        XCTAssertEqual(p.requiredTier, .ultra)
+        XCTAssertEqual(p.companyName, "OpenAI")
+        XCTAssertEqual(p.defaultBaseURL, "https://api.openai.com/v1")
+        XCTAssertFalse(p.requiresBaseURL, "the endpoint is built in, unlike Apex AI")
+        XCTAssertFalse(p.defaultModel.isEmpty)
+        XCTAssertNotNil(p.keyHelpURL)
+        XCTAssertNotNil(p.pricingURL)
+        XCTAssertFalse(p.keySteps.isEmpty)
+        XCTAssertTrue(p.feeSummary.contains("OpenAI"))
+    }
+
     func testGuideExplainsPricing() {
         let plans = Guide.chapters.first { $0.id == "plans" }
         XCTAssertNotNil(plans)

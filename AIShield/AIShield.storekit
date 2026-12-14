@@ -52,7 +52,7 @@
           },
           "localizations": [
             {
-              "description": "Cloud AI investigators: Claude, Gemini, Grok and Apex AI.",
+              "description": "Cloud AI investigators: Claude, ChatGPT, Gemini, Grok and Apex AI.",
               "displayName": "Ultra",
               "locale": "en_US"
             }

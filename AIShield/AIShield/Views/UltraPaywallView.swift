@@ -77,7 +77,7 @@ struct CostDisclosure: View {
         VStack(alignment: .leading, spacing: 10) {
             Label("What you'll pay", systemImage: "dollarsign.circle").font(.subheadline.weight(.semibold))
             Text("**Subscription:** the monthly price shown below, billed by Apple. Cancel anytime in Settings.")
-            Text("**Ultra AI usage:** your Claude, Gemini, Grok or Apex AI account bills each investigation directly. With Claude Opus 5.5 ($4 / $20 per million input / output tokens) that's typically about $0.10–$1. Scans and the new Ultra tests don't use AI and cost nothing extra.")
+            Text("**Ultra AI usage:** your Claude, ChatGPT, Gemini, Grok or Apex AI account bills each investigation directly. With Claude Opus 5.5 ($4 / $20 per million input / output tokens) that's typically about $0.10–$1. Scans and the new Ultra tests don't use AI and cost nothing extra.")
             Text("**Getting a key:** after subscribing, open Settings > AI Investigator and pick a provider. Step-by-step instructions, prices and a link to create your key are on that screen. It takes about 5 minutes.")
             Text("**Max AI usage:** Max uses Claude Fable from your Anthropic account. Fable costs $8 per million input tokens, $40 per million output tokens and about $0.01 per web search. Because Max checks everything, a typical investigation costs **$0.50–$4**, sometimes more for complex cases. You set a per-investigation spending cap (default $5), see a live cost estimate while it runs, and can stop anytime.")
             Text("Set a monthly spending limit in your provider's console too, so you're always in control. \(AIProviderKind.tokenExplainer)")
@@ -108,7 +108,7 @@ struct PlanComparison: View {
         ]
         rows += TierTests.added(by: .ultra).map { Row(feature: "Test: \($0.name)", tier: .ultra) }
         rows += [
-            Row(feature: "Claude, Gemini, Grok or Apex AI investigators", tier: .ultra),
+            Row(feature: "Claude, ChatGPT, Gemini, Grok or Apex AI investigators", tier: .ultra),
             Row(feature: "Live web search for known scams (Claude)", tier: .ultra),
             Row(feature: "Deep hunt: 6+ attack paths & attacker's next moves", tier: .ultra),
         ]
