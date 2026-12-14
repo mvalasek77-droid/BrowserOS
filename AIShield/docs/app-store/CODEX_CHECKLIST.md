@@ -40,8 +40,8 @@ Work top to bottom and tick each box. Report each section's result before starti
 
 ## 2. Build 4: regression and upload
 
-- [ ] **[Codex]** Pull the branch (f03b8c8 or later) and run `xcodegen generate`.
-- [ ] **[Codex]** Bump `CURRENT_PROJECT_VERSION` to **4**, then commit and push.
+- [x] **[Codex]** Pull the branch (f03b8c8 or later) and run `xcodegen generate`.
+- [x] **[Codex]** Bump `CURRENT_PROJECT_VERSION` to **4**, then commit and push.
 - [ ] **[Codex]** Uninstall the app, then run AIShieldTests and AIShieldUITests on the iPhone (Debug). Expect **139 unit, 6 UI, 0 failures**. Fewer tests means one silently stopped running. Report it.
 - [ ] **[Codex]** Switch the scheme's Run configuration to **Release**, install on the phone, and have the user scan:
   - 3 times on home Wi-Fi with the VPN off
