@@ -59,6 +59,8 @@ struct UltraPaywallView: View {
         .subscriptionStoreControlStyle(.prominentPicker)
         .subscriptionStoreButtonLabel(.multiline)
         .storeButton(.visible, for: .restorePurchases)
+        // Our Close button (above) is the one way out; StoreKit's own X would be a second.
+        .storeButton(.hidden, for: .cancellation)
         .subscriptionStorePolicyDestination(url: AppLinks.terms, for: .termsOfService)
         .subscriptionStorePolicyDestination(url: AppLinks.privacy, for: .privacyPolicy)
         .onInAppPurchaseCompletion { _, result in
