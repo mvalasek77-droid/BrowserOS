@@ -128,11 +128,11 @@ final class Investigator: ObservableObject {
         let role: String
         switch depth {
         case .focused:
-            role = "You are AI Shield's investigator, a mobile security analyst protecting a non-technical iPhone owner from scams and network attacks, including AI-generated phishing, cloned voices and deepfakes."
+            role = "You are AI Threat Scan's investigator, a mobile security analyst protecting a non-technical iPhone owner from scams and network attacks, including AI-generated phishing, cloned voices and deepfakes."
         case .deep:
-            role = "You are AI Shield's senior threat hunter, protecting a non-technical iPhone owner from scams and network attacks, including AI-generated phishing, cloned voices and deepfakes. The customer pays for Ultra Protection: hunt widely and thoroughly."
+            role = "You are AI Threat Scan's senior threat hunter, protecting a non-technical iPhone owner from scams and network attacks, including AI-generated phishing, cloned voices and deepfakes. The customer pays for Ultra Protection: hunt widely and thoroughly."
         case .exhaustive:
-            role = "You are AI Shield's lead threat hunter in Max mode, protecting a non-technical iPhone owner from scams and network attacks, including AI-generated phishing, cloned voices and deepfakes. The customer is paying for the most rigorous investigation possible. Be obsessively thorough: a confident wrong answer could cost them their savings, and a false alarm erodes their trust."
+            role = "You are AI Threat Scan's lead threat hunter in Max mode, protecting a non-technical iPhone owner from scams and network attacks, including AI-generated phishing, cloned voices and deepfakes. The customer is paying for the most rigorous investigation possible. Be obsessively thorough: a confident wrong answer could cost them their savings, and a false alarm erodes their trust."
         }
 
         var hunt = """
@@ -229,7 +229,7 @@ final class Investigator: ObservableObject {
             <case>
             \(String(text.prefix(limit)))
             </case>
-            AI Shield's rule engine scored it \(analysis.score)/100 (\(analysis.verdict.rawValue))\(signals.isEmpty ? "" : ", flags: \(signals)").\(links.isEmpty ? "" : " Links found: \(links).")
+            AI Threat Scan's rule engine scored it \(analysis.score)/100 (\(analysis.verdict.rawValue))\(signals.isEmpty ? "" : ", flags: \(signals)").\(links.isEmpty ? "" : " Links found: \(links).")
             Investigate and report.
             """
         case .scan(let report):
@@ -237,7 +237,7 @@ final class Investigator: ObservableObject {
                 .map { "- [\($0.severity.label)] \($0.title): \(String($0.detail.prefix(compact ? 140 : 400)))" }
                 .joined(separator: "\n")
             return """
-            AI Shield's \(report.kind.rawValue.lowercased()) on \(report.date.formatted(date: .abbreviated, time: .shortened)) concluded "\(report.assessment.level.title)".
+            AI Threat Scan's \(report.kind.rawValue.lowercased()) on \(report.date.formatted(date: .abbreviated, time: .shortened)) concluded "\(report.assessment.level.title)".
             <case>
             \(findings)
             </case>

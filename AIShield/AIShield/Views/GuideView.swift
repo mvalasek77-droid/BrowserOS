@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "How AI Shield Works": chapter list with reading progress.
+/// "How AI Threat Scan Works": chapter list with reading progress.
 struct GuideView: View {
     @AppStorage("guide.readChapters") private var readRaw = ""
     private var read: Set<String> { Set(readRaw.split(separator: ",").map(String.init)) }
@@ -22,7 +22,7 @@ struct GuideView: View {
                 .padding(.bottom, 24)
             }
         }
-        .navigationTitle("How AI Shield Works")
+        .navigationTitle("How AI Threat Scan Works")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: GuideChapter.self) { ChapterView(chapter: $0) }
     }

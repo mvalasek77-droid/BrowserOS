@@ -14,7 +14,7 @@ extension AIProviderKind {
                 "Open console.anthropic.com and create an account. This is separate from a Claude.ai subscription.",
                 "Go to **Billing**, add a payment method and buy credits. Anthropic bills prepaid credits, starting at $5.",
                 "Go to **Settings > Limits** and set a monthly spend limit, for example $20.",
-                "Go to **API Keys**, tap **Create Key**, name it \"AI Shield\" and copy it. It's shown only once.",
+                "Go to **API Keys**, tap **Create Key**, name it \"AI Threat Scan\" and copy it. It's shown only once.",
                 "Paste it here, then tap **Test Key**.",
             ]
         case .gemini:
@@ -28,7 +28,7 @@ extension AIProviderKind {
             return [
                 "Open console.x.ai and create an account.",
                 "Go to **Billing** and add credits. Set a spending limit there too.",
-                "Go to **API Keys**, create a key named \"AI Shield\" and copy it.",
+                "Go to **API Keys**, create a key named \"AI Threat Scan\" and copy it.",
                 "Paste it here, then tap **Test Key**.",
             ]
         case .apex:
@@ -49,7 +49,7 @@ extension AIProviderKind {
         case .anthropic:
             return "Claude Opus 5.5: $4 per million input tokens, $20 per million output tokens, $0.01 per web search. An Ultra investigation typically costs about $0.10–$1, depending on how much the AI has to check."
         case .fable:
-            return "Claude Fable 5.2: $8 per million input tokens, $40 per million output tokens, $0.01 per web search. A Max investigation typically costs $0.50–$4, capped by the spending limit you set in AI Shield (default $5)."
+            return "Claude Fable 5.2: $8 per million input tokens, $40 per million output tokens, $0.01 per web search. A Max investigation typically costs $0.50–$4, capped by the spending limit you set in AI Threat Scan (default $5)."
         case .gemini:
             return "Google charges per token at the rates on its pricing page, and offers limited free usage. An investigation usually costs cents to about a dollar."
         case .grok:

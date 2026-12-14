@@ -4,7 +4,7 @@ Paste the "Notes" section into App Store Connect → App Review Information → 
 
 ## Notes (paste this)
 
-AI Shield checks the iPhone and its current network for attacks (forged HTTPS certificates, DNS tampering, captive portals and rogue VPN or configuration profiles) and checks pasted messages for scams. It needs no account or sign-in.
+AI Threat Scan checks the iPhone and its current network for attacks (forged HTTPS certificates, DNS tampering, captive portals and rogue VPN or configuration profiles) and checks pasted messages for scams. It needs no account or sign-in.
 
 How to try it:
 1. On first launch, read the tutorial and accept the terms and limitations.

@@ -50,7 +50,7 @@ enum TierTests {
                  why: "A network rewriting pages to add fake sign-in forms or malicious code.",
                  when: "Every scan"),
         TierTest(name: "Device compromise", symbol: "iphone.gen3.radiowaves.left.and.right", tier: .free,
-                 what: "Looks for jailbreaks, a broken sandbox, injected hacking libraries, SSH and Frida servers, and a tampered copy of AI Shield.",
+                 what: "Looks for jailbreaks, a broken sandbox, injected hacking libraries, SSH and Frida servers, and a tampered copy of AI Threat Scan.",
                  why: "Someone tampering with the phone itself to run surveillance tools.",
                  when: "Every full scan"),
         TierTest(name: "Device protection", symbol: "lock.iphone", tier: .free,

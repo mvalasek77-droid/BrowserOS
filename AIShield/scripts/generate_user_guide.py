@@ -51,8 +51,8 @@ def main() -> None:
     src = SRC.read_text()
     body = src[src.index("static let chapters"):]
     chunks = body.split("GuideChapter(")[1:]
-    out = ["# AI Shield User Guide", "",
-           "_The same guide is in the app under **Settings › How AI Shield Works**._", ""]
+    out = ["# AI Threat Scan User Guide", "",
+           "_The same guide is in the app under **Settings › How AI Threat Scan Works**._", ""]
     for n, chunk in enumerate(chunks, 1):
         title = re.search(r'title:\s*' + STR, chunk).group(1)
         summary = re.search(r'summary:\s*' + STR, chunk).group(1)

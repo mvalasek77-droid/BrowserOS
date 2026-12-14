@@ -47,7 +47,7 @@ enum AppSettings {
 /// same DNS behavior has no innocent explanation and is reported normally.
 ///
 /// Answers expire (`VPNAnswerFreshness.maxAge`): a stale answer stops excusing findings, so
-/// the next scan reports them and AI Shield asks again. The user can also reset the answer
+/// the next scan reports them and AI Threat Scan asks again. The user can also reset the answer
 /// from Settings at any time.
 enum VPNTrust {
     /// The raw answer, fresh or not. Settings shows this; scans must use `stored`.

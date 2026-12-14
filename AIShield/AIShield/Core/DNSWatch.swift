@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a network's DNS looked like the last time AI Shield checked it. Stored per network so
+/// What a network's DNS looked like the last time AI Threat Scan checked it. Stored per network so
 /// a later change (a router whose settings were altered, a rogue device starting to answer
 /// lookups) can be spotted even when every individual answer still looks plausible.
 struct DNSProfile: Codable, Hashable, Sendable {
@@ -67,7 +67,7 @@ enum DNSWatch {
         guard let previous else {
             return [Finding(id: findingID, category: .network,
                             title: "Learning this network's DNS",
-                            detail: "First DNS check on this network\(current.egressOwner.map { ". Lookups are handled by \($0)" } ?? ""). AI Shield will warn you if that changes.",
+                            detail: "First DNS check on this network\(current.egressOwner.map { ". Lookups are handled by \($0)" } ?? ""). AI Threat Scan will warn you if that changes.",
                             severity: .info)]
         }
 
@@ -111,7 +111,7 @@ enum DNSWatch {
         if !worse.isEmpty {
             return [Finding(id: findingID + ".changed", category: .network,
                             title: "This network's DNS changed",
-                            detail: (worse + better).joined(separator: " ") + " (Compared with what AI Shield has seen on this network since \(since).)",
+                            detail: (worse + better).joined(separator: " ") + " (Compared with what AI Threat Scan has seen on this network since \(since).)",
                             severity: .warning,
                             recommendation: "If you changed your router's DNS, switched provider or installed a DNS app, open this warning and tap \"I made this change\". If you or your provider didn't change anything, treat this network with suspicion: avoid logging in on it, and if it's your router, restart it, change its admin password and update its software. Open the DNS deep dive for details.",
                             aiContext: "Changing a router's DNS settings is a common first step in automated phishing campaigns: every device on the network is then quietly sent to look-alike sites.")]
@@ -123,7 +123,7 @@ enum DNSWatch {
         }
         return [Finding(id: findingID, category: .network,
                         title: "DNS unchanged on this network",
-                        detail: "Same as AI Shield has seen here since \(since)\(current.egressOwner.map { ", handled by \($0)" } ?? "").",
+                        detail: "Same as AI Threat Scan has seen here since \(since)\(current.egressOwner.map { ", handled by \($0)" } ?? "").",
                         severity: .pass)]
     }
 

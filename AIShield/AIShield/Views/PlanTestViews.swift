@@ -28,7 +28,7 @@ struct PasswordBreachView: View {
     private var checker: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Find out whether a password has leaked in a data breach.")
-            Text("Your password never leaves this iPhone. AI Shield turns it into a one-way fingerprint and sends only the first 5 of its 40 characters to Have I Been Pwned, which replies with every leaked fingerprint starting that way. The match happens here. Nothing is saved.")
+            Text("Your password never leaves this iPhone. AI Threat Scan turns it into a one-way fingerprint and sends only the first 5 of its 40 characters to Have I Been Pwned, which replies with every leaked fingerprint starting that way. The match happens here. Nothing is saved.")
                 .font(.footnote).foregroundStyle(.secondary)
             SecureField("Password to check", text: $password)
                 .textContentType(.password)
@@ -178,7 +178,7 @@ struct FullAuditView: View {
             ForEach(TierTests.included(in: .max).filter { $0.name != TierTests.fullAudit && $0.name != "Scam message checker" && $0.name != TierTests.passwordCheck }) { test in
                 Label(test.name, systemImage: test.symbol).font(.subheadline)
             }
-            Text("Takes about 30 seconds. Anything serious is re-tested automatically before it's reported. iOS may ask to let AI Shield connect to your local network so it can ask your router which DNS software it runs; saying no is fine.")
+            Text("Takes about 30 seconds. Anything serious is re-tested automatically before it's reported. iOS may ask to let AI Threat Scan connect to your local network so it can ask your router which DNS software it runs; saying no is fine.")
                 .font(.footnote).foregroundStyle(.secondary)
             if engine.isScanning {
                 VStack(alignment: .leading, spacing: 6) {

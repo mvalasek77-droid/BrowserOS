@@ -13,7 +13,7 @@ enum VPNAnswer: String, Codable, CaseIterable, Sendable {
 ///
 /// A VPN the user vouched for months ago must not excuse today's DNS warnings: people install
 /// and remove VPNs, and a profile they trusted in June can be gone (or swapped) by August. The
-/// answer therefore expires, the next scan reports those findings again, and AI Shield asks the
+/// answer therefore expires, the next scan reports those findings again, and AI Threat Scan asks the
 /// question once more. Everything the user can't explain away (forged certificates, rewritten
 /// canaries, public sites pointing at private addresses) is reported regardless of freshness.
 enum VPNAnswerFreshness {
@@ -63,7 +63,7 @@ enum VPNAnswerFreshness {
 /// around DNS: ExpressVPN, NordVPN, Mullvad, Proton and others send every DNS lookup to
 /// their own servers (even lookups addressed to 1.1.1.1) to prevent leaks, and many block
 /// ad or tracker domains. A VPN the user didn't install is itself a classic attack, so
-/// AI Shield asks rather than assuming either way.
+/// AI Threat Scan asks rather than assuming either way.
 enum VPNContext {
     static let tunnelID = "network.vpn"
 
@@ -91,14 +91,14 @@ enum VPNContext {
     /// a VPN-explainable finding appears. It's how BR-001 was confirmed on a real phone.
     static let selfTestSteps: [String] = [
         "Check the VPN is yours: open Settings > General > VPN & Device Management. The VPN listed should be one you installed (for example ExpressVPN), with no profile you don't recognize.",
-        "Turn your VPN off and scan again on the same network. If the warning goes away, your VPN caused it: turn it back on and tell AI Shield it's yours. If the warning stays with the VPN off, this network is intercepting your DNS, so don't log in to anything on it.",
+        "Turn your VPN off and scan again on the same network. If the warning goes away, your VPN caused it: turn it back on and tell AI Threat Scan it's yours. If the warning stays with the VPN off, this network is intercepting your DNS, so don't log in to anything on it.",
     ]
 
     static var selfTestText: String {
         selfTestSteps.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")
     }
 
-    static let expectedNote = " You told AI Shield you're using your own VPN. VPNs route DNS through their own servers (to stop leaks) and often block tracking sites, which is what this check saw."
+    static let expectedNote = " You told AI Threat Scan you're using your own VPN. VPNs route DNS through their own servers (to stop leaks) and often block tracking sites, which is what this check saw."
 
     static func apply(_ answer: VPNAnswer, to findings: [Finding]) -> [Finding] {
         // An answer about "your VPN" only explains anything while a VPN is actually on.

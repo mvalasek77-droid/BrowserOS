@@ -263,7 +263,7 @@ struct ProviderSetupView: View {
                             Text(.init(step)).font(.subheadline)
                         }
                     }
-                    Text("Never paste your key into chats, emails or other apps. AI Shield keeps it in the iPhone's Keychain and sends it only to \(provider.companyName).")
+                    Text("Never paste your key into chats, emails or other apps. AI Threat Scan keeps it in the iPhone's Keychain and sends it only to \(provider.companyName).")
                         .font(.caption).foregroundStyle(.secondary)
                 } header: {
                     Text("How to get your key")
@@ -278,7 +278,7 @@ struct ProviderSetupView: View {
                 } header: {
                     Text("What it costs")
                 } footer: {
-                    Text("The AI Shield subscription doesn't include AI usage: \(provider.companyName) bills it to your account. Set a spending limit in their console so you're always in control.")
+                    Text("The AI Threat Scan subscription doesn't include AI usage: \(provider.companyName) bills it to your account. Set a spending limit in their console so you're always in control.")
                 }
 
                 Section {

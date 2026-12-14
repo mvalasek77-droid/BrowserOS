@@ -52,7 +52,7 @@ struct SettingsView: View {
                     NavigationLink {
                         GuideView()
                     } label: {
-                        Label("How AI Shield Works", systemImage: "book.pages")
+                        Label("How AI Threat Scan Works", systemImage: "book.pages")
                     }
 
                     if subscriptions.isUltra {
@@ -74,7 +74,7 @@ struct SettingsView: View {
                         Button {
                             showingUltra = true
                         } label: {
-                            Label("Get AI Shield Ultra or Max", systemImage: "sparkles")
+                            Label("Get Ultra or Max", systemImage: "sparkles")
                         }
                         Button("Restore Purchases") { Task { await subscriptions.restore() } }
                     }
@@ -149,7 +149,7 @@ struct SettingsView: View {
                     Text("iOS decides how often background checks run, usually every few hours.")
                 }
 
-                Section("What AI Shield checks") {
+                Section("What AI Threat Scan checks") {
                     explainer("HTTPS interception", "lock.trianglebadge.exclamationmark",
                               "Checks certificates for Google, Apple, Microsoft, GitHub and six randomly chosen banking, email and payment sites: real authority, public transparency logs, legitimate lifetime, and no single authority signing everyone.")
                     explainer("Connection relay", "arrow.left.arrow.right.circle",
@@ -171,7 +171,7 @@ struct SettingsView: View {
                 }
 
                 Section("Limits") {
-                    Text("iOS doesn't let apps inspect other apps, read call audio, list installed profiles or capture traffic. AI Shield detects the observable traces an attack leaves on the network and device; a clean result is reassurance, not a guarantee. Nothing you scan is sent anywhere unless you turn on a cloud AI provider, and then only the cases you investigate. AI verdicts can be wrong.")
+                    Text("iOS doesn't let apps inspect other apps, read call audio, list installed profiles or capture traffic. AI Threat Scan detects the observable traces an attack leaves on the network and device; a clean result is reassurance, not a guarantee. Nothing you scan is sent anywhere unless you turn on a cloud AI provider, and then only the cases you investigate. AI verdicts can be wrong.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     NavigationLink { TermsSettingsView() } label: {

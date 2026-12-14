@@ -53,7 +53,7 @@ enum ScanSummaryBuilder {
               attackerMove: "Answer your website lookups with their own servers, so a typed bank address opens their copy.",
               idPrefixes: ["network.dns"]),
         Check(name: "DNS watch",
-              lookedFor: "Whether this network's DNS has changed since AI Shield last saw it: who handles your lookups, whether something new answers in place of public DNS services, and whether protections were switched off.",
+              lookedFor: "Whether this network's DNS has changed since AI Threat Scan last saw it: who handles your lookups, whether something new answers in place of public DNS services, and whether protections were switched off.",
               attackerMove: "Quietly change a router's DNS settings so every device on the network is sent to their servers.",
               idPrefixes: ["network.watch.dns"]),
         Check(name: "Watched sites",
@@ -128,7 +128,7 @@ enum ScanSummaryBuilder {
             innocent.append("Hotel, airport and café Wi-Fi often rewrite pages until you complete their sign-in page.")
         }
         if findings.contains(where: { $0.id == "device.debugger" }) {
-            innocent.append("A debugger is expected if you're running AI Shield from Xcode.")
+            innocent.append("A debugger is expected if you're running AI Threat Scan from Xcode.")
         }
 
         if !critical.isEmpty {

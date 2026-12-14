@@ -104,7 +104,7 @@ private struct InspectLinkTool: Tool {
 private struct SecurityScanTool: Tool {
     let toolbox: InvestigatorToolbox
     let name = "run_security_scan"
-    let description = "Run AI Shield's network or device detectors now and return any problems."
+    let description = "Run AI Threat Scan's network or device detectors now and return any problems."
 
     @Generable
     enum Scope {

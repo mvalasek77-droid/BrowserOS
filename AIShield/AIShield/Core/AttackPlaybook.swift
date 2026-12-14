@@ -60,7 +60,7 @@ struct AttackTechnique: Hashable, Identifiable, Sendable {
     let goal: String
     /// The attacker's moves, in order.
     let moves: [String]
-    /// What those moves leave behind that AI Shield can observe.
+    /// What those moves leave behind that AI Threat Scan can observe.
     let traces: [String]
     /// How to hunt for those traces with the investigator's tools.
     let hunt: [String]

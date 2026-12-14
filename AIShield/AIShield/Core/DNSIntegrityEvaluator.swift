@@ -155,7 +155,7 @@ enum DNSIntegrityEvaluator {
         var g = f
         g.severity = .info
         g.title = "This network answers DNS itself"
-        g.detail = "Lookups AI Shield sent to Cloudflare (1.1.1.1) were answered by a different server\(reply.isEmpty ? "" : " \(reply)"). Your Wi-Fi router, internet provider or VPN is handling DNS on its own, which many do on purpose (parental controls, ad blocking, or the provider's own DNS service). Every answer AI Shield checked was correct, so there's no sign it's being misused."
+        g.detail = "Lookups AI Threat Scan sent to Cloudflare (1.1.1.1) were answered by a different server\(reply.isEmpty ? "" : " \(reply)"). Your Wi-Fi router, internet provider or VPN is handling DNS on its own, which many do on purpose (parental controls, ad blocking, or the provider's own DNS service). Every answer AI Threat Scan checked was correct, so there's no sign it's being misused."
         g.recommendation = "Nothing urgent. On your home Wi-Fi, this is usually a router or provider setting (look for DNS, parental controls or security filtering in the router's app). On public Wi-Fi, prefer cellular data for banking. If you use a VPN, turning it off and scanning again shows whether it's the cause."
         g.aiContext = "A resolver that answers honestly today could lie tomorrow; HTTPS certificate checks are what stop a lying resolver from impersonating real sites."
         return g

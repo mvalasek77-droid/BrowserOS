@@ -1,11 +1,11 @@
-# AI Shield User Guide
+# AI Threat Scan User Guide
 
-_The same guide is in the app under **Settings › How AI Shield Works**._
+_The same guide is in the app under **Settings › How AI Threat Scan Works**._
 
-## 1. Welcome to AI Shield
+## 1. Welcome to AI Threat Scan
 *What the app protects you from, and what it can't do. (2 min)*
 
-Criminals now use AI to write perfect phishing texts, clone the voices of people you love, and set up fake Wi-Fi networks that quietly read your traffic. AI Shield watches for the traces those attacks leave and explains them in plain language.
+Criminals now use AI to write perfect phishing texts, clone the voices of people you love, and set up fake Wi-Fi networks that quietly read your traffic. AI Threat Scan watches for the traces those attacks leave and explains them in plain language.
 
 ### Three layers of protection
 
@@ -15,9 +15,9 @@ Criminals now use AI to write perfect phishing texts, clone the voices of people
 
 ### What it can't do
 
-Apple doesn't let any app read your other apps, listen to calls or see all your traffic. That protects your privacy, and it means AI Shield detects the visible signs of an attack rather than every possible one. A green result is good news, not a guarantee, so keep using common sense.
+Apple doesn't let any app read your other apps, listen to calls or see all your traffic. That protects your privacy, and it means AI Threat Scan detects the visible signs of an attack rather than every possible one. A green result is good news, not a guarantee, so keep using common sense.
 
-> 💡 **Tip:** Everything in this guide is also available any time from Settings > How AI Shield Works.
+> 💡 **Tip:** Everything in this guide is also available any time from Settings > How AI Threat Scan Works.
 
 
 ## 2. Reading Your Protection Score
@@ -47,7 +47,7 @@ Tap any finding to see what it means, exactly what to do, and why it matters for
 
 
 ## 3. Scans & Automatic Monitoring
-*When AI Shield checks, and how it alerts you. (2 min)*
+*When AI Threat Scan checks, and how it alerts you. (2 min)*
 
 ### Run a scan yourself
 
@@ -58,7 +58,7 @@ Tap any finding to see what it means, exactly what to do, and why it matters for
 ### Automatic checks
 
 - **When your network changes:** joining a new Wi-Fi, switching to cellular or toggling a VPN triggers a fresh network scan, because that's when a hostile network shows up.
-- **In the background:** iOS lets AI Shield run network checks every few hours.
+- **In the background:** iOS lets AI Threat Scan run network checks every few hours.
 - **When you open the app:** if the last scan is over six hours old, it scans again.
 
 ### Your scan summary
@@ -80,35 +80,35 @@ If a new warning or critical problem appears, you get a notification. Turn any o
 *Plain-language explanations of every detector. (6 min)*
 
 **HTTPS interception**  
-When you visit a site, it proves who it is with a certificate. Every scan, AI Shield connects to Google, Apple, Microsoft and GitHub plus six banking, email and payment sites picked at random (so an attacker can't hide by leaving only the usual test sites alone). For each certificate it checks four things: that it comes from the site's real kind of authority, that it's published in the public Certificate Transparency logs every real certificate must be in, that its lifetime is one a public authority is allowed to issue, and that unrelated companies aren't all signed by the same authority. Failing any of these means someone can read your passwords.
+When you visit a site, it proves who it is with a certificate. Every scan, AI Threat Scan connects to Google, Apple, Microsoft and GitHub plus six banking, email and payment sites picked at random (so an attacker can't hide by leaving only the usual test sites alone). For each certificate it checks four things: that it comes from the site's real kind of authority, that it's published in the public Certificate Transparency logs every real certificate must be in, that its lifetime is one a public authority is allowed to issue, and that unrelated companies aren't all signed by the same authority. Failing any of these means someone can read your passwords.
 
 **Connection relay**  
-AI Shield opens a secure test connection and compares what your iPhone negotiated with what the server says it received. If they differ, something in between is decrypting the connection and passing it on, even if it uses a certificate your phone trusts.
+AI Threat Scan opens a secure test connection and compares what your iPhone negotiated with what the server says it received. If they differ, something in between is decrypting the connection and passing it on, even if it uses a certificate your phone trusts.
 
 **DNS hijacking**  
-DNS is the internet's phone book. AI Shield looks up addresses that never change (Google's 8.8.8.8, for example), compares the network's answers with an encrypted lookup, checks that made-up names aren't answered, and sends a lookup straight to Cloudflare's resolver to see whether someone else intercepts and answers it.
+DNS is the internet's phone book. AI Threat Scan looks up addresses that never change (Google's 8.8.8.8, for example), compares the network's answers with an encrypted lookup, checks that made-up names aren't answered, and sends a lookup straight to Cloudflare's resolver to see whether someone else intercepts and answers it.
 
 **DNS Deep Dive**  
 For the full picture, open **Settings > DNS Deep Dive**, or tap **Deep dive into your DNS** on any DNS result. In about 10 seconds it shows which DNS servers your iPhone uses, who actually does the lookups (and which company owns that address), whether apps can reach Cloudflare and Google directly or your router answers in their place, whether encrypted DNS is blocked, and whether the answers are honest: fixed addresses, made-up names, signature checking (DNSSEC) and banking sites that must prove who they are. It ends with a plain verdict: honest, handled by your router or provider but honest, inventing answers, or giving false answers.
 
 **DNS watch**  
-Every scan, including the automatic ones when you change networks and in the background, AI Shield notes who handles DNS on the network you're on and compares it with last time. If your home router's DNS is quietly switched to someone else's server, a new device starts answering lookups, or protections are turned off, you get a warning, even if every answer still looks right. The warning stays until you open it and tap **I made this change**, so an attacker can't make it disappear by waiting.
+Every scan, including the automatic ones when you change networks and in the background, AI Threat Scan notes who handles DNS on the network you're on and compares it with last time. If your home router's DNS is quietly switched to someone else's server, a new device starts answering lookups, or protections are turned off, you get a warning, even if every answer still looks right. The warning stays until you open it and tap **I made this change**, so an attacker can't make it disappear by waiting.
 
 **Traffic redirection**  
 A proxy or proxy script routes all your browsing through another computer. Workplaces use them, and so do attackers who trick people into installing a profile.
 
 **Content injection**  
-AI Shield downloads two pages whose content never changes, one from Apple and one from Google. If either arrives altered, the network is editing what you see. That's usually a Wi-Fi sign-in page, but scripts added to it are a red flag.
+AI Threat Scan downloads two pages whose content never changes, one from Apple and one from Google. If either arrives altered, the network is editing what you see. That's usually a Wi-Fi sign-in page, but scripts added to it are a red flag.
 
 **Device integrity**  
-Looks for jailbreak files (including newer "rootless" jailbreaks), system folders replaced with links, a sandbox that lets apps write anywhere or start programs, jailbreak app stores, hacking tools like Frida loaded into apps, SSH or Frida servers running on the phone, and whether this copy of AI Shield has been cracked or re-signed.
+Looks for jailbreak files (including newer "rootless" jailbreaks), system folders replaced with links, a sandbox that lets apps write anywhere or start programs, jailbreak app stores, hacking tools like Frida loaded into apps, SSH or Frida servers running on the phone, and whether this copy of AI Threat Scan has been cracked or re-signed.
 
 **Device protection**  
 Checks you have a passcode, a current iOS version and whether Lockdown Mode is on, and reminds you to review installed profiles and certificates, which iOS doesn't let apps read.
 
 ### How we avoid false alarms
 
-When a network check finds something critical, AI Shield runs that check again a moment later. Only problems that show up both times stay critical. A one-off result is shown as **Possible** with a suggestion to scan again.
+When a network check finds something critical, AI Threat Scan runs that check again a moment later. Only problems that show up both times stay critical. A one-off result is shown as **Possible** with a suggestion to scan again.
 
 > ⚠️ **Important:** Work or school iPhones often show HTTPS interception and a proxy on purpose, for company security. If your device is managed, ask your IT team before worrying.
 
@@ -119,7 +119,7 @@ When a network check finds something critical, AI Shield runs that check again a
 Got a text, email or DM that feels off? Or a call where "your grandson" needed money fast? Check it before you reply, pay or tap anything.
 
 1. In the message, press and hold the text, then tap **Copy**. Don't tap any links.
-2. Open AI Shield's **Check Message** tab.
+2. Open AI Threat Scan's **Check Message** tab.
 3. Tap the **Paste** button. For a phone call, type what the caller said.
 4. Tap **Analyze**.
 5. Read the verdict (**Likely safe**, **Suspicious** or **Likely scam**), the red flags with the exact phrases that triggered them, and the link checks.
@@ -180,7 +180,7 @@ Suspicious messages are investigated automatically. You can turn that off in **S
 ## 7. Free, Ultra & Max
 *What's free forever, and what Ultra and Max add each month. (3 min)*
 
-**AI Shield is free**: every scan runs 9 attack tests, and investigations with **Apple Intelligence** run privately on your iPhone. **Ultra** adds deeper tests and the most capable AI models. **Max** adds tests aimed at your own sites, a one-tap full audit and Claude Fable investigating with obsessive rigor.
+**AI Threat Scan is free**: every scan runs 9 attack tests, and investigations with **Apple Intelligence** run privately on your iPhone. **Ultra** adds deeper tests and the most capable AI models. **Max** adds tests aimed at your own sites, a one-tap full audit and Claude Fable investigating with obsessive rigor.
 
 | Feature | Free | Ultra | Max |
 |---|:-:|:-:|:-:|
@@ -228,8 +228,8 @@ One tap runs every network and device test, the banking sweep, your watched site
 - Ultra is an auto-renewing **monthly** subscription through your Apple ID. New subscribers get a **1-week free trial**.
 - Ultra lets you connect your own account with Claude (Anthropic), Gemini (Google), Grok (xAI) or Apex AI. That company bills its AI usage directly to your account, separately from Ultra. With Claude Opus 5.5 ($4 per million input tokens, $20 per million output tokens) a typical investigation costs about $0.10–$1. A token is about ¾ of a word.
 - Cancel any time in **Settings > [your name] > Subscriptions**. You keep Ultra until the end of the period you paid for.
-- If Ultra ends, AI Shield switches back to free Apple Intelligence automatically. Your saved keys stay on your iPhone, and your provider comes back if you resubscribe.
-- **Max** is a separate, higher monthly subscription (with a 3-day free trial) that includes everything in Ultra. See **AI Shield Max** for exactly what it costs.
+- If Ultra ends, AI Threat Scan switches back to free Apple Intelligence automatically. Your saved keys stay on your iPhone, and your provider comes back if you resubscribe.
+- **Max** is a separate, higher monthly subscription (with a 3-day free trial) that includes everything in Ultra. See **Max** for exactly what it costs.
 
 > 💡 **Tip:** Apple Intelligence needs iOS 26 and a recent iPhone (iPhone 15 Pro or later). On older iPhones, Ultra is how you get AI investigations.
 
@@ -255,9 +255,9 @@ Go to console.x.ai, sign up, add credits under Billing (and set a spending limit
 **Apex AI**  
 From your Apex AI account, copy three things: the **API base URL** (starting with https://), the **model name**, and your **API key**. **Fees:** your provider's own rates.
 
-Each provider's setup screen in AI Shield repeats these steps, the fees and a link to its pricing page.
+Each provider's setup screen in AI Threat Scan repeats these steps, the fees and a link to its pricing page.
 
-### 3. Connect it in AI Shield
+### 3. Connect it in AI Threat Scan
 
 1. In **Settings > AI Investigator**, tap your provider.
 2. Paste your key into **API Key**. It's stored only in this iPhone's Keychain.
@@ -271,7 +271,7 @@ Each provider's setup screen in AI Shield repeats these steps, the fees and a li
 > ⚠️ **Important:** Never paste your API key anywhere else, and never share it in a message. Anyone with the key can spend from your provider account.
 
 
-## 9. AI Shield Max
+## 9. Max
 *The most rigorous investigator, and every cost explained. (4 min)*
 
 **Max** puts **Claude Fable**, Anthropic's most capable model, on your case and tells it to be **obsessively rigorous**. Where other investigators stop at a likely answer, Max keeps going until more checking couldn't change the verdict.
@@ -311,7 +311,7 @@ For comparison, Ultra investigations with Claude Opus 5.5 usually cost about $0.
 
 > 💡 **Tip:** The in-app estimate is calculated from the usage Anthropic reports and its published prices. Your Anthropic console shows the exact amount billed.
 
-> ⚠️ **Important:** Max investigations can take several minutes. Keep AI Shield open while it works.
+> ⚠️ **Important:** Max investigations can take several minutes. Keep AI Threat Scan open while it works.
 
 
 ## 10. Privacy & Your Data
@@ -326,7 +326,7 @@ For comparison, Ultra investigations with Claude Opus 5.5 usually cost about $0.
 
 ### Leaves your iPhone only if you choose
 
-With an Ultra provider turned on, the message you investigate, the links in it and a summary of your scan results go to that company using your key. AI Shield's developer never receives them. Every investigation is labeled **On-device** or **Ultra Protection** so you always know.
+With an Ultra provider turned on, the message you investigate, the links in it and a summary of your scan results go to that company using your key. AI Threat Scan's developer never receives them. Every investigation is labeled **On-device** or **Ultra Protection** so you always know.
 
 ### Network traffic the checks make
 
@@ -378,23 +378,23 @@ It needs iOS 26, a supported iPhone, and Apple Intelligence turned on in Setting
 **Why do I pay for Ultra and my AI provider?**  
 Ultra pays for the app features that connect to and run those AI models. The provider charges for the computing your investigations use. That way you only pay for what you use, at the provider's own rates.
 
-**Does AI Shield read my texts automatically?**  
-No. iOS doesn't allow that, and AI Shield only sees what you paste in.
+**Does AI Threat Scan read my texts automatically?**  
+No. iOS doesn't allow that, and AI Threat Scan only sees what you paste in.
 
-**AI Shield flagged DNS while my VPN was on. Am I being attacked?**  
-Probably not. VPNs such as ExpressVPN, NordVPN and Mullvad send all DNS through their own servers to stop leaks, which looks like interception from inside your iPhone. To be sure: 1) check Settings > General > VPN & Device Management lists only a VPN you installed, then 2) turn the VPN off and scan again on the same network. If the warning goes away, your VPN caused it: turn it back on and answer **Yes, it's mine** when AI Shield asks. If it stays with the VPN off, your router or internet provider is answering DNS itself. Run **Settings > DNS Deep Dive** to see who it is and whether the answers are honest. Many routers do this harmlessly; only false answers are dangerous.
+**AI Threat Scan flagged DNS while my VPN was on. Am I being attacked?**  
+Probably not. VPNs such as ExpressVPN, NordVPN and Mullvad send all DNS through their own servers to stop leaks, which looks like interception from inside your iPhone. To be sure: 1) check Settings > General > VPN & Device Management lists only a VPN you installed, then 2) turn the VPN off and scan again on the same network. If the warning goes away, your VPN caused it: turn it back on and answer **Yes, it's mine** when AI Threat Scan asks. If it stays with the VPN off, your router or internet provider is answering DNS itself. Run **Settings > DNS Deep Dive** to see who it is and whether the answers are honest. Many routers do this harmlessly; only false answers are dangerous.
 
 **Could DNS interception be an iPhone feature?**  
 Not the interception itself. iOS never answers DNS requests on another server's behalf. Three iPhone-side things can make DNS look different, and the DNS Deep Dive names them: iCloud Private Relay and DNS profiles or apps (1.1.1.1, NextDNS, AdGuard) change who does your lookups, and a VPN or ad-blocking app that uses a VPN profile can answer requests meant for other servers. If none of those are on and requests are still answered by someone else, it's your router or internet provider. Many do this harmlessly; the deep dive checks whether the answers are honest.
 
-**Can AI Shield detect government-grade spyware like Pegasus?**  
-Honestly, no app can reliably. iOS walls every app off from the rest of the system, and the most advanced spyware hides below that wall. AI Shield catches the attacks most people actually face: hostile networks, interception, jailbreaks and scams. If you could be personally targeted, turn on **Lockdown Mode**, keep iOS updated, take Apple's threat notifications seriously, and ask a digital-security organization to run a forensic check (such as Amnesty's Mobile Verification Toolkit) from a computer.
+**Can AI Threat Scan detect government-grade spyware like Pegasus?**  
+Honestly, no app can reliably. iOS walls every app off from the rest of the system, and the most advanced spyware hides below that wall. AI Threat Scan catches the attacks most people actually face: hostile networks, interception, jailbreaks and scams. If you could be personally targeted, turn on **Lockdown Mode**, keep iOS updated, take Apple's threat notifications seriously, and ask a digital-security organization to run a forensic check (such as Amnesty's Mobile Verification Toolkit) from a computer.
 
-**Can AI Shield stop an attack?**  
+**Can AI Threat Scan stop an attack?**  
 It detects and explains attacks, and tells you exactly what to do. You stay in control: switching networks, removing profiles and so on.
 
 **How do I cancel Ultra or Max?**  
-Settings > [your name] > Subscriptions > AI Shield > Cancel Subscription.
+Settings > [your name] > Subscriptions > AI Threat Scan > Cancel Subscription.
 
 **Is Max worth it?**  
 For everyday checks, free Apple Intelligence or Ultra is plenty. Max is for when the stakes are high: a message asking for money, a possible network attack, or anything where you want the most certain answer available.

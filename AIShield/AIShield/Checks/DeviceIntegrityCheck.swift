@@ -98,10 +98,10 @@ struct DeviceIntegrityCheck: SecurityCheck {
         if let tamper = Self.appTampering() {
             findings.append(Finding(
                 id: "device.apptamper", category: .device,
-                title: "This copy of AI Shield has been modified",
+                title: "This copy of AI Threat Scan has been modified",
                 detail: tamper + " A modified security app can't be trusted to report honestly.",
                 severity: .warning,
-                recommendation: "Delete AI Shield and reinstall it from the App Store."))
+                recommendation: "Delete AI Threat Scan and reinstall it from the App Store."))
         }
         #endif
 

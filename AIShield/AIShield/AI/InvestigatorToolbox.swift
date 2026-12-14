@@ -78,7 +78,7 @@ final class InvestigatorToolbox: @unchecked Sendable {
             ]),
         ToolSpec(
             name: "run_security_scan",
-            description: "Run AI Shield's detectors now and return any problems. 'network' checks for HTTPS interception, DNS spoofing, proxies and injected content; 'device' checks for jailbreak, injected code and weak protection.",
+            description: "Run AI Threat Scan's detectors now and return any problems. 'network' checks for HTTPS interception, DNS spoofing, proxies and injected content; 'device' checks for jailbreak, injected code and weak protection.",
             parameters: [
                 "type": "object",
                 "properties": ["scope": ["type": "string", "enum": ["network", "device", "all"], "description": "What to scan"]],
@@ -94,7 +94,7 @@ final class InvestigatorToolbox: @unchecked Sendable {
             ]),
         ToolSpec(
             name: "analyze_text",
-            description: "Score a piece of text for social-engineering patterns (urgency, payment or code requests, impersonation, voice-clone scripts) using AI Shield's rule engine.",
+            description: "Score a piece of text for social-engineering patterns (urgency, payment or code requests, impersonation, voice-clone scripts) using AI Threat Scan's rule engine.",
             parameters: [
                 "type": "object",
                 "properties": ["text": ["type": "string", "description": "The text to score"]],

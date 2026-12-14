@@ -154,7 +154,7 @@ struct InvestigationCard: View {
                             .monospacedDigit()
                             .contentTransition(.numericText())
                     }
-                    Text("Max investigations can take several minutes. Keep AI Shield open.")
+                    Text("Max investigations can take several minutes. Keep AI Threat Scan open.")
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)

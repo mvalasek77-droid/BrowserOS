@@ -58,7 +58,7 @@ struct DashboardView: View {
                 .scrollIndicators(.hidden)
                 .refreshable { await userScan() }
             }
-            .navigationTitle("AI Shield")
+            .navigationTitle("AI Threat Scan")
             .navigationDestination(for: Finding.self) { FindingDetailView(finding: $0) }
             .sheet(item: $investigating) { report in
                 ScanInvestigationSheet(report: report)
@@ -160,7 +160,7 @@ struct DashboardView: View {
                         .frame(width: 44, height: 44)
                         .glassSurface(cornerRadius: 14, tint: .blue.opacity(0.2))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("New to AI Shield?").font(.subheadline.weight(.semibold))
+                        Text("New to AI Threat Scan?").font(.subheadline.weight(.semibold))
                         Text("Take the tour: scores, scam checks, the AI investigator and Ultra")
                             .font(.caption).foregroundStyle(.secondary)
                     }
@@ -446,7 +446,7 @@ struct DNSChangeConfirmation: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Did you make this change?", systemImage: "person.fill.questionmark").font(.headline)
-            Text("For example: you changed your router's DNS, your provider upgraded your router, or you turned on iCloud Private Relay or a DNS app. If so, AI Shield will treat the new setup as normal. If not, leave this warning in place: it will stay until you confirm.")
+            Text("For example: you changed your router's DNS, your provider upgraded your router, or you turned on iCloud Private Relay or a DNS app. If so, AI Threat Scan will treat the new setup as normal. If not, leave this warning in place: it will stay until you confirm.")
                 .font(.subheadline).foregroundStyle(.secondary)
             Button {
                 DNSProfileStore.acceptPendingChanges()

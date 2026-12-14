@@ -1,6 +1,6 @@
 # TestFlight plan and checklist
 
-**Goal:** get AI Shield onto TestFlight. Real StoreKit purchases (free in TestFlight) and the AI investigator can then be tested on real devices, with no USB cable or Mac in the loop. You'll also find out early whether App Store processing rejects anything.
+**Goal:** get AI Threat Scan onto TestFlight. Real StoreKit purchases (free in TestFlight) and the AI investigator can then be tested on real devices, with no USB cable or Mac in the loop. You'll also find out early whether App Store processing rejects anything.
 
 **Who does what:** **You** = App Store Connect and Apple Developer website (needs your Apple ID). **DeepSeek** = the Mac: archive and upload. **Claude** = code and docs changes in the repo.
 
@@ -14,8 +14,8 @@
 
 ## Phase 1: App Store Connect setup (you)
 
-- [ ] **Create the app.** My Apps → + → New App: iOS, name "AI Shield" (if it's taken, try "AI Shield: Scam & Network"), primary language, bundle ID `com.aishield.app`, SKU `aishield-ios`.
-- [ ] **Subscriptions.** Monetization → Subscriptions → create a group "AI Shield Plans":
+- [ ] **Create the app.** My Apps → + → New App: iOS, name "AI Threat Scan" (if it's taken, try "AI Threat Scan: Scam & Network"), primary language, bundle ID `com.aishield.app`, SKU `aishield-ios`.
+- [ ] **Subscriptions.** Monetization → Subscriptions → create a group "AI Threat Scan Plans":
   - `com.aishield.ultra.monthly`: Ultra, 1 month, $4.99, introductory offer free 1 week.
   - `com.aishield.max.monthly`: Max, 1 month, $19.99, introductory offer free 3 days.
   - Rank Max above Ultra in the group, so moving from Ultra to Max counts as an upgrade.

@@ -26,13 +26,13 @@
           "localizations": [
             {
               "description": "Claude Fable, maximum-rigor investigations, plus everything in Ultra.",
-              "displayName": "AI Shield Max",
+              "displayName": "Max",
               "locale": "en_US"
             }
           ],
           "productID": "com.aishield.max.monthly",
           "recurringSubscriptionPeriod": "P1M",
-          "referenceName": "AI Shield Max Monthly",
+          "referenceName": "AI Threat Scan Max Monthly",
           "subscriptionGroupID": "aishield_ultra_group",
           "type": "RecurringSubscription"
         },
@@ -53,13 +53,13 @@
           "localizations": [
             {
               "description": "Cloud AI investigators: Claude, Gemini, Grok and Apex AI.",
-              "displayName": "AI Shield Ultra",
+              "displayName": "Ultra",
               "locale": "en_US"
             }
           ],
           "productID": "com.aishield.ultra.monthly",
           "recurringSubscriptionPeriod": "P1M",
-          "referenceName": "AI Shield Ultra Monthly",
+          "referenceName": "AI Threat Scan Ultra Monthly",
           "subscriptionGroupID": "aishield_ultra_group",
           "type": "RecurringSubscription"
         }

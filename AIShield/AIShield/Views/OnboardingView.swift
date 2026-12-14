@@ -21,7 +21,7 @@ struct OnboardingView: View {
     private let pages: [Page] = [
         Page(symbol: "shield.lefthalf.filled", tint: .blue,
              title: "Spot attacks as they happen",
-             body: "AI Shield checks the network you're on for intercepted HTTPS, spoofed DNS and injected content, and checks your iPhone for signs of tampering."),
+             body: "AI Threat Scan checks the network you're on for intercepted HTTPS, spoofed DNS and injected content, and checks your iPhone for signs of tampering."),
         Page(symbol: "gauge.with.dots.needle.67percent", tint: .green,
              title: "Scan, then read the result",
              body: "Tap **Scan Now** on the Scan tab. Your score is green when no attack is found, orange when something deserves a look, and red for a likely attack. Tap any result to see what it means and exactly what to do."),
@@ -36,7 +36,7 @@ struct OnboardingView: View {
              body: ""),
         Page(symbol: "bell.badge.fill", tint: .orange,
              title: "Get warned automatically",
-             body: "AI Shield rescans when you join a new network and alerts you if something changes. Nothing you scan leaves your phone unless you turn on a cloud AI provider."),
+             body: "AI Threat Scan rescans when you join a new network and alerts you if something changes. Nothing you scan leaves your phone unless you turn on a cloud AI provider."),
     ]
 
     private var termsPage: Int { pages.count - 2 }
@@ -142,7 +142,7 @@ struct OnboardingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Before you start").font(.largeTitle.bold()).padding(.top, 24)
-                Text("What AI Shield can't do, so you know how far to rely on it:")
+                Text("What AI Threat Scan can't do, so you know how far to rely on it:")
                     .foregroundStyle(.secondary)
                 TermsLimitationsList()
                 TermsAcceptToggle(accepted: $acceptedTerms)
@@ -223,7 +223,7 @@ struct TermsUpdateView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         Text("Terms & Limitations").font(.largeTitle.bold()).padding(.top, 24)
-                        Text("Please review what AI Shield can't do and accept the terms to keep using it.")
+                        Text("Please review what AI Threat Scan can't do and accept the terms to keep using it.")
                             .foregroundStyle(.secondary)
                         TermsLimitationsList()
                         TermsAcceptToggle(accepted: $accepted)

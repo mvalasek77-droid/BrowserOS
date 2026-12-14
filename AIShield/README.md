@@ -1,4 +1,4 @@
-# AI Shield (iOS)
+# AI Threat Scan (iOS)
 
 An iPhone app that checks whether **your phone or the network it's on** shows signs of an attack, including the AI-assisted kind: automated man-in-the-middle kits, DNS spoofing used to serve AI-generated clone sites, malicious profiles, spyware tooling, and AI-written or voice-clone scam messages.
 
@@ -114,7 +114,7 @@ Max runs Claude Fable with a dedicated profile (`AnthropicEngine.Profile.maxRigo
 - Budgets: 30 model turns (vs 14), 48 tool calls (vs 24), 15 web searches (vs 8), 32k output tokens, effort `high`. Long HTTP timeouts (600 s per request) because a turn may think and search for minutes. The screen stays awake and a background task is requested during a run.
 - **Cost control:** `CostMeter` estimates spend from the `usage` the API returns (Fable $8/M input, $40/M output, $0.20/M cache reads, ~$0.01 per web search; prompt caching is on). The customer picks a per-investigation cap ($2/5/10/20, default $5). At 85% of the cap the engine tells the model to stop investigating and sends `tool_choice: none`, so it writes its report with what it has. The live estimate shows during the run and the total on the report.
 - Optionally (on by default for Max), a critical result from a scan the customer starts opens a Max investigation automatically. Background scans never spend money.
-- Typical cost: $0.50–$4 per investigation, disclosed on the paywall, in AI settings, on the investigation card, and in the "AI Shield Max" guide chapter.
+- Typical cost: $0.50–$4 per investigation, disclosed on the paywall, in AI settings, on the investigation card, and in the "Max" guide chapter.
 
 ### Pricing: Free, Ultra and Max
 
@@ -134,13 +134,13 @@ Max runs Claude Fable with a dedicated profile (`AnthropicEngine.Profile.maxRigo
 - If Ultra lapses, the app falls back to Apple Intelligence and restores the customer's provider on resubscribe.
 - The paywall is Apple's `SubscriptionStoreView`, with Restore Purchases, Terms and Privacy links, which App Review guideline 3.1.2 requires. **Before release, set `AppLinks.privacy` to your real privacy policy URL.**
 
-**App Store Connect setup:** create a subscription group "AI Shield", add `com.aishield.max.monthly` (level 1, 1-month, 3-day free trial) and `com.aishield.ultra.monthly` (level 2, 1-month, 1-week free trial), add their localized names and descriptions, and attach it to the first app version you submit for review.
+**App Store Connect setup:** create a subscription group "AI Threat Scan", add `com.aishield.max.monthly` (level 1, 1-month, 3-day free trial) and `com.aishield.ultra.monthly` (level 2, 1-month, 1-week free trial), add their localized names and descriptions, and attach it to the first app version you submit for review.
 
 **DEBUG testing:** run the AIShield scheme. It uses `AIShield.storekit`, so you can buy, cancel and expire Ultra in Xcode (Debug › StoreKit › Manage Transactions). `defaults write com.aishield.app debug.forceTier -int 2` forces Max (1 = Ultra, 0 = Free) in debug builds only.
 
 ### User guide & tutorial
 
-- **In the app:** Settings › How AI Shield Works, and a "New to AI Shield?" card on the dashboard. The guide has 12 short chapters with reading progress. "Try it" buttons run a scan, load a sample scam into Check Message, open AI settings, or show the Ultra plans.
+- **In the app:** Settings › How AI Threat Scan Works, and a "New to AI Threat Scan?" card on the dashboard. The guide has 12 short chapters with reading progress. "Try it" buttons run a scan, load a sample scam into Check Message, open AI settings, or show the Ultra plans.
 - **Written version:** [`USER_GUIDE.md`](USER_GUIDE.md), generated from the same chapter content (`Views/GuideContent.swift`) by `python3 scripts/generate_user_guide.py`. Host it as your App Store support URL.
 
 The scan results add up to an overall verdict: **No attack detected**, **Elevated risk**, or **Possible active attack**.
@@ -161,7 +161,7 @@ The scan results add up to an overall verdict: **No attack detected**, **Elevate
 
 ## Limits (be honest with users)
 
-iOS sandboxing means **no App Store app can** capture other apps' traffic, read call audio, list installed configuration profiles or trusted roots, or see other processes. AI Shield detects the *observable traces* an attack leaves: forged certificates, rewritten DNS, proxies, injected content, jailbreak/instrumentation artifacts. A clean result is reassurance, not a guarantee. Corporate devices with SSL inspection will (correctly) be flagged as intercepted.
+iOS sandboxing means **no App Store app can** capture other apps' traffic, read call audio, list installed configuration profiles or trusted roots, or see other processes. AI Threat Scan detects the *observable traces* an attack leaves: forged certificates, rewritten DNS, proxies, injected content, jailbreak/instrumentation artifacts. A clean result is reassurance, not a guarantee. Corporate devices with SSL inspection will (correctly) be flagged as intercepted.
 
 Out of reach for any sandboxed app: kernel-level / zero-click mercenary spyware (Pegasus-class), ARP spoofing on the local segment (iOS redacts MAC addresses), and listing profiles or roots directly. The app says so in its FAQ and points high-risk users to Lockdown Mode (whose state it reads), Apple threat notifications and offline forensics such as Amnesty's Mobile Verification Toolkit.
 
