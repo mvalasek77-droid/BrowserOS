@@ -20,25 +20,23 @@ Work top to bottom and tick each box. Report each section's result before starti
 
 ---
 
-## 1. Why the app says "Subscription Unavailable"
+## 1. Why the app said "Subscription Unavailable" — complete
 
-TestFlight builds ask the App Store sandbox for the real products. The App Store returns them only when **all** of these are true. Check each one, and stop at the first that fails.
+**2026-12-13 · TestFlight 1.0.0 (3), iPhone 17 Pro Max.** The phone was signed out of the Sandbox Apple Account, and both subscriptions had a monthly price only in the United States. After adding prices for the other 174 territories and signing in, the tester confirmed that Settings → AI Investigator → Claude showed both plans with prices. The two changes were verified together.
 
-- [ ] **[User] Paid Apps agreement is Active.** App Store Connect → Business. It must show **Active**, not "Pending" or "New", with tax and banking complete. **This is the most common cause.** If it isn't active, every product comes back empty, whatever else is set up.
-- [ ] **[User] Both subscriptions are "Ready to Submit", not "Missing Metadata".** Open each one (Monetization → Subscriptions → AI Threat Scan Plans). The yellow banner at the top names the missing field. Usual culprits:
-  - [ ] Subscription group localization (display name). Codex added en-US "AI Threat Scan Plans". Confirm it's there.
-  - [ ] Each subscription's localization: display name ("Ultra" / "Max") and description.
-  - [ ] Price set for every territory (175).
-  - [ ] Review screenshot. The mockup was uploaded and approved by the user. Confirm it shows "Complete".
-  - [ ] Review notes for the subscription (optional, but fill it in: "Unlocks deeper scans and cloud AI investigations; see App Review notes").
-  - [ ] Availability: territories selected.
-- [ ] **[Codex] Product IDs match exactly:** `com.aishield.ultra.monthly` and `com.aishield.max.monthly` in App Store Connect, in `SubscriptionManager.ProductID`, and in AIShield.storekit.
-- [ ] **[Codex] The build's bundle ID is `com.aishield.app`** and the app record in App Store Connect uses the same one.
-- [ ] **[User] The phone uses a Sandbox account.** Settings → App Store → Sandbox Account (iOS 18+; on older iOS it's under Developer). Sign in with a sandbox tester created in App Store Connect → Users and Access → Sandbox. TestFlight purchases are free.
-- [ ] **[User] After fixing anything above, wait up to an hour,** then delete and reinstall the TestFlight build. App Store Connect changes take time to reach the sandbox.
-- [ ] **[Codex] Report** which item was the cause.
-
-**Expected result:** in TestFlight, Settings → AI Investigator → tap Claude shows Ultra **$4.99** (1 week free) and Max **$19.99** (3 days free).
+- [x] **[User] Paid Apps agreement is Active.** The bank account and all three tax forms also showed Active.
+- [x] **[User] Both subscriptions show “Prepare for Submission.”** Neither page flagged missing metadata. Apple's blue notice says the first subscriptions must accompany a new app version. Attach both to the version in section 5.
+  - [x] English (U.S.) group display name is “AI Threat Scan Plans.”
+  - [x] Ultra and Max have English (U.S.) display names and descriptions.
+  - [x] Verified every saved monthly price against Apple's preview for all 175 territories. [Ultra](https://appstoreconnect.apple.com/apps/6845330231/distribution/subscriptions/6845330551/pricing) is US$4.99 / CA$6.99 with one week free. [Max](https://appstoreconnect.apple.com/apps/6845330231/distribution/subscriptions/6845330202/pricing) is US$19.99 / CA$24.99 with three days free. Both trials still cover 175 regions.
+  - [x] The approved review screenshot renders on each subscription. Neither page displayed a separate “Complete” label.
+  - [x] Both optional review notes were already populated with “AI Shield subscription.” No changes were made to the notes.
+  - [x] Availability includes all countries and regions.
+- [x] **[Codex] Product IDs match exactly.** Verified `com.aishield.ultra.monthly` and `com.aishield.max.monthly` in App Store Connect, `SubscriptionManager.ProductID`, `AIShield.storekit`, and the build 3 executable.
+- [x] **[Codex] Bundle ID matches.** Verified `com.aishield.app` in App Store Connect, the archive and the exported app.
+- [x] **[User] Sandbox Apple Account signed in** on the test iPhone.
+- [x] **[User] TestFlight paywall retested.** Both plans displayed prices. Purchase testing remains in section 3.
+- [x] **[Codex] Reported both issues and the successful retest.**
 
 ## 2. Build 4: regression and upload
 
