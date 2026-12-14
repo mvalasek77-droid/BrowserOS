@@ -60,8 +60,7 @@ final class AppStoreScreenshots: XCTestCase {
             scanNow.tap()
         }
         XCTAssertTrue(summary.waitForExistence(timeout: 90), "no summary card")
-        waitUntilHittable(summary)
-        summary.tap()
+        summary.tap() // scrolls it into view first
         sleep(2)
         snap("03-scan-summary")
     }
