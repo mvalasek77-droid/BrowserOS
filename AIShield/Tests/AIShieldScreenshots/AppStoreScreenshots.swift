@@ -23,8 +23,8 @@ final class AppStoreScreenshots: XCTestCase {
         }
     }
 
-    private func launch(plan: String) {
-        app.launchArguments = ["-UITestReset", "-UITestPlan", plan]
+    private func launch(plan: String, extra: [String] = []) {
+        app.launchArguments = ["-UITestReset", "-UITestPlan", plan] + extra
         app.launch()
         skipOnboarding()
     }
@@ -37,7 +37,9 @@ final class AppStoreScreenshots: XCTestCase {
     }
 
     func test02MessageCheck() {
-        launch(plan: "max")
+        // No automatic AI investigation: the simulator has no Apple Intelligence, so its card
+        // would sit on "Reading the case…" in the shot.
+        launch(plan: "max", extra: ["-ai.autoInvestigate", "NO"])
         app.tabBars.buttons["Check Message"].tap()
         let editor = app.textViews["Message to check"]
         XCTAssertTrue(editor.waitForExistence(timeout: 5))
@@ -65,7 +67,7 @@ final class AppStoreScreenshots: XCTestCase {
         snap("03-scan-summary")
     }
 
-    func test04DNSDeepDive() {
+    func test04DNSDeepDive() throws {
         launch(plan: "max")
         openSettings()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'DNS Deep Dive'")).firstMatch
@@ -75,8 +77,9 @@ final class AppStoreScreenshots: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         start.tap()
         app.navigationBars.firstMatch.tap() // lets the interruption monitor answer a local network prompt
-        // The button comes back when the run is over.
-        XCTAssertTrue(start.waitForExistence(timeout: 90), "the deep dive did not finish")
+        // The button comes back when the run is over. Some simulators never finish it
+        // (no local network); skip rather than fail, the other shots still count.
+        guard start.waitForExistence(timeout: 180) else { throw XCTSkip("the deep dive did not finish on this simulator") }
         sleep(1)
         snap("04-dns-deep-dive")
         app.swipeUp()
@@ -98,8 +101,7 @@ final class AppStoreScreenshots: XCTestCase {
         launch(plan: "free")
         openSettings()
         let get = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Get Ultra or Max'")).firstMatch
-        waitUntilHittable(get)
-        get.tap()
+        tapWhenReady(get, timeout: 10) // tap() scrolls it into view
         XCTAssertTrue(app.buttons["paywall.close"].waitForExistence(timeout: 10), "the paywall did not open")
         // Prices come from StoreKit. Without products the sheet says so, and the name tells.
         let plansLoaded = app.staticTexts["Ultra & Max"].waitForExistence(timeout: 10)
