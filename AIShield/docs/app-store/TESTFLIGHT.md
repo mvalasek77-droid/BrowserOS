@@ -42,6 +42,17 @@
 - [ ] TestFlight → Internal Testing → create a group, add yourself (up to 100 people from your team), and enable the build.
 - [ ] Install the **TestFlight** app on the iPhone and accept the invite. **Delete the Xcode-installed copy first:** Debug and TestFlight builds share a bundle ID, and the debug build's settings would carry over.
 
+### Sandbox tester on iPhone
+
+TestFlight automatically uses Apple's sandbox. Follow these steps to associate the transactions with this project's dedicated sandbox tester and access its testing controls. [Apple explains how TestFlight handles purchases and renewals.](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testing-subscriptions-and-in-app-purchases-in-testflight/)
+
+1. Install the beta from TestFlight using the regular Apple Account.
+2. In **Settings → your name → Media & Purchases**, sign out of that service only. Leave iCloud signed in. This can temporarily affect access to purchased content on the device.
+3. Open **Settings → Developer** with Developer Mode enabled. Scroll to **Sandbox Apple Account** and sign in on the phone with the test account.
+4. Open **AI Threat Scan → Settings → AI Investigator → Claude**. Check the plan names, prices and offer terms before testing a transaction.
+
+Signing back into Media & Purchases switches TestFlight purchases back to the regular account. After a reinstall, recheck the tester before testing Restore. [Apple's sandbox account guide](https://developer.apple.com/documentation/storekit/testing-in-app-purchases-with-sandbox) covers this process.
+
 ## Phase 4: What to test in TestFlight
 
 TestFlight purchases use the sandbox and **cost nothing**. Subscriptions renew fast (a monthly plan renews about daily, up to 6 times) so you can watch renewals and expiry.

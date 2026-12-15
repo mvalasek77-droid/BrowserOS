@@ -1,6 +1,6 @@
 # AI Threat Scan: finish testing and submit (checklist for Codex)
 
-**Branch:** `claude/intelligent-sagan-e9xt98` · **Bundle ID:** `com.aishield.app` · **Last uploaded build:** 1.0.0 (3) · **Expected tests:** 139 unit (125 Core + 14 App), 6 UI
+**Branch:** `claude/intelligent-sagan-e9xt98` · **Bundle ID:** `com.aishield.app` · **Last uploaded build:** 1.0.0 (4) · **Expected tests:** 139 unit (125 Core + 14 App), 6 UI
 
 Work top to bottom and tick each box. Report each section's result before starting the next. Who does each step is in brackets: **[Codex]** on the Mac, **[User]** on the phone or in App Store Connect.
 
@@ -38,24 +38,39 @@ Work top to bottom and tick each box. Report each section's result before starti
 - [x] **[User] TestFlight paywall retested.** Both plans displayed prices. Purchase testing remains in section 3.
 - [x] **[Codex] Reported both issues and the successful retest.**
 
-## 2. Build 4: regression and upload
+## 2. Build 4: regression and upload — complete
+
+**2026-12-14 · iPhone 17 Pro Max, iOS 27.3 · 1.0.0 (4)**
+
+Tested `401e088` with the local StoreKit project reference. Both Debug runs passed all **125 Core, 14 App and 6 UI tests** with no failures or skips. The clean-run paywall screenshot showed one Close button, a $24.99/month renewal price and Restore Subscription. No purchase was made.
+
+The first run reused the app's data container. Its Documents and Library folders predated the tests, even though `devicectl device info apps` returned an empty list before and after installation. The UI tests reset onboarding and cleared scan history. For the clean run, the phone confirmed removal of `com.aishield.app` and new Documents and Library folders appeared on reinstall.
+
+The tester completed the five requested Release scans. The phone saved six full scans (five Wi-Fi, one cellular) and two automatic network scans. All eight reported zero warnings and zero critical findings. No AIShield crash reports were found for the run. The USB developer connection appeared as an extra VPN tunnel, including during the VPN-off scans. See [BR-003](../bug-reports/BR-003-developer-tunnel.md) for the evidence and unplugged retest.
 
 - [x] **[Codex]** Pull the branch (f03b8c8 or later) and run `xcodegen generate`.
 - [x] **[Codex]** Bump `CURRENT_PROJECT_VERSION` to **4**, then commit and push.
-- [ ] **[Codex]** Uninstall the app, then run AIShieldTests and AIShieldUITests on the iPhone (Debug). Expect **139 unit, 6 UI, 0 failures**. Fewer tests means one silently stopped running. Report it.
-- [ ] **[Codex]** Switch the scheme's Run configuration to **Release**, install on the phone, and have the user scan:
-  - 3 times on home Wi-Fi with the VPN off
-  - once with ExpressVPN on
-  - once on cellular
+- [x] **[Codex]** Uninstalled the app and ran AIShieldTests and AIShieldUITests on the iPhone (Debug). Confirmed **139 unit, 6 UI, 0 failures, 0 skipped**. Reinstalled and launched the same signed Release app after the tests.
+- [x] **[Codex]** Built with `xcodebuild -configuration Release`, verified the signature, installed and launched on the phone without a debugger. The scheme's Run setting remains Debug.
+- [x] **[User]** Confirm the following full scans finish in the Release app on the phone.
+  - [x] 3 times on home Wi-Fi with the VPN off
+  - [x] once with ExpressVPN on
+  - [x] once on cellular
 
-  Report any crash with its `.ips` file. Then set the scheme back to Debug.
-- [ ] **[User]** Check the home screen name. If "AI Threat Scan" is cut off (for example "AI Threat S…"), tell Claude, which can set a shorter home screen name.
-- [ ] **[Codex]** Archive in Release. At export, confirm the App Store provisioning profile with `get-task-allow` false. Upload **build 4** and report when processing finishes.
-- [ ] **[Codex]** Keep the archive in `~/Library/Developer/Xcode/Archives`. It has the dSYM for symbolicating crash reports.
+  Report any crash with its `.ips` file.
+- [x] **[User]** Confirmed the full name "AI Threat Scan" fits on the Home Screen.
+- [x] **[Codex]** Archived Release and exported the App Store IPA. Verified the signature, bundle ID, version and both product IDs. The App Store profile and signed app both have `get-task-allow` set to false.
+- [x] **[Codex]** Kept `~/Library/Developer/Xcode/Archives/2026-12-14/AIShield-1.0.0-4.xcarchive`. The exported executable and dSYM share arm64 UUID `DE715A9F-C38F-3E17-BFF6-8874834BBA2E`.
+- [x] **[Codex]** Uploaded **1.0.0 (4)** from the verified archive with symbols. App Store Connect accepted the upload on December 14.
+- [x] **[Codex]** Apple finished processing [build 4](https://appstoreconnect.apple.com/apps/6845330231/testflight/ios/935501ba-980b-4b55-9606-bf71369657fa). Added it to the existing Internal group and verified **Testing** for the group's single tester. No external group or App Review submission.
+
+The upload returned an SDK warning. This build used iOS SDK 26.1. Apple's upload message calls for SDK 27 or later starting in April 2027. Xcode also warned that the local `finish` function in `DNSDeepDiveRunner.swift` needs `@Sendable` for Swift 6 language mode.
 
 ## 3. Subscriptions: purchase testing (TestFlight build 4, sandbox account)
 
-Do these on the phone, in order. Report each result. Monthly plans renew roughly daily in TestFlight, up to 6 times.
+Use the [dedicated sandbox tester setup](TESTFLIGHT.md#sandbox-tester-on-iphone) for this run. Install the beta first. Verify the tester under **Settings → Developer → Sandbox Apple Account** after installation, including after any reinstall for Restore.
+
+Run these checks in order and record each result in [TR-002](../test-reports/TR-002-subscriptions.md). Disconnect Xcode for the [VPN retest](../bug-reports/BR-003-developer-tunnel.md).
 
 - [ ] **[User] Fresh install:** the tutorial appears, then the terms. "Accept & Continue" stays disabled until the box is ticked.
 - [ ] **[User] Free plan:** Settings → AI Investigator → Claude opens the paywall **with prices**, not "Subscription Unavailable".
