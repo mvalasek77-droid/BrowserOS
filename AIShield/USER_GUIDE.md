@@ -263,11 +263,13 @@ Each provider's setup screen in AI Threat Scan repeats these steps, the fees and
 ### 3. Connect it in AI Threat Scan
 
 1. In **Settings > AI Investigator**, tap your provider.
-2. Paste your key into **API Key**. It's stored only in this iPhone's Keychain.
-3. Leave **Model** as it is unless your provider tells you otherwise. For Apex AI, also enter the base URL.
-4. Read **Your Data** and turn on the agreement toggle. Nothing is sent until you do.
-5. Tap **Test Key**. A green line means it works; a red line says exactly what to fix (wrong key, no credit, wrong model). **Check All Keys** in AI Investigator tests every saved key at once.
-6. Tap **Save**. The provider is now active, and investigations show **Ultra Protection**.
+2. Paste your key into **API Key**. If you see **Key saved on this iPhone**, leave the field blank to keep that key. Enter a new key only to replace it.
+3. Keep the default **Model** unless your provider gives you another model ID. For Apex AI, enter both the HTTPS base URL and the model ID.
+4. To check the key first, tap **Test Key**. The app sends a short test prompt to your provider, which may charge for it. Testing alone leaves a new key unsaved.
+5. Read **Your Data**. If you agree, turn on the sharing agreement and tap **Save**. If Save is disabled, the note below the button explains what is missing.
+6. Look for **Key saved** in the provider list. The app checks that it can read the key back from this iPhone’s Keychain. A checkmark marks the active provider. If the plan is locked, the key stays saved until you have access.
+
+To change a saved key, swipe left on the provider and tap **Edit**. **Check All Keys** sends one test request per configured provider. Claude and Claude Fable use the same Anthropic key and have separate sharing agreements.
 
 > 💡 **Tip:** Set a monthly spending limit in your provider's billing settings for peace of mind.
 

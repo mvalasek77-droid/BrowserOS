@@ -50,21 +50,22 @@ enum KeyTest {
         switch outcome {
         case .works:
             let seconds = (Double(milliseconds) / 1000).formatted(.number.precision(.fractionLength(1)))
-            return "Works. \(model) answered in \(seconds) s. This test cost well under a cent."
+            return "Works. \(model) accepted the test request in \(seconds) s."
         case .keyRejected:
             return "\(provider) didn't accept this key. Copy it again from \(provider)'s console. Check it wasn't revoked, and that no spaces or missing characters crept in."
         case .noCredit:
-            return "The key is fine, but your \(provider) account has no credit or billing set up. Add credit or a payment method in \(provider)'s console, then test again."
+            return "\(provider) reported a billing issue. Check your account credit and payment method, then test again."
         case .modelNotFound:
-            return "The key works, but \(provider) doesn't offer the model \"\(model)\" to this account. Check the model ID, or restore the default."
+            return "\(provider) couldn't find the model “\(model)” for this request. Check your model ID and account access."
         case .rateLimited:
-            return "The key works, but \(provider) is limiting requests right now (rate limit or daily quota). Wait a minute and test again."
+            return "\(provider) is limiting requests. Check your quota or try again later."
         case .providerDown(let status):
             return "\(provider) is having problems right now (error \(status)). Your key may be fine. Try again in a few minutes."
         case .unreachable(let reason):
-            return "Couldn't reach \(provider): \(reason) Check your internet connection."
+            return "Couldn't reach \(provider). \(reason) Check your internet connection."
         case .other(let status, let detail):
-            return "\(provider) answered with error \(status)\(detail.isEmpty ? "." : ": \(detail)")"
+            if (200..<300).contains(status) { return "Couldn't verify the key. \(provider) sent an unexpected response." }
+            return "\(provider) answered with error \(status).\(detail.isEmpty ? "" : " \(detail)")"
         }
     }
 }

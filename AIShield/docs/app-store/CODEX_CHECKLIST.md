@@ -1,6 +1,6 @@
 # AI Threat Scan: finish testing and submit (checklist for Codex)
 
-**Branch:** `claude/intelligent-sagan-e9xt98` · **Bundle ID:** `com.aishield.app` · **Last uploaded build:** 1.0.0 (4) · **Expected tests:** 139 unit (125 Core + 14 App), 6 UI
+**Branch:** `claude/intelligent-sagan-e9xt98` · **Bundle ID:** `com.aishield.app` · **Last uploaded build:** 1.0.0 (4) · **Expected tests on this branch:** 144 unit (125 Core + 19 App), 6 UI
 
 Work top to bottom and tick each box. Report each section's result before starting the next. Who does each step is in brackets: **[Codex]** on the Mac, **[User]** on the phone or in App Store Connect.
 
@@ -106,14 +106,14 @@ For each provider you have a key for:
 | Grok (xAI) | console.x.ai → API Keys | grok-4 |
 | Apex AI | your provider: key, base URL and model | (none) |
 
-- [ ] **[User]** Settings → AI Investigator → the provider. Paste the key, then tap **Test Key** without saving first. Expected: a green line, "Works. <model> answered in X s."
+- [ ] **[User]** Settings → AI Investigator → the provider. Paste the key and tap **Test Key**. A green “Works” response confirms that the provider accepted the test. Save is a separate step.
   - If it's red, the message says why:
     - **Key rejected:** copy the key again.
     - **No credit:** add billing in the provider's console.
     - **Unknown model:** change the model ID. For ChatGPT, if gpt-5.5 is rejected, try the model OpenAI's pricing page lists as current.
     - **Rate limited:** wait a minute.
-- [ ] **[User]** Tick the consent toggle and tap **Save**. The row shows the checkmark, and Settings shows "Ultra Protection · <provider>".
-- [ ] **[User]** **Check All Keys** in AI Investigator: one green line per saved key.
+- [ ] **[User]** Turn on the sharing agreement and tap **Save**. On a build with the setup fix, check for **Key saved**. Close and reopen the app. Swipe left on the provider, tap **Edit**, and confirm the saved status and a blank key field. Check that a model-only edit keeps the key.
+- [ ] **[User]** Run **Check All Keys** in AI Investigator. Expect one result for each configured provider, including Claude Fable only if you set it up separately.
 - [ ] **[User]** Message Check: paste the sample scam ("Your Apple ID is locked. Verify now at https://apple-giftcard-verify.top/redeem") and investigate. Expected: a report with VERDICT "Likely scam". The cost then shows up in the provider's console.
 - [ ] **[User]** Claude only: the report mentions web search results. Fable (Max): the cost stays under the cap.
 - [ ] **[User]** Remove a key (swipe the provider → Remove). Investigations fall back to Apple Intelligence.

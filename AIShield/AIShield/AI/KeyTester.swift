@@ -9,7 +9,8 @@ enum KeyTester {
         let message: String
     }
 
-    static func test(_ provider: AIProviderKind, key: String, model: String, baseURL: String) async -> Result {
+    static func test(_ provider: AIProviderKind, key: String, model: String, baseURL: String,
+                     session: URLSession = session) async -> Result {
         let name = provider.companyName
         guard let request = request(provider, key: key, model: model, baseURL: baseURL) else {
             return Result(outcome: .other(0, "the endpoint address isn't valid"),
@@ -20,13 +21,33 @@ enum KeyTester {
             let (data, response) = try await session.data(for: request)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             let body = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
-            let outcome = KeyTest.classify(status: status, body: body)
+            let outcome = classifyResponse(provider, status: status, body: body)
             let ms = Int(Date().timeIntervalSince(start) * 1000)
             return Result(outcome: outcome, message: KeyTest.message(outcome, provider: name, model: model, milliseconds: ms))
         } catch {
             let outcome = KeyTestOutcome.unreachable(error.localizedDescription)
             return Result(outcome: outcome, message: KeyTest.message(outcome, provider: name, model: model, milliseconds: 0))
         }
+    }
+
+    /// A proxy login page or an empty 2xx response cannot confirm a key.
+    private static func classifyResponse(_ provider: AIProviderKind, status: Int, body: [String: Any]) -> KeyTestOutcome {
+        if (200..<300).contains(status) {
+            let field: String
+            switch provider {
+            case .apple: return .other(0, "")
+            case .anthropic, .fable: field = "content"
+            case .gemini: field = "candidates"
+            case .grok, .openai, .apex: field = "choices"
+            }
+            guard body["error"] == nil, let replies = body[field] as? [[String: Any]], !replies.isEmpty else {
+                return .other(status, "Unexpected response. The key could not be verified.")
+            }
+        }
+        let classification = KeyTest.classify(status: status, body: body)
+        // Provider diagnostics sometimes echo credentials. Never display the raw body.
+        if case .other = classification { return .other(status, "") }
+        return classification
     }
 
     private static let session: URLSession = {
@@ -52,7 +73,8 @@ enum KeyTester {
             headers = ["x-goog-api-key": key]
             body = ["contents": [["parts": [["text": KeyTest.prompt]]]], "generationConfig": ["maxOutputTokens": 16]]
         case .openai, .grok, .apex:
-            guard let base = URL(string: baseURL), base.scheme == "https" else { return nil }
+            guard let base = URL(string: baseURL), base.scheme?.lowercased() == "https",
+                  base.host?.isEmpty == false else { return nil }
             url = base.appendingPathComponent("chat/completions")
             headers = ["Authorization": "Bearer \(key)"]
             // OpenAI's current models reject max_tokens and take max_completion_tokens instead.

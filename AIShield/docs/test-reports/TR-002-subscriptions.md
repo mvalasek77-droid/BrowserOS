@@ -25,4 +25,18 @@ Apple processed [build 4](https://appstoreconnect.apple.com/apps/6845330231/test
 
 ## AI investigators
 
-No cloud key tests or billed investigations have been performed in this run. Record each tested provider, model, key-test result, investigation result and approximate cost here. Keep keys and account identifiers off the report.
+### December 16, 2026 · Local changes after build 4
+
+The tester reported that setup failed to save API keys. The original form could accept whitespace, dismiss, and leave no key stored. It also deleted the old key before attempting a replacement. The exact failure on the tester’s phone remains unconfirmed.
+
+Setup now checks the key, model and endpoint before saving. A replacement updates the Keychain item in place. The app reads back the result before dismissing setup. Reopening Edit shows a saved indicator and leaves the secret field blank. **Test Key** remains separate from **Save**.
+
+| Check | Result |
+| --- | --- |
+| iOS 26.1 simulator, temporary test app with its own Keychain access | All 144 unit tests passed, including five new provider tests. |
+| Close and reopen | One test process saved disposable values. A second process verified their digests, models and sharing choices across all six options. Claude and Claude Fable shared a key, with separate consent. |
+| Claude, Claude Fable, ChatGPT, Gemini, Grok and Apex AI | Each request used the fixed test prompt and received a simulated provider response. Additional ChatGPT fixtures covered rejected credentials, an HTML login page, empty responses and an error echoing the test value. |
+| Generic iOS Release build | Built and passed signature verification. No installation or upload. |
+| Setup screen on iPhone | Pending. The simulator’s graphics service failed before the app could launch. |
+
+No personal keys, live provider requests or billed investigations were used. For the next phone run, record the provider, model, Test Key result, saved status after relaunch, investigation result and approximate charge. Keep keys and account identifiers out of the report.

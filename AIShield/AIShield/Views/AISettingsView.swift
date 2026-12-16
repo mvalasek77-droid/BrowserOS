@@ -83,8 +83,9 @@ struct AISettingsView: View {
                 Text("When a checked message looks suspicious, the AI starts digging right away. With a cloud provider this sends the message to that provider.")
             }
 
-            if AIProviderKind.allCases.contains(where: { $0.requiresKey && ai.hasKey($0) }) {
-                KeyCheckSection()
+            let configured = ai.configuredProviders
+            if !configured.isEmpty {
+                KeyCheckSection(providers: configured).id(ai.revision)
             }
 
             Section("What's shared") {
@@ -99,11 +100,11 @@ struct AISettingsView: View {
         .sheet(item: $editing) { ProviderSetupView(provider: $0) }
         .sheet(isPresented: $showingUltra) { UltraPaywallView() }
         .sensoryFeedback(.selection, trigger: ai.active)
-        .id(ai.revision)
     }
 }
 
 private struct ProviderRow: View {
+    @EnvironmentObject private var ai: AISettings
     let provider: AIProviderKind
     let isActive: Bool
     let isReady: Bool
@@ -136,7 +137,7 @@ private struct ProviderRow: View {
                 Text(statusLine).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            if isActive {
+            if isActive && (provider.isOnDevice || isReady) {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint).font(.title3)
             } else if !isReady && provider.requiresKey {
                 Text(unlocked ? "Set Up" : provider.requiredTier.name).font(.subheadline).foregroundStyle(.tint)
@@ -144,7 +145,7 @@ private struct ProviderRow: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(isActive ? .isSelected : [])
+        .accessibilityAddTraits(isActive && (provider.isOnDevice || isReady) ? .isSelected : [])
     }
 
     private var statusLine: String {
@@ -152,8 +153,12 @@ private struct ProviderRow: View {
             let a = AppleIntelligence.availability
             return a == .available ? provider.tagline : a.explanation
         }
-        if !unlocked { return provider.tagline }
-        return isReady ? provider.tagline : "Add your API key"
+        if ai.hasKey(provider) {
+            if !unlocked { return "Key saved · Requires \(provider.requiredTier.name) to use" }
+            if !ai.hasConsent(provider) { return "Key saved · Review data sharing" }
+            return isReady ? "Key saved on this iPhone" : "Key saved · Finish setup"
+        }
+        return unlocked ? "Add your API key" : provider.tagline
     }
 }
 
@@ -163,7 +168,7 @@ private struct KeyCheckSection: View {
     @State private var results: [AIProviderKind: KeyTester.Result] = [:]
     @State private var running = false
 
-    private var providers: [AIProviderKind] { AIProviderKind.allCases.filter { $0.requiresKey && ai.hasKey($0) } }
+    let providers: [AIProviderKind]
 
     var body: some View {
         Section {
@@ -191,7 +196,7 @@ private struct KeyCheckSection: View {
                 }
             }
         } footer: {
-            Text("Sends one short test line to each provider whose key is saved. Nothing about you is sent, and it costs a tiny fraction of a cent each.")
+            Text("Sends a short test prompt to each provider you set up. No scan or message data is included. Your providers may charge for these tests.")
         }
     }
 
@@ -200,7 +205,8 @@ private struct KeyCheckSection: View {
         results = [:]
         await withTaskGroup(of: (AIProviderKind, KeyTester.Result).self) { group in
             for p in providers {
-                let key = ai.apiKey(p) ?? "", model = ai.model(p), base = ai.baseURL(p)
+                guard ai.hasConsent(p), let key = ai.apiKey(p), !key.isEmpty else { continue }
+                let model = ai.model(p), base = ai.baseURL(p)
                 group.addTask { (p, await KeyTester.test(p, key: key, model: model, baseURL: base)) }
             }
             for await (p, r) in group { results[p] = r }
@@ -213,37 +219,35 @@ private struct KeyCheckSection: View {
 struct ProviderSetupView: View {
     let provider: AIProviderKind
     @EnvironmentObject private var ai: AISettings
+    @EnvironmentObject private var subscriptions: SubscriptionManager
     @Environment(\.dismiss) private var dismiss
 
     @State private var key = ""
     @State private var model = ""
     @State private var baseURL = ""
     @State private var consent = false
+    @State private var loaded = false
     @State private var testState: TestState = .idle
     @State private var error: String?
 
     enum TestState: Equatable { case idle, testing, ok(String), failed(String) }
 
-    /// The key typed on this screen, or the saved one.
-    private var keyToTest: String {
-        let typed = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        return typed.isEmpty ? (ai.apiKey(provider) ?? "") : typed
-    }
-    private var canTest: Bool {
-        !keyToTest.isEmpty && !model.isEmpty && (!provider.requiresBaseURL || URL(string: baseURL)?.scheme == "https")
-    }
-
-    private var canSave: Bool {
-        (!key.isEmpty || ai.hasKey(provider)) && consent && !model.isEmpty
-            && (!provider.requiresBaseURL || URL(string: baseURL)?.scheme == "https")
-    }
+    private var draft: ProviderDraft { ProviderDraft(key: key, model: model, baseURL: baseURL) }
+    private var issue: ProviderDraft.Issue? { draft.issue(for: provider, hasKey: ai.hasKey(provider)) }
+    private var canSave: Bool { issue == nil && consent && testState != .testing }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    SecureField(ai.hasKey(provider) ? "Key saved — enter to replace" : "API key", text: $key)
-                        .textContentType(.password)
+                    if ai.hasKey(provider) {
+                        Label("Key saved on this iPhone", systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                            .accessibilityIdentifier("provider.saved")
+                    }
+                    SecureField(ai.hasKey(provider) ? "Leave blank to keep saved key" : "API key", text: $key)
+                        .accessibilityIdentifier("provider.key")
+                        .privacySensitive()
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                     if let help = provider.keyHelpURL {
@@ -253,6 +257,73 @@ struct ProviderSetupView: View {
                     Text("API Key")
                 } footer: {
                     Text("Stored only in this iPhone's Keychain. Usage is billed to your \(provider.companyName) account.")
+                }
+
+                Section {
+                    if provider.requiresBaseURL {
+                        TextField("https://api.example.com/v1", text: $baseURL)
+                            .keyboardType(.URL)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
+                    }
+                    TextField("Model ID", text: $model)
+                        .accessibilityIdentifier("provider.model")
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                } header: {
+                    Text(provider.requiresBaseURL ? "Endpoint" : "Model")
+                } footer: {
+                    Text(provider.requiresBaseURL
+                         ? "Apex AI connects through an OpenAI-compatible Chat Completions endpoint with tool calling. Enter the base URL and model from your Apex AI account."
+                         : "Default: \(provider.defaultModel). Change it when \(provider.companyName) releases a newer model.")
+                }
+
+                Section {
+                    Text(provider.dataDisclosure).font(.footnote)
+                    Toggle("I understand and agree to share this with \(provider.companyName)", isOn: $consent)
+                        .accessibilityIdentifier("provider.consent")
+                } header: {
+                    Text("Your Data")
+                }
+
+                Section {
+                    Button {
+                        Task { await test() }
+                    } label: {
+                        HStack {
+                            Label("Test Key", systemImage: "checkmark.seal")
+                            Spacer()
+                            switch testState {
+                            case .idle: EmptyView()
+                            case .testing: ProgressView()
+                            case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                            case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
+                            }
+                        }
+                    }
+                    .disabled(issue != nil || testState == .testing)
+                    .accessibilityIdentifier("provider.testKey")
+                    switch testState {
+                    case .ok(let message): Text(message).font(.caption).foregroundStyle(.green)
+                    case .failed(let message): Text(message).font(.caption).foregroundStyle(.red)
+                    default: EmptyView()
+                    }
+                } footer: {
+                    Text("Test Key sends only “\(KeyTest.prompt)” to \(provider.companyName). Your provider may charge for the test. Tap Save to keep the key.")
+                }
+
+                Section {
+                    Button("Save") { save() }
+                        .disabled(!canSave)
+                        .accessibilityIdentifier("provider.save")
+                } footer: {
+                    if let issue {
+                        Text(issue.rawValue)
+                    } else if !consent {
+                        Text("Review Your Data and turn on the sharing agreement to enable Save.")
+                    } else if subscriptions.tier < provider.requiredTier {
+                        Text("You can save this key now. Using \(provider.displayName) requires \(provider.requiredTier.name).")
+                    }
                 }
 
                 Section {
@@ -281,57 +352,6 @@ struct ProviderSetupView: View {
                     Text("The AI Threat Scan subscription doesn't include AI usage: \(provider.companyName) bills it to your account. Set a spending limit in their console so you're always in control.")
                 }
 
-                Section {
-                    if provider.requiresBaseURL {
-                        TextField("https://api.example.com/v1", text: $baseURL)
-                            .keyboardType(.URL)
-                            .autocorrectionDisabled()
-                            .textInputAutocapitalization(.never)
-                    }
-                    TextField("Model ID", text: $model)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                } header: {
-                    Text(provider.requiresBaseURL ? "Endpoint" : "Model")
-                } footer: {
-                    Text(provider.requiresBaseURL
-                         ? "Apex AI connects through an OpenAI-compatible Chat Completions endpoint with tool calling. Enter the base URL and model from your Apex AI account."
-                         : "Default: \(provider.defaultModel). Change it when \(provider.companyName) releases a newer model.")
-                }
-
-                Section {
-                    Text(provider.dataDisclosure).font(.footnote)
-                    Toggle("I understand and agree to share this with \(provider.companyName)", isOn: $consent)
-                } header: {
-                    Text("Your Data")
-                }
-
-                Section {
-                    Button {
-                        Task { await test() }
-                    } label: {
-                        HStack {
-                            Label("Test Key", systemImage: "checkmark.seal")
-                            Spacer()
-                            switch testState {
-                            case .idle: EmptyView()
-                            case .testing: ProgressView()
-                            case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                            case .failed: Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
-                            }
-                        }
-                    }
-                    .disabled(!canTest || testState == .testing)
-                    .accessibilityIdentifier("provider.testKey")
-                    switch testState {
-                    case .ok(let message): Text(message).font(.caption).foregroundStyle(.green)
-                    case .failed(let message): Text(message).font(.caption).foregroundStyle(.red)
-                    default: EmptyView()
-                    }
-                } footer: {
-                    Text("Sends only \"\(KeyTest.prompt)\" to \(provider.companyName), nothing about you, and doesn't save anything. Costs a tiny fraction of a cent.")
-                }
-
                 if ai.hasKey(provider) {
                     Section {
                         Button("Remove \(provider.displayName)", role: .destructive) {
@@ -346,7 +366,8 @@ struct ProviderSetupView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save(activate: true) }.disabled(!canSave)
+                    Button("Save") { save() }.disabled(!canSave)
+                        .accessibilityIdentifier("provider.toolbarSave")
                 }
             }
             .alert("Couldn't Save", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {
@@ -360,17 +381,28 @@ struct ProviderSetupView: View {
                 }
             }
         }
+        .interactiveDismissDisabled(!key.isEmpty)
+        .onChange(of: key) { _, _ in resetTestResult() }
+        .onChange(of: model) { _, _ in resetTestResult() }
+        .onChange(of: baseURL) { _, _ in resetTestResult() }
         .onAppear {
+            guard !loaded else { return }
+            loaded = true
             model = ai.model(provider)
             baseURL = ai.baseURL(provider)
             consent = ai.hasConsent(provider)
         }
     }
 
-    private func save(activate: Bool) {
+    private func resetTestResult() {
+        if testState != .testing { testState = .idle }
+    }
+
+    private func save() {
+        guard canSave else { return }
         do {
             try ai.configure(provider, key: key, model: model, baseURL: baseURL, consent: consent)
-            if activate { ai.active = provider }
+            if subscriptions.tier >= provider.requiredTier { ai.active = provider }
             dismiss()
         } catch {
             self.error = error.localizedDescription
@@ -379,9 +411,15 @@ struct ProviderSetupView: View {
 
     /// A one-line request with the key as typed (or saved). Saves nothing.
     private func test() async {
+        let input = draft
+        let value = input.key.isEmpty ? ai.apiKey(provider) : input.key
+        guard let value, !value.isEmpty, issue == nil else { return }
         testState = .testing
-        let result = await KeyTester.test(provider, key: keyToTest, model: model.trimmingCharacters(in: .whitespaces),
-                                          baseURL: baseURL.trimmingCharacters(in: .whitespaces))
+        let result = await KeyTester.test(provider, key: value, model: input.model, baseURL: input.baseURL)
+        guard draft.key == input.key, draft.model == input.model, draft.baseURL == input.baseURL else {
+            testState = .idle
+            return
+        }
         testState = result.outcome.isSuccess ? .ok(result.message) : .failed(result.message)
     }
 }

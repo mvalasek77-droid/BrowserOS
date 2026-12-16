@@ -7,6 +7,13 @@ final class AISettings: ObservableObject {
     @AppStorage("ai.activeProvider") private var activeRaw = AIProviderKind.apple.rawValue
     @AppStorage("ai.autoInvestigate") var autoInvestigate = true
     @Published private(set) var revision = 0 // bumps when keys/consent change so views refresh
+    private let providerDefaults: UserDefaults
+    private let keyPrefix: String
+
+    init(providerDefaults: UserDefaults = .standard, keyPrefix: String = "apikey.") {
+        self.providerDefaults = providerDefaults
+        self.keyPrefix = keyPrefix
+    }
 
     /// The provider investigations use. A cloud choice is remembered but only honoured while
     /// Ultra is active, so a lapsed subscription quietly falls back to free Apple Intelligence
@@ -31,27 +38,37 @@ final class AISettings: ObservableObject {
     func apiKey(_ p: AIProviderKind) -> String? { KeychainStore.get(keyAccount(p)) }
 
     func model(_ p: AIProviderKind) -> String {
-        let stored = UserDefaults.standard.string(forKey: "ai.model.\(p.rawValue)") ?? ""
+        let stored = providerDefaults.string(forKey: "ai.model.\(p.rawValue)") ?? ""
         return stored.isEmpty ? p.defaultModel : stored
     }
 
     func baseURL(_ p: AIProviderKind) -> String {
-        let stored = UserDefaults.standard.string(forKey: "ai.baseURL.\(p.rawValue)") ?? ""
+        let stored = providerDefaults.string(forKey: "ai.baseURL.\(p.rawValue)") ?? ""
         return stored.isEmpty ? p.defaultBaseURL : stored
     }
 
     func hasConsent(_ p: AIProviderKind) -> Bool {
-        p.isOnDevice || UserDefaults.standard.bool(forKey: "ai.consent.\(p.rawValue)")
+        p.isOnDevice || providerDefaults.bool(forKey: "ai.consent.\(p.rawValue)")
+    }
+
+    /// A shared Anthropic key alone doesn't opt both models into a billed check.
+    var configuredProviders: [AIProviderKind] {
+        AIProviderKind.allCases.filter { $0.requiresKey && hasConsent($0) && hasKey($0) }
     }
 
     /// Saves a cloud provider's setup. Consent must be given explicitly; it is required by
     /// App Review guideline 5.1.2(i) before personal data goes to a third-party AI.
     func configure(_ p: AIProviderKind, key: String, model: String, baseURL: String, consent: Bool) throws {
-        let trimmedKey = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmedKey.isEmpty { try KeychainStore.set(trimmedKey, for: keyAccount(p)) }
-        UserDefaults.standard.set(model.trimmingCharacters(in: .whitespaces), forKey: "ai.model.\(p.rawValue)")
-        UserDefaults.standard.set(baseURL.trimmingCharacters(in: .whitespaces), forKey: "ai.baseURL.\(p.rawValue)")
-        UserDefaults.standard.set(consent, forKey: "ai.consent.\(p.rawValue)")
+        let account = keyAccount(p)
+        let existing = key.isEmpty ? try KeychainStore.read(account) : nil
+        let draft = ProviderDraft(key: key, model: model, baseURL: baseURL)
+        if let issue = draft.issue(for: p, hasKey: existing?.isEmpty == false) {
+            throw issue
+        }
+        if !draft.key.isEmpty { try KeychainStore.set(draft.key, for: account) }
+        providerDefaults.set(draft.model, forKey: "ai.model.\(p.rawValue)")
+        providerDefaults.set(draft.baseURL, forKey: "ai.baseURL.\(p.rawValue)")
+        providerDefaults.set(consent, forKey: "ai.consent.\(p.rawValue)")
         revision += 1
     }
 
@@ -64,7 +81,7 @@ final class AISettings: ObservableObject {
     func remove(_ p: AIProviderKind) {
         // Fable shares Claude's key; removing Fable only withdraws its consent.
         if p != .fable { KeychainStore.delete(keyAccount(p)) }
-        UserDefaults.standard.removeObject(forKey: "ai.consent.\(p.rawValue)")
+        providerDefaults.removeObject(forKey: "ai.consent.\(p.rawValue)")
         if activeRaw == p.rawValue { active = .apple }
         revision += 1
     }
@@ -73,8 +90,8 @@ final class AISettings: ObservableObject {
     func isReady(_ p: AIProviderKind) -> Bool {
         if p.isOnDevice { return AppleIntelligence.availability == .available }
         guard SubscriptionManager.shared.tier >= p.requiredTier, hasKey(p), hasConsent(p) else { return false }
-        if p.requiresBaseURL { return URL(string: baseURL(p))?.scheme == "https" && !model(p).isEmpty }
-        return true
+        let setup = ProviderDraft(key: "", model: model(p), baseURL: baseURL(p))
+        return setup.issue(for: p, hasKey: true) == nil
     }
 
     var isUltraProtection: Bool { !active.isOnDevice && isReady(active) }
@@ -97,7 +114,7 @@ final class AISettings: ObservableObject {
     }
 
     /// Claude and Claude Fable share one Anthropic key.
-    private func keyAccount(_ p: AIProviderKind) -> String { "apikey.\(p == .fable ? AIProviderKind.anthropic.rawValue : p.rawValue)" }
+    private func keyAccount(_ p: AIProviderKind) -> String { keyPrefix + (p == .fable ? AIProviderKind.anthropic.rawValue : p.rawValue) }
 
     /// Max mode stops gathering evidence and writes its report once this estimated spend is reached.
     @AppStorage("ai.maxCostCap") var maxCostCap: Double = 5
@@ -105,4 +122,39 @@ final class AISettings: ObservableObject {
 
     /// Automatically investigate scans that find a possible attack.
     @AppStorage("ai.autoInvestigateAttacks") var autoInvestigateAttacks = true
+}
+
+/// One set of validation rules for Test Key, Save and the final write.
+struct ProviderDraft {
+    let key: String
+    let model: String
+    let baseURL: String
+    private let enteredKey: Bool
+
+    init(key: String, model: String, baseURL: String) {
+        enteredKey = !key.isEmpty
+        self.key = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.model = model.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.baseURL = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    enum Issue: String, LocalizedError {
+        case missingKey = "Enter an API key to continue."
+        case invalidKey = "Check the key for spaces or line breaks."
+        case missingModel = "Enter the model ID."
+        case invalidEndpoint = "Enter the full HTTPS base URL for your provider."
+
+        var errorDescription: String? { rawValue }
+    }
+
+    func issue(for provider: AIProviderKind, hasKey: Bool) -> Issue? {
+        if enteredKey && (key.isEmpty || key.contains(where: \.isWhitespace)) { return .invalidKey }
+        if key.isEmpty && !hasKey { return .missingKey }
+        if model.isEmpty { return .missingModel }
+        if provider.requiresBaseURL {
+            guard let url = URL(string: baseURL), url.scheme?.lowercased() == "https",
+                  url.host?.isEmpty == false else { return .invalidEndpoint }
+        }
+        return nil
+    }
 }
