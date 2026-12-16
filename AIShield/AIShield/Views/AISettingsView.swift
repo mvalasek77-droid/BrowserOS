@@ -253,6 +253,12 @@ struct ProviderSetupView: View {
                         .privacySensitive()
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
+                    if !key.isEmpty && !consent {
+                        Label("To save, agree to the terms in Your Data below.", systemImage: "hand.point.down")
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                            .accessibilityIdentifier("provider.agreeHint")
+                    }
                     if let help = provider.keyHelpURL {
                         Link("Get a \(provider.companyName) API key", destination: help).font(.subheadline)
                     }
@@ -323,7 +329,7 @@ struct ProviderSetupView: View {
                     if let issue {
                         Text(issue.rawValue)
                     } else if !consent {
-                        Text("Save will ask you to agree to sharing with \(provider.companyName) (see Your Data).")
+                        Text("To save, agree to the terms in Your Data above.")
                     } else if subscriptions.tier < provider.requiredTier {
                         Text("You can save this key now. Using \(provider.displayName) requires \(provider.requiredTier.name).")
                     }
@@ -373,7 +379,7 @@ struct ProviderSetupView: View {
                         .accessibilityIdentifier("provider.toolbarSave")
                 }
             }
-            .confirmationDialog("Share with \(provider.companyName)?", isPresented: $askingConsent, titleVisibility: .visible) {
+            .confirmationDialog("Agree to the terms below to save your key", isPresented: $askingConsent, titleVisibility: .visible) {
                 Button("Agree and Save") {
                     consent = true
                     save()
@@ -381,7 +387,7 @@ struct ProviderSetupView: View {
                 .accessibilityIdentifier("provider.agreeAndSave")
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text(provider.dataDisclosure)
+                Text("\(provider.dataDisclosure)\n\nTapping Agree and Save turns on \"I understand and agree to share this with \(provider.companyName)\".")
             }
             .alert("Couldn't Save", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {
                 Button("OK", role: .cancel) {}

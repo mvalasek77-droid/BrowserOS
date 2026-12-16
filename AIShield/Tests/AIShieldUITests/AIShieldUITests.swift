@@ -105,6 +105,8 @@ final class AIShieldUITests: XCTestCase {
         XCTAssertTrue(keyField.waitForExistence(timeout: 5), "the setup sheet did not open")
         keyField.tap()
         keyField.typeText("xai-uitest-0000000000")
+        XCTAssertTrue(app.staticTexts["To save, agree to the terms in Your Data below."].waitForExistence(timeout: 3)
+                      || app.descendants(matching: .any)["provider.agreeHint"].exists, "no hint pointing to the terms")
         let save = app.buttons["provider.save"]
         tapWhenReady(save) // enabled with the sharing switch still off
         let agree = app.buttons["Agree and Save"]
