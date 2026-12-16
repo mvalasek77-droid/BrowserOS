@@ -11,6 +11,11 @@ on:
         type: choice
         options: [light, dark]
         default: light
+      device:
+        description: iPhone (6.9-inch) or iPad (13-inch)
+        type: choice
+        options: [iphone, ipad]
+        default: iphone
   push:
     branches: [claude/intelligent-sagan-e9xt98]
     paths:
@@ -36,12 +41,13 @@ jobs:
           xcodebuild -version
           xcodegen generate
 
-      - name: Pick and boot a 6.9-inch iPhone simulator
+      - name: Pick and boot a 6.9-inch iPhone or 13-inch iPad simulator
         run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
+          UDID=$(DEVICE="${{ inputs.device || 'iphone' }}" xcrun simctl list devices available -j | python3 -c '
+          import json, os, sys
           devs = json.load(sys.stdin)["devices"]
-          picks = [(rt, d) for rt, ds in devs.items() if "iOS" in rt for d in ds if d["name"].endswith("Pro Max")]
+          want = (lambda n: n.startswith("iPad Pro 13")) if os.environ["DEVICE"] == "ipad" else (lambda n: n.endswith("Pro Max"))
+          picks = [(rt, d) for rt, ds in devs.items() if "iOS" in rt for d in ds if want(d["name"])]
           picks.sort(key=lambda p: (p[1]["name"], p[0]))
           rt, d = picks[-1]
           print(d["udid"]); print(d["name"], rt, file=sys.stderr)')
@@ -69,14 +75,14 @@ jobs:
         if: always()
         run: |
           ls "$RUNNER_TEMP/screenshots"/*.png >/dev/null 2>&1 || exit 0
-          dest=docs/app-store/screenshots/${{ inputs.appearance || 'light' }}
+          dest=docs/app-store/screenshots/${{ inputs.device == 'ipad' && 'ipad-' || '' }}${{ inputs.appearance || 'light' }}
           rm -rf "$dest" && mkdir -p "$dest"
           cp "$RUNNER_TEMP/screenshots"/*.png "$dest"/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$dest"
           git diff --cached --quiet && exit 0
-          git commit -m "App Store screenshots (${{ inputs.appearance || 'light' }}) from run ${{ github.run_id }}"
+          git commit -m "App Store screenshots (${{ inputs.device || 'iphone' }}, ${{ inputs.appearance || 'light' }}) from run ${{ github.run_id }}"
           for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done
 
       - uses: actions/upload-artifact@v4
