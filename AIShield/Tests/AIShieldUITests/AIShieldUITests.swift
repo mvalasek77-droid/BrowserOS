@@ -98,6 +98,8 @@ final class AIShieldUITests: XCTestCase {
         skipOnboarding()
         openAIInvestigator()
         let grok = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Grok'")).firstMatch
+        // Grok sits near the end of the provider list, below the fold on a phone.
+        for _ in 0..<6 where !(grok.exists && grok.isHittable) { app.swipeUp() }
         waitUntilHittable(grok)
         grok.tap()
 
@@ -121,6 +123,7 @@ final class AIShieldUITests: XCTestCase {
         app.launchArguments = ["-UITestPlan", "max"]
         app.launch()
         openAIInvestigator()
+        for _ in 0..<6 where !(saved.exists && saved.isHittable) { app.swipeUp() }
         XCTAssertTrue(saved.waitForExistence(timeout: 5), "the key was lost after relaunching")
 
         // Clean up: remove the dummy key.
