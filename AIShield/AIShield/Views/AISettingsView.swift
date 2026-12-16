@@ -379,7 +379,9 @@ struct ProviderSetupView: View {
                         .accessibilityIdentifier("provider.toolbarSave")
                 }
             }
-            .confirmationDialog("Agree to the terms below to save your key", isPresented: $askingConsent, titleVisibility: .visible) {
+            // An alert, not a confirmationDialog: on iOS 26 the dialog became a popover on the
+            // navigation bar's Save and could stall half-open, so Save looked like it did nothing.
+            .alert("Agree to the terms below to save your key", isPresented: $askingConsent) {
                 Button("Agree and Save") {
                     consent = true
                     save()
@@ -389,9 +391,6 @@ struct ProviderSetupView: View {
             } message: {
                 Text("\(provider.dataDisclosure)\n\nTapping Agree and Save turns on \"I understand and agree to share this with \(provider.companyName)\".")
             }
-            .alert("Couldn't Save", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {
-                Button("OK", role: .cancel) {}
-            } message: { Text(error ?? "") }
             .sensoryFeedback(trigger: testState) { _, new in
                 switch new {
                 case .ok: return .success
@@ -400,6 +399,10 @@ struct ProviderSetupView: View {
                 }
             }
         }
+        // On the outer view so it can't clash with the consent alert on the form.
+        .alert("Couldn't Save", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(error ?? "") }
         .interactiveDismissDisabled(!key.isEmpty)
         .onChange(of: key) { _, _ in resetTestResult() }
         .onChange(of: model) { _, _ in resetTestResult() }
