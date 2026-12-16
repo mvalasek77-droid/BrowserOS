@@ -125,7 +125,7 @@ final class AIShieldUITests: XCTestCase {
         }
         if !(save.exists && save.isHittable) { keepScreen("In-form Save not reached") }
         tapWhenReady(save) // enabled with the sharing switch still off
-        let agree = app.buttons["Agree and Save"]
+        let agree = app.buttons.matching(NSPredicate(format: "label == 'Agree and Save'")).firstMatch // alerts list it twice
         let asked = agree.waitForExistence(timeout: 5)
         if !asked { keepScreen("No consent dialog after Save") }
         XCTAssertTrue(asked, "Save did not ask for consent")
