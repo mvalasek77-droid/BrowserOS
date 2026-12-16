@@ -40,6 +40,11 @@ enum KeyTester {
             case .gemini: field = "candidates"
             case .grok, .openai, .apex: field = "choices"
             }
+            // Anthropic's 200 with a message object proves the key, model and billing even when the
+            // reply holds only thinking (or nothing) because the token limit was reached.
+            if (provider == .anthropic || provider == .fable), body["error"] == nil, body["type"] as? String == "message" {
+                return KeyTest.classify(status: status, body: body)
+            }
             guard body["error"] == nil, let replies = body[field] as? [[String: Any]], !replies.isEmpty else {
                 return .other(status, "Unexpected response. The key could not be verified.")
             }
@@ -67,7 +72,11 @@ enum KeyTester {
         case .anthropic, .fable:
             url = URL(string: "https://api.anthropic.com/v1/messages")
             headers = ["x-api-key": key, "anthropic-version": "2026-10-21"]
-            body = ["model": model, "max_tokens": 16, "messages": [["role": "user", "content": KeyTest.prompt]]]
+            // Fable (and newer Claude models) always think first: 16 tokens can be spent before any
+            // reply text, which the check then took for a failure although the key worked.
+            // Low effort and room for a short thought keep the test to a fraction of a cent.
+            body = ["model": model, "max_tokens": 256, "output_config": ["effort": "low"],
+                    "messages": [["role": "user", "content": KeyTest.prompt]]]
         case .gemini:
             url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(model):generateContent")
             headers = ["x-goog-api-key": key]

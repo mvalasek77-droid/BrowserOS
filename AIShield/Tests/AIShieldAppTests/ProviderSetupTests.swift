@@ -90,6 +90,14 @@ final class ProviderSetupTests: XCTestCase {
         }
     }
 
+    /// Fable thinks before answering; a reply that is only thinking still proves the key works.
+    func testFableThinkingOnlyReplyCountsAsWorking() async {
+        let session = stubSession()
+        defer { session.invalidateAndCancel() }
+        let result = await KeyTester.test(.fable, key: UUID().uuidString, model: "thinking-only", baseURL: "", session: session)
+        XCTAssertEqual(result.outcome, .works)
+    }
+
     func testErrorResponsesAndHTMLDoNotValidateOrRevealTheKey() async {
         let session = stubSession()
         defer { session.invalidateAndCancel() }
@@ -141,8 +149,12 @@ private final class ProviderStub: URLProtocol {
         switch url.host {
         case "api.anthropic.com":
             XCTAssertNotNil(request.value(forHTTPHeaderField: "x-api-key"))
-            XCTAssertEqual(payload?["max_tokens"] as? Int, 16)
-            reply = #"{"content":[{"type":"text","text":"OK"}]}"#
+            // Room for Fable's always-on thinking, at low effort.
+            XCTAssertEqual(payload?["max_tokens"] as? Int, 256)
+            XCTAssertEqual((payload?["output_config"] as? [String: Any])?["effort"] as? String, "low")
+            reply = model == "thinking-only"
+                ? #"{"type":"message","content":[{"type":"thinking","thinking":""}],"stop_reason":"max_tokens"}"#
+                : #"{"content":[{"type":"text","text":"OK"}]}"#
         case "generativelanguage.googleapis.com":
             XCTAssertNotNil(request.value(forHTTPHeaderField: "x-goog-api-key"))
             XCTAssertTrue(url.path.hasSuffix("fixture:generateContent"))
