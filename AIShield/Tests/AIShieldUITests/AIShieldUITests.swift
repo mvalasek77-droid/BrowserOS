@@ -111,9 +111,19 @@ final class AIShieldUITests: XCTestCase {
         keyField.typeText("xai-uitest-0000000000")
         XCTAssertTrue(app.staticTexts["To save, agree to the terms in Your Data below."].waitForExistence(timeout: 3)
                       || app.descendants(matching: .any)["provider.agreeHint"].exists, "no hint pointing to the terms")
-        // The navigation bar's Save runs the same save() as the in-form one, and stays on screen
-        // while the keyboard hides the lower half of the form.
-        let save = app.buttons["provider.toolbarSave"]
+        // Use the in-form Save: on a real phone a Live Activity or banner from another app can
+        // cover the navigation bar's Save. Close the keyboard, then drag the form up to it.
+        for name in ["return", "Return", "done", "Done"] where app.keyboards.buttons[name].exists {
+            app.keyboards.buttons[name].tap()
+            break
+        }
+        let save = app.buttons["provider.save"]
+        let window = app.windows.firstMatch
+        for _ in 0..<8 where !(save.exists && save.isHittable) {
+            window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+                .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+        }
+        if !(save.exists && save.isHittable) { keepScreen("In-form Save not reached") }
         tapWhenReady(save) // enabled with the sharing switch still off
         let agree = app.buttons["Agree and Save"]
         let asked = agree.waitForExistence(timeout: 5)
