@@ -4,8 +4,9 @@ import StoreKit
 enum AppLinks {
     /// Apple's standard license agreement. Replace if you publish your own terms.
     static let terms = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    /// TODO before release: replace with your hosted privacy policy (App Review requires one).
-    static let privacy = URL(string: "https://aishield.app/privacy")!
+    /// Hosted on the repository's GitHub Pages (docs/ai-threat-scan on master).
+    static let privacy = URL(string: "https://mvalasek77-droid.github.io/BrowserOS/ai-threat-scan/privacy.html")!
+    static let support = URL(string: "https://mvalasek77-droid.github.io/BrowserOS/ai-threat-scan/support.html")!
     static let manageSubscriptions = URL(string: "https://apps.apple.com/account/subscriptions")!
 }
 

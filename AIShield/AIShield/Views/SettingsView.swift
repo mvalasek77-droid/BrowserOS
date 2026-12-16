@@ -55,6 +55,12 @@ struct SettingsView: View {
                     } label: {
                         Label("How AI Threat Scan Works", systemImage: "book.pages")
                     }
+                    Link(destination: AppLinks.support) {
+                        Label("Help & Support", systemImage: "questionmark.circle")
+                    }
+                    Link(destination: AppLinks.privacy) {
+                        Label("Privacy Policy", systemImage: "hand.raised")
+                    }
 
                     if subscriptions.isUltra {
                         Link(destination: AppLinks.manageSubscriptions) {

@@ -9,7 +9,7 @@ AI Threat Scan checks the iPhone and its current network for attacks (forged HTT
 How to try it:
 1. On first launch, read the tutorial and accept the terms and limitations.
 2. Tap Scan Now. A summary appears in about 10 seconds. On a normal network it reports "No attack detected".
-3. Message Check tab: paste "Your Apple ID is locked. Verify now at https://apple-giftcard-verify.top/redeem". It is flagged as a likely scam.
+3. Check Message tab: paste "Your Apple ID is locked. Verify now at https://apple-giftcard-verify.top/redeem". Tap Analyze. It is flagged as a likely scam.
 4. Settings → What Each Plan Tests explains every check and which plan includes it.
 
 Subscriptions (Ultra and Max, one group, monthly, with free trials) unlock extra checks: a full banking-site certificate sweep, DNS Deep Dive, a password breach check, watched sites and a full audit. They also let the user add their own API key for cloud AI investigations. The free plan is fully functional with on-device Apple Intelligence.
@@ -27,8 +27,8 @@ The app sends test DNS queries and opens TLS connections (without loading pages)
 
 ## Checklist before submitting
 
-- [ ] Publish PRIVACY_POLICY.md at a public URL. Put it in App Store Connect and in `AppLinks.privacy` (UltraPaywallView.swift), replacing the placeholder aishield.app/privacy.
-- [ ] Fill in [DATE], [DEVELOPER NAME] and [CONTACT EMAIL] in the policy.
+- [x] Privacy policy and support pages published at https://mvalasek77-droid.github.io/BrowserOS/ai-threat-scan/ (docs/ai-threat-scan on master); `AppLinks.privacy` and `AppLinks.support` point there.
+- [x] Date and contact filled in on the published policy.
 - [ ] Decide on the terms link. `AppLinks.terms` points to Apple's standard EULA, which is fine unless you publish your own.
 - [ ] Paid Apps agreement, tax and banking set up.
 - [ ] Subscription group with `com.aishield.ultra.monthly` ($4.99, 1-week trial) and `com.aishield.max.monthly` ($19.99, 3-day trial). Each needs a display name, description and review screenshot (the paywall).

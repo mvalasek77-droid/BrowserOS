@@ -1,6 +1,6 @@
 # AI Threat Scan Privacy Policy
 
-_Last updated: [DATE OF PUBLICATION]_
+_Last updated: December 16, 2026_
 
 AI Threat Scan checks your iPhone and the network it's on for signs of attack, and checks messages for scams. It's built so that **we, the makers of AI Threat Scan, never receive your data.** We have no servers that collect it, no accounts, no analytics and no advertising.
 
@@ -64,4 +64,4 @@ If this policy changes, we'll update the date above. If a change affects what le
 
 ## 9. Contact
 
-[DEVELOPER NAME] · [CONTACT EMAIL]
+Questions about this policy or AI Threat Scan: mvalasek77@gmail.com. Support: https://mvalasek77-droid.github.io/BrowserOS/ai-threat-scan/support.html
