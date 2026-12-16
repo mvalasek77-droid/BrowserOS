@@ -70,7 +70,9 @@ final class AIShieldUITests: XCTestCase {
         let aiRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'AI Investigator'")).firstMatch
         waitUntilHittable(aiRow)
         aiRow.tap()
-        XCTAssertTrue(app.navigationBars["AI Investigator"].waitForExistence(timeout: 5), "tapping AI Investigator in Settings must open it")
+        let opened = app.navigationBars["AI Investigator"].waitForExistence(timeout: 5)
+        if !opened { keepScreen("AI Investigator did not open") }
+        XCTAssertTrue(opened, "tapping AI Investigator in Settings must open it")
         let claude = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Claude'")).firstMatch
         waitUntilHittable(claude)
         claude.tap()
@@ -114,7 +116,9 @@ final class AIShieldUITests: XCTestCase {
         let save = app.buttons["provider.toolbarSave"]
         tapWhenReady(save) // enabled with the sharing switch still off
         let agree = app.buttons["Agree and Save"]
-        XCTAssertTrue(agree.waitForExistence(timeout: 5), "Save did not ask for consent")
+        let asked = agree.waitForExistence(timeout: 5)
+        if !asked { keepScreen("No consent dialog after Save") }
+        XCTAssertTrue(asked, "Save did not ask for consent")
         agree.tap()
         XCTAssertFalse(app.alerts["Couldn't Save"].waitForExistence(timeout: 2), "saving the key failed")
 
@@ -226,6 +230,18 @@ final class AIShieldUITests: XCTestCase {
     }
 
     // MARK: Helpers
+
+    /// Keeps a screenshot and the element tree in the result bundle, for failures on a device.
+    private func keepScreen(_ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = name + " (elements)"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
 
     /// Tutorial pages, the terms (ticks the box and accepts), then skips alerts. Every tap
     /// waits for its element, so page animations can't race the next tap.
