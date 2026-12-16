@@ -88,6 +88,54 @@ final class AIShieldUITests: XCTestCase {
         add(shot)
     }
 
+    /// A tester's key "wouldn't save": Save stayed grey while the sharing switch was off. Save
+    /// must be tappable, ask for consent, store the key and keep it across a relaunch.
+    /// Uses a dummy Grok key (nothing is sent) and removes it at the end.
+    func testProviderKeySavesAndSurvivesRelaunch() {
+        app.terminate()
+        app.launchArguments = ["-UITestReset", "-UITestPlan", "max"]
+        app.launch()
+        skipOnboarding()
+        openAIInvestigator()
+        let grok = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Grok'")).firstMatch
+        waitUntilHittable(grok)
+        grok.tap()
+
+        let keyField = app.secureTextFields["provider.key"]
+        XCTAssertTrue(keyField.waitForExistence(timeout: 5), "the setup sheet did not open")
+        keyField.tap()
+        keyField.typeText("xai-uitest-0000000000")
+        let save = app.buttons["provider.save"]
+        tapWhenReady(save) // enabled with the sharing switch still off
+        let agree = app.buttons["Agree and Save"]
+        XCTAssertTrue(agree.waitForExistence(timeout: 5), "Save did not ask for consent")
+        agree.tap()
+        XCTAssertFalse(app.alerts["Couldn't Save"].waitForExistence(timeout: 2), "saving the key failed")
+
+        let saved = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Grok' AND label CONTAINS 'Key saved'")).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 5), "the Grok row does not show the saved key")
+
+        app.terminate()
+        app.launchArguments = ["-UITestPlan", "max"]
+        app.launch()
+        openAIInvestigator()
+        XCTAssertTrue(saved.waitForExistence(timeout: 5), "the key was lost after relaunching")
+
+        // Clean up: remove the dummy key.
+        saved.swipeLeft()
+        tapWhenReady(app.buttons["Remove"])
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Grok' AND NOT (label CONTAINS 'Key saved')")).firstMatch.waitForExistence(timeout: 5))
+    }
+
+    private func openAIInvestigator() {
+        app.tabBars.buttons["Settings"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        let aiRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'AI Investigator'")).firstMatch
+        waitUntilHittable(aiRow)
+        aiRow.tap()
+        XCTAssertTrue(app.navigationBars["AI Investigator"].waitForExistence(timeout: 5))
+    }
+
     func testHistoryAndSettingsReachable() {
         skipOnboarding()
         app.tabBars.buttons["History"].tap()

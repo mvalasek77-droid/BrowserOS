@@ -229,12 +229,15 @@ struct ProviderSetupView: View {
     @State private var loaded = false
     @State private var testState: TestState = .idle
     @State private var error: String?
+    @State private var askingConsent = false
 
     enum TestState: Equatable { case idle, testing, ok(String), failed(String) }
 
     private var draft: ProviderDraft { ProviderDraft(key: key, model: model, baseURL: baseURL) }
     private var issue: ProviderDraft.Issue? { draft.issue(for: provider, hasKey: ai.hasKey(provider)) }
-    private var canSave: Bool { issue == nil && consent && testState != .testing }
+    /// Save is tappable whenever a test isn't running; tapping it says what's missing instead of
+    /// a greyed-out button that gives no reason (testers took it for "Save doesn't work").
+    private var canTapSave: Bool { testState != .testing }
 
     var body: some View {
         NavigationStack {
@@ -314,13 +317,13 @@ struct ProviderSetupView: View {
 
                 Section {
                     Button("Save") { save() }
-                        .disabled(!canSave)
+                        .disabled(!canTapSave)
                         .accessibilityIdentifier("provider.save")
                 } footer: {
                     if let issue {
                         Text(issue.rawValue)
                     } else if !consent {
-                        Text("Review Your Data and turn on the sharing agreement to enable Save.")
+                        Text("Save will ask you to agree to sharing with \(provider.companyName) (see Your Data).")
                     } else if subscriptions.tier < provider.requiredTier {
                         Text("You can save this key now. Using \(provider.displayName) requires \(provider.requiredTier.name).")
                     }
@@ -366,9 +369,19 @@ struct ProviderSetupView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }.disabled(!canSave)
+                    Button("Save") { save() }.disabled(!canTapSave)
                         .accessibilityIdentifier("provider.toolbarSave")
                 }
+            }
+            .confirmationDialog("Share with \(provider.companyName)?", isPresented: $askingConsent, titleVisibility: .visible) {
+                Button("Agree and Save") {
+                    consent = true
+                    save()
+                }
+                .accessibilityIdentifier("provider.agreeAndSave")
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(provider.dataDisclosure)
             }
             .alert("Couldn't Save", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {
                 Button("OK", role: .cancel) {}
@@ -399,7 +412,17 @@ struct ProviderSetupView: View {
     }
 
     private func save() {
-        guard canSave else { return }
+        guard canTapSave else { return }
+        if let issue {
+            error = issue.rawValue
+            return
+        }
+        // Consent stays explicit (App Review 5.1.2(i)): the dialog shows the disclosure and
+        // only "Agree and Save" turns it on.
+        guard consent else {
+            askingConsent = true
+            return
+        }
         do {
             try ai.configure(provider, key: key, model: model, baseURL: baseURL, consent: consent)
             if subscriptions.tier >= provider.requiredTier { ai.active = provider }
