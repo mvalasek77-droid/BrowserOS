@@ -10,6 +10,12 @@ Apple processed [build 4](https://appstoreconnect.apple.com/apps/6845330231/test
 - The clean-run screenshot shows **Ultra & Max**, a single Close button, a $24.99 monthly renewal price and Restore Subscription. It does not establish Ultra trial eligibility or successful transactions.
 - The signed App Store package contains both product IDs, `com.aishield.ultra.monthly` and `com.aishield.max.monthly`. No local StoreKit configuration shipped.
 
+## Local StoreKit test · December 16, 2026
+
+A temporary macOS test app loaded `AIShield.storekit` explicitly with `SKTestSession` and used the project's `SubscriptionManager.swift` and `PlanTier.swift`. The original configuration returned no products. Changing just the format version or just the two introductory offer IDs also returned no products. With the version 4 format and a distinct local ID on each offer, StoreKit returned both plans. Product IDs, prices and trial periods stayed the same.
+
+The local test verified the one-week Ultra offer, Free → Ultra → Max, Max after calling Restore, Free after expiration and Max after resubscribing. It checked the cached plan at each transition. The asynchronous test purchase API returned an unknown error in this host, so the successful run used the synchronous StoreKit test API. This run did not cover reinstalling the app or making TestFlight purchases on the phone.
+
 ## TestFlight results
 
 | Check | Expected on the phone | Result |

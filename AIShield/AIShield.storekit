@@ -1,7 +1,7 @@
 {
   "identifier": "com.aishield.storekit",
   "type": "Configuration",
-  "version": 1,
+  "version": { "major": 4, "minor": 0 },
   "products": [],
   "subscriptionGroups": [
     {
@@ -18,6 +18,7 @@
           "groupNumber": 1,
           "internalID": "aishield_max_monthly",
           "introductoryOffer": {
+            "internalID": "770001",
             "internalDescription": "3 day free trial.",
             "numberOfPeriods": 1,
             "paymentMode": "free",
@@ -45,6 +46,7 @@
           "groupNumber": 2,
           "internalID": "aishield_ultra_monthly",
           "introductoryOffer": {
+            "internalID": "770002",
             "internalDescription": "1 week free trial for new subscribers.",
             "numberOfPeriods": 1,
             "paymentMode": "free",
