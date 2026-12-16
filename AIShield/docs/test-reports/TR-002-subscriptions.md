@@ -46,3 +46,14 @@ Setup now checks the key, model and endpoint before saving. A replacement update
 | Setup screen on iPhone | Pending. The simulator’s graphics service failed before the app could launch. |
 
 No personal keys, live provider requests or billed investigations were used. For the next phone run, record the provider, model, Test Key result, saved status after relaunch, investigation result and approximate charge. Keep keys and account identifiers out of the report.
+
+### December 16, 2026 · Build 5
+
+| Check | Result |
+| --- | --- |
+| Device tests, iPhone 17 Pro Max | 144 unit and 6 UI tests passed, 0 failures. |
+| Release build on the phone | Installed for manual scans. |
+| Upload | 1.0.0 (5) uploaded; processed (VALID), added to the Internal TestFlight group. Includes the key-saving fix (90ff39e), the single Close button on the paywall (401e088) and the StoreKit file as a project member. |
+| Subscription descriptions (en-US) | Ultra: "Deeper scans, DNS Deep Dive, your own cloud AI". Max: "Ultra plus watched sites, full audit, Claude Fable". Both subscriptions READY_TO_SUBMIT. |
+| Free trials | Ultra 1 week and Max 3 days, each active in 175 territories. |
+| Pending on the phone | Max paywall line shows the 3-day trial; keys save and survive a relaunch; one investigation per provider. |
