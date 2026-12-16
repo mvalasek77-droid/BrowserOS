@@ -98,6 +98,12 @@ final class AISettings: ObservableObject {
 
     func makeEngine(for p: AIProviderKind) -> InvestigationEngine? {
         guard isReady(p) else { return nil }
+        return buildEngine(for: p)
+    }
+
+    /// The engine for a provider from its saved key, model and endpoint, without the plan and
+    /// consent checks (`makeEngine` applies those). Separate so tests can verify the routing.
+    func buildEngine(for p: AIProviderKind) -> InvestigationEngine? {
         switch p {
         case .apple:
             return AppleIntelligence.makeEngine()

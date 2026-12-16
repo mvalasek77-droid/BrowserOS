@@ -17,6 +17,8 @@ struct ScanSummary: Hashable {
         let outcome: Severity?
         /// The finding titles that decided the outcome.
         let result: String
+        /// The plan this check belongs to; Ultra and Max checks are listed first.
+        var tier: PlanTier = .free
     }
 
     let tone: Tone
@@ -31,6 +33,13 @@ struct ScanSummary: Hashable {
     let tips: [String]
 
     var checksRun: Int { checked.filter { $0.outcome != nil }.count }
+
+    /// Max checks, then Ultra, then the checks every plan runs (stable within each group).
+    var checkedByTier: [CheckedItem] {
+        checked.enumerated().sorted { a, b in
+            a.element.tier != b.element.tier ? a.element.tier > b.element.tier : a.offset < b.offset
+        }.map(\.element)
+    }
 }
 
 enum ScanSummaryBuilder {
@@ -41,6 +50,8 @@ enum ScanSummaryBuilder {
         let idPrefixes: [String]
         /// Plan- or audit-only checks: left out of the summary when they didn't run.
         var optional = false
+        /// The plan that adds this check.
+        var tier: PlanTier = .free
     }
 
     private static let catalog: [Check] = [
@@ -59,11 +70,11 @@ enum ScanSummaryBuilder {
         Check(name: "Watched sites",
               lookedFor: "Whether the sites you chose to watch prove their identity and resolve to their real addresses.",
               attackerMove: "Target the specific bank or email you use with a convincing copy.",
-              idPrefixes: ["network.watched"], optional: true),
+              idPrefixes: ["network.watched"], optional: true, tier: .max),
         Check(name: "DNS deep dive",
               lookedFor: "Who answers your lookups, whether other DNS services are reachable, and whether every answer is honest.",
               attackerMove: "Take over how your phone looks up sites, so every app connects where they choose.",
-              idPrefixes: ["network.audit.dns"], optional: true),
+              idPrefixes: ["network.audit.dns"], optional: true, tier: .ultra),
         Check(name: "Traffic redirection",
               lookedFor: "Whether a proxy, proxy script or unknown VPN is routing your traffic elsewhere.",
               attackerMove: "Trick you into a profile or VPN that sends all your traffic through their machine.",
@@ -101,18 +112,28 @@ enum ScanSummaryBuilder {
             let matches = findings.filter { f in check.idPrefixes.contains { f.id.hasPrefix($0) } }
             if check.optional && matches.isEmpty { return nil }
             guard let worst = matches.map(\.severity).max() else {
-                return .init(name: check.name, lookedFor: check.lookedFor, attackerMove: check.attackerMove, outcome: nil, result: "Not checked in this scan")
+                return .init(name: check.name, lookedFor: check.lookedFor, attackerMove: check.attackerMove, outcome: nil,
+                             result: "Not checked in this scan", tier: check.tier)
             }
             let deciding = matches.filter { $0.severity == worst }.map(\.title)
             return .init(name: check.name, lookedFor: check.lookedFor, attackerMove: check.attackerMove, outcome: worst,
-                         result: deciding.joined(separator: "; "))
+                         result: deciding.joined(separator: "; "), tier: check.tier)
+        }
+        // On Ultra and Max the HTTPS test covers every banking site, not 6 at random: say so.
+        var shown = checked
+        if (report.planTier ?? .free) >= .ultra,
+           let https = checked.first(where: { $0.name == "HTTPS interception" }), https.outcome != nil {
+            shown.append(.init(name: "Full banking sweep",
+                               lookedFor: "All \(CertificateHeuristics.highValueHosts.count) banking, email, payment and messaging sites were checked for interception, instead of 6 picked at random.",
+                               attackerMove: "Intercept only a few banks or email providers and leave everything else alone, hoping a spot check misses it.",
+                               outcome: https.outcome, result: https.result, tier: .ultra))
         }
 
         let critical = findings.filter { $0.severity == .critical }
         let warnings = findings.filter { $0.severity == .warning }
         let networkCritical = critical.contains { $0.category == .network }
         let deviceCritical = critical.contains { $0.category == .device }
-        let ran = checked.filter { $0.outcome != nil }.count
+        let ran = shown.filter { $0.outcome != nil }.count
 
         var innocent: [String] = []
         if findings.contains(where: { ($0.id.hasPrefix("network.tls") && $0.severity >= .warning) || $0.id.hasPrefix("network.proxy") || $0.id == "device.managed" }) {
@@ -152,7 +173,7 @@ enum ScanSummaryBuilder {
                 tone: .alarm,
                 headline: networkCritical ? "This network may be attacking your connection" : "Your iPhone may be compromised",
                 explanation: "We ran \(ran) checks and \(critical.count == 1 ? "one found" : "\(critical.count) found") strong evidence of an attack:\n\(what)\n\nThis doesn't always mean someone is targeting you personally, but traffic or data could be exposed until you act.",
-                checked: checked,
+                checked: shown,
                 actions: dedupe(actions),
                 innocentExplanations: innocent,
                 tips: [])
@@ -164,7 +185,7 @@ enum ScanSummaryBuilder {
                 tone: .attention,
                 headline: "No attack found, but \(warnings.count == 1 ? "one thing needs" : "\(warnings.count) things need") your attention",
                 explanation: "We ran \(ran) checks. None showed an active attack, but these make one easier or look unusual:\n\(what)",
-                checked: checked,
+                checked: shown,
                 actions: dedupe(warnings.compactMap(\.recommendation)),
                 innocentExplanations: innocent,
                 tips: [])
@@ -180,7 +201,7 @@ enum ScanSummaryBuilder {
             tone: .reassuring,
             headline: "You're safe",
             explanation: "We ran \(ran) checks and none found signs of an attack: \(scope). No one appears to be intercepting, redirecting or altering your traffic.",
-            checked: checked,
+            checked: shown,
             actions: [],
             innocentExplanations: [],
             tips: dedupe(tips))

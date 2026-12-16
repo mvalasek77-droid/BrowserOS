@@ -31,7 +31,9 @@ enum BackgroundScanner {
             let previous = store.reports.first
             var all = findings
             if let previous { all += previous.findings(in: .device) }
-            let report = VPNTrust.applyRemembered(to: ScanReport(kind: .background, findings: all))
+            var scanned = ScanReport(kind: .background, findings: all)
+            scanned.planTier = PlanTier.stored
+            let report = VPNTrust.applyRemembered(to: scanned)
             store.add(report)
             await AlertService.shared.notifyIfNeeded(new: report, previous: previous)
             task.setTaskCompleted(success: !Task.isCancelled)

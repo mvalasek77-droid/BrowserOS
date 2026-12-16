@@ -2,7 +2,8 @@ import Foundation
 
 /// Minimal JSON-over-HTTPS client for the cloud engines, with errors customers can understand.
 enum HTTPJSON {
-    static let session: URLSession = {
+    /// A `var` only so tests can route requests to a stub; the app never replaces it.
+    static var session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
         // Max-rigor turns think at length and may run several web searches server-side
         // before the first byte comes back, so allow long silences.

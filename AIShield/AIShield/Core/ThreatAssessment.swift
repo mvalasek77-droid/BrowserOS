@@ -67,6 +67,9 @@ struct ScanReport: Identifiable, Codable, Hashable {
     var assessment: ThreatAssessment
     /// The user's answer to "Are you using a VPN?", when they were asked about this scan.
     var vpnAnswer: VPNAnswer? = nil
+    /// The plan the scan ran on, so its summary can show what Ultra or Max added.
+    /// Optional: reports saved before this field decode as nil (treated as Free).
+    var planTier: PlanTier? = nil
 
     enum Kind: String, Codable {
         case full = "Full scan"

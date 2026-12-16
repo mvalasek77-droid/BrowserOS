@@ -67,7 +67,9 @@ final class ScanEngine: ObservableObject {
         if kind == .network, let previous {
             all += previous.findings(in: .device)
         }
-        let report = VPNTrust.applyRemembered(to: ScanReport(kind: kind, findings: all))
+        var scanned = ScanReport(kind: kind, findings: all)
+        scanned.planTier = PlanTier.stored
+        let report = VPNTrust.applyRemembered(to: scanned)
         log.info("\(kind.rawValue, privacy: .public) finished: \(report.assessment.level.title, privacy: .public), \(report.assessment.criticalCount) critical, \(report.assessment.warningCount) warnings")
         withAnimation(.smooth(duration: 0.5)) { latest = report }
         history.add(report)

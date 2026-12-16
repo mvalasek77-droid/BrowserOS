@@ -139,6 +139,7 @@ extension ScanReport {
         var r = ScanReport(kind: kind, findings: VPNContext.apply(answer, to: findings), date: date)
         r.id = id
         r.vpnAnswer = answer
+        r.planTier = planTier
         return r
     }
 }

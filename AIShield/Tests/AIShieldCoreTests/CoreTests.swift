@@ -297,6 +297,42 @@ final class ScanSummaryTests: XCTestCase {
         XCTAssertTrue(s.explanation.contains("connection is private"))
         XCTAssertFalse(s.explanation.contains("tampering"))
     }
+
+    func testPaidChecksAreListedFirstWithTheirPlan() {
+        var r = ScanReport(kind: .full, findings: [
+            f("network.tls", .network, .pass), f("network.dns", .network, .pass),
+            f("network.watched.bank.example", .network, .pass), f("device.passcode", .device, .pass),
+        ])
+        r.planTier = .max
+        let s = ScanSummaryBuilder.build(r)
+        let ordered = s.checkedByTier
+        XCTAssertEqual(ordered.first?.name, "Watched sites")
+        XCTAssertEqual(ordered.first?.tier, .max)
+        XCTAssertEqual(ordered[1].name, "Full banking sweep")
+        XCTAssertEqual(ordered[1].tier, .ultra)
+        XCTAssertEqual(ordered[1].outcome, .pass)
+        // Free checks follow, in their usual order.
+        XCTAssertEqual(ordered[2].name, "HTTPS interception")
+        XCTAssertTrue(ordered.dropFirst(2).allSatisfy { $0.tier == .free })
+        XCTAssertEqual(s.checksRun, 5)
+        XCTAssertTrue(s.explanation.contains("We ran 5 checks"))
+    }
+
+    func testFreeScanHasNoPaidChecks() {
+        var r = ScanReport(kind: .full, findings: [f("network.tls", .network, .pass)])
+        r.planTier = .free
+        let s = ScanSummaryBuilder.build(r)
+        XCTAssertFalse(s.checked.contains { $0.tier > .free })
+        XCTAssertFalse(s.checked.contains { $0.name == "Full banking sweep" })
+        // Reports saved before the plan was recorded behave like Free.
+        XCTAssertNil(ScanReport(kind: .full, findings: []).planTier)
+    }
+
+    func testPlanSurvivesTheVPNAnswer() {
+        var r = ScanReport(kind: .full, findings: [f("network.tls", .network, .pass)])
+        r.planTier = .ultra
+        XCTAssertEqual(r.applyingVPNAnswer(.mine).planTier, .ultra)
+    }
 }
 
 final class AttackPlaybookTests: XCTestCase {

@@ -63,13 +63,36 @@ struct ScanSummaryCard: View {
 
             DisclosureGroup(isExpanded: $showChecks) {
                 VStack(alignment: .leading, spacing: 12) {
-                    ForEach(s.checked) { item in
+                    let items = s.checkedByTier
+                    let hasPaid = items.contains { $0.tier > .free }
+                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                        // A heading where each plan's group starts: Max and Ultra in red, first.
+                        if hasPaid && (index == 0 || items[index - 1].tier != item.tier) {
+                            Text(item.tier == .free ? "Every plan" : "\(item.tier.name) checks")
+                                .font(.caption.weight(.bold))
+                                .textCase(.uppercase)
+                                .foregroundStyle(item.tier == .free ? Color.secondary : Color.red)
+                                .padding(.top, index == 0 ? 0 : 6)
+                                .accessibilityAddTraits(.isHeader)
+                        }
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: item.outcome?.symbol ?? "circle.dashed")
                                 .foregroundStyle(item.outcome?.color ?? .secondary)
                                 .frame(width: 22)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(item.name).font(.subheadline.weight(.semibold))
+                                HStack(spacing: 6) {
+                                    Text(item.name).font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(item.tier > .free ? Color.red : Color.primary)
+                                    if item.tier > .free {
+                                        Text(item.tier.name.uppercased())
+                                            .font(.caption2.weight(.heavy))
+                                            .foregroundStyle(.white)
+                                            .padding(.horizontal, 6)
+                                            .padding(.vertical, 2)
+                                            .background(Color.red, in: Capsule())
+                                            .accessibilityLabel("\(item.tier.name) plan")
+                                    }
+                                }
                                 Text(item.lookedFor).font(.caption).foregroundStyle(.secondary)
                                 Label {
                                     Text("Attacker's move we hunted for: \(item.attackerMove)")

@@ -1,6 +1,6 @@
 # AI Threat Scan: finish testing and submit (checklist for Codex)
 
-**Branch:** `claude/intelligent-sagan-e9xt98` · **Bundle ID:** `com.aishield.app` · **Last uploaded build:** 1.0.0 (4) · **Expected tests on this branch:** 145 unit (125 Core + 20 App), 7 UI
+**Branch:** `claude/intelligent-sagan-e9xt98` · **Bundle ID:** `com.aishield.app` · **Last uploaded build:** 1.0.0 (4) · **Expected tests on this branch:** 149 unit (128 Core + 21 App), 7 UI
 
 Work top to bottom and tick each box. Report each section's result before starting the next. Who does each step is in brackets: **[Codex]** on the Mac, **[User]** on the phone or in App Store Connect.
 
