@@ -42,8 +42,10 @@ jobs:
           xcodegen generate
 
       - name: Pick and boot a 6.9-inch iPhone or 13-inch iPad simulator
+        env:
+          DEVICE: ${{ inputs.device || 'iphone' }}
         run: |
-          UDID=$(DEVICE="${{ inputs.device || 'iphone' }}" xcrun simctl list devices available -j | python3 -c '
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
           import json, os, sys
           devs = json.load(sys.stdin)["devices"]
           want = (lambda n: n.startswith("iPad Pro 13")) if os.environ["DEVICE"] == "ipad" else (lambda n: n.endswith("Pro Max"))
