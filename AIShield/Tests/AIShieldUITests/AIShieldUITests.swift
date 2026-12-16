@@ -110,6 +110,10 @@ final class AIShieldUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["To save, agree to the terms in Your Data below."].waitForExistence(timeout: 3)
                       || app.descendants(matching: .any)["provider.agreeHint"].exists, "no hint pointing to the terms")
         let save = app.buttons["provider.save"]
+        // The in-form Save sits below the model and data sections (rows load lazily, and the
+        // keyboard covers the lower half), so scroll the sheet down to it first.
+        let form = app.collectionViews.firstMatch
+        for _ in 0..<6 where !(save.exists && save.isHittable) { form.swipeUp() }
         tapWhenReady(save) // enabled with the sharing switch still off
         let agree = app.buttons["Agree and Save"]
         XCTAssertTrue(agree.waitForExistence(timeout: 5), "Save did not ask for consent")
