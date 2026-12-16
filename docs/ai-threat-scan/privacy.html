@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark}
+body{font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;max-width:760px;margin:0 auto;padding:32px 20px 64px;color:#1d1d1f;background:#fff}
+h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin-top:2em}
+a{color:#0066cc}table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid #d2d2d7;padding:8px;text-align:left;vertical-align:top}
+th{background:#f5f5f7}footer{margin-top:48px;font-size:14px;color:#6e6e73}
+@media (prefers-color-scheme:dark){body{background:#000;color:#f5f5f7}a{color:#2997ff}th{background:#1d1d1f}th,td{border-color:#424245}}
+</style><title>AI Threat Scan Privacy Policy</title></head><body>
+<h1>AI Threat Scan Privacy Policy</h1>
+<p><em>Last updated: December 16, 2026</em></p>
+<p>AI Threat Scan checks your iPhone and the network it's on for signs of attack, and checks messages for scams. It's built so that <strong>we, the makers of AI Threat Scan, never receive your data.</strong> We have no servers that collect it, no accounts, no analytics and no advertising.</p>
+<p>This policy explains what stays on your iPhone, what the app sends to other services to do its checks, and the choices you have.</p>
+<h2>1. What stays on your iPhone</h2>
+<p>These are stored only on your device and are deleted when you delete the app:</p>
+<ul>
+<li><strong>Scan results and history:</strong> findings, scores and dates.</li>
+<li><strong>Remembered networks for DNS watch:</strong> for up to 30 networks, the DNS servers your iPhone was given, the company that handled your lookups, and how those lookups behaved. These let AI Threat Scan notice when a network's DNS changes. You can clear them in Settings → DNS Deep Dive → Forget remembered networks.</li>
+<li><strong>Your settings:</strong> your answers (for example, whether a VPN is yours), the sites you chose to watch, your plan and the date you accepted the terms.</li>
+<li><strong>AI provider keys:</strong> if you add an API key for Claude, ChatGPT, Gemini, Grok or another provider, it's kept in the iOS Keychain on your iPhone. It is sent only to that provider, to make requests you ask for.</li>
+</ul>
+<p>AI Threat Scan does not read your contacts, photos, location, messages, call history or other apps' data. It sees a message only when you paste or share it into the app.</p>
+<h2>2. What the app sends to other services</h2>
+<p>To check your network, AI Threat Scan has to talk to services on the internet. None of these requests include your name, email, Apple ID or anything else that identifies you. As with any internet connection, each service sees your IP address.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>What it receives</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public DNS services (Cloudflare 1.1.1.1, Google 8.8.8.8, Akamai)</td>
+<td>DNS lookups for test names and well-known sites</td>
+<td>To check whether your DNS answers are honest and who is answering them</td>
+</tr>
+<tr>
+<td>rdap.org</td>
+<td>An IP address or domain name</td>
+<td>To find which company runs a DNS server, or how old a website's domain is</td>
+</tr>
+<tr>
+<td>Banking and other high-value websites, Apple and Google connectivity checks</td>
+<td>A secure connection, without loading or sending anything</td>
+<td>To check that their security certificates are genuine and haven't been replaced</td>
+</tr>
+<tr>
+<td>Have I Been Pwned (api.pwnedpasswords.com)</td>
+<td>Only the <strong>first 5 characters of a scrambled code</strong> (a SHA-1 hash) of a password you choose to check. Never the password itself or the full hash.</td>
+<td>To tell you whether that password has appeared in known data breaches</td>
+</tr>
+<tr>
+<td>Websites in a message you ask the AI to investigate</td>
+<td>A secure connection to check the site's certificate. The page is not opened.</td>
+<td>To check whether a link is a known scam pattern</td>
+</tr>
+</tbody>
+</table>
+<h2>3. AI investigations</h2>
+<ul>
+<li><strong>Apple Intelligence (default)</strong> runs on your iPhone. Nothing is sent anywhere.</li>
+<li><strong>Cloud AI (Claude, ChatGPT, Gemini, Grok or a provider you configure)</strong> is used only if you add your own API key and agree to the on-screen notice for that provider. When you then start an investigation, the app sends that provider the message you asked about or a summary of your scan results, plus the results of checks the AI asks for.</li>
+</ul>
+<p>That request goes <strong>directly from your iPhone to the provider, under your own account.</strong> It is governed by your agreement with that provider and their privacy policy. The provider bills you directly. We never see these requests or their answers.</p>
+<p>To stop, remove the key in Settings → AI Investigator.</p>
+<h2>4. Purchases</h2>
+<p>Subscriptions are handled entirely by Apple through the App Store. We receive no payment details. Apple tells the app only which plan is active.</p>
+<h2>5. Notifications and background checks</h2>
+<p>If you allow notifications, AI Threat Scan alerts you when a scan finds something. Background scans run on your iPhone, and their results stay on your iPhone.</p>
+<h2>6. Children</h2>
+<p>AI Threat Scan isn't directed at children under 13 and doesn't knowingly collect any information from anyone.</p>
+<h2>7. Your choices</h2>
+<ul>
+<li>Delete scan history (History tab → Delete History), remembered networks (Settings → DNS Deep Dive) or AI keys (Settings → AI Investigator) at any time.</li>
+<li>Use AI Threat Scan without any cloud AI provider.</li>
+<li>Delete the app to remove everything it stored on your iPhone.</li>
+</ul>
+<p>Because we don't collect your data, we have nothing to export or delete on our side. If you used a cloud AI provider, contact them about any data they keep.</p>
+<h2>8. Changes</h2>
+<p>If this policy changes, we'll update the date above. If a change affects what leaves your iPhone, the app will show it to you before it takes effect.</p>
+<h2>9. Contact</h2>
+<p>Questions about this policy or AI Threat Scan: <a href="mailto:mvalasek77@gmail.com">mvalasek77@gmail.com</a>. Support: <a href="support.html">AI Threat Scan Support</a>.</p>
+<footer>AI Threat Scan · <a href="privacy.html">Privacy Policy</a> · <a href="support.html">Support</a></footer>
+</body></html>
