@@ -23,6 +23,7 @@ struct GeminiEngine: InvestigationEngine {
                 "tools": [["functionDeclarations": declarations]],
             ]
             let response = try await HTTPJSON.post(endpoint, headers: ["x-goog-api-key": apiKey], body: body, provider: providerName)
+            toolbox.reportModel(response["modelVersion"] as? String)
             guard let candidate = (response["candidates"] as? [[String: Any]])?.first else {
                 throw InvestigationError(message: "Gemini declined to analyze this content.")
             }

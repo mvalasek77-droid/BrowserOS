@@ -87,6 +87,33 @@ final class EngineRoutingTests: XCTestCase {
     }
 }
 
+final class AnsweredByTests: XCTestCase {
+    func testFallbackModelIsFlaggedButDatedVersionsAreNot() {
+        var r = InvestigationReport(body: "b", provider: .fable)
+        r.requestedModel = "claude-fable-5-2"
+        r.answeredBy = "claude-fable-5-2"
+        XCTAssertFalse(r.answeredByFallback)
+        r.answeredBy = "claude-fable-5-2-20261101"
+        XCTAssertFalse(r.answeredByFallback)
+        r.answeredBy = "claude-opus-5-5"
+        XCTAssertTrue(r.answeredByFallback)
+        r.answeredBy = nil
+        XCTAssertFalse(r.answeredByFallback)
+    }
+
+    func testAnthropicEngineReportsTheAnsweringModel() async throws {
+        let saved = HTTPJSON.session
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [RoutingStub.self]
+        HTTPJSON.session = URLSession(configuration: config)
+        defer { HTTPJSON.session = saved }
+        let engine = AnthropicEngine(apiKey: "k", model: "claude-opus-5-5", profile: .standard)
+        let toolbox = InvestigatorToolbox(historySummary: { "" }, report: { _ in })
+        _ = try await engine.investigate(system: "s", prompt: "p", toolbox: toolbox)
+        XCTAssertEqual(toolbox.reportedModel, "claude-opus-5-5")
+    }
+}
+
 /// Records each request and answers with a one-turn final report in the provider's format.
 private final class RoutingStub: URLProtocol {
     struct Seen {

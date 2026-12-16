@@ -21,6 +21,7 @@ struct OpenAICompatibleEngine: InvestigationEngine {
             try Task.checkCancellation()
             let body: [String: Any] = ["model": model, "messages": messages, "tools": tools, "tool_choice": "auto"]
             let response = try await HTTPJSON.post(endpoint, headers: ["Authorization": "Bearer \(apiKey)"], body: body, provider: providerName)
+            toolbox.reportModel(response["model"] as? String)
             guard let choice = (response["choices"] as? [[String: Any]])?.first,
                   let message = choice["message"] as? [String: Any] else {
                 throw InvestigationError(message: "\(providerName) returned an empty response.")

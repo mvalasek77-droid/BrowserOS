@@ -33,6 +33,7 @@ final class InvestigatorToolbox: @unchecked Sendable {
     private let lock = NSLock()
     private var calls = 0
     private var lastCost: Double?
+    private var lastModel: String?
 
     init(historySummary: @escaping @Sendable () async -> String,
          report: @escaping StepReporter,
@@ -55,6 +56,15 @@ final class InvestigatorToolbox: @unchecked Sendable {
     /// The latest estimate, read synchronously when the report is built so it can't race the
     /// main-actor update of the live readout.
     var reportedCost: Double? { lock.withLock { lastCost } }
+
+    /// The model the provider says produced the latest reply. It can differ from the one
+    /// requested (Anthropic reruns a refused request on a fallback model).
+    func reportModel(_ model: String?) {
+        guard let model, !model.isEmpty else { return }
+        lock.withLock { lastModel = model }
+    }
+
+    var reportedModel: String? { lock.withLock { lastModel } }
 
     static let specs: [ToolSpec] = [
         ToolSpec(

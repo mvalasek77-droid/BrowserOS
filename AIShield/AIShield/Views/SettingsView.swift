@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 struct SettingsView: View {
     @AppStorage(AppSettings.alertsEnabled) private var alertsEnabled = true
@@ -143,10 +144,11 @@ struct SettingsView: View {
                     Toggle(isOn: $alertsEnabled) {
                         Label("Alert me about new threats", systemImage: "bell.badge")
                     }
+                    if alertsEnabled { AlertStatusRow() }
                 } header: {
                     Text("Monitoring")
                 } footer: {
-                    Text("iOS decides how often background checks run, usually every few hours.")
+                    Text("Rescans on network changes run while AI Threat Scan is open. Background checks run when iOS allows, usually every few hours, and stop if you swipe the app away. Alerts cover new warnings and possible attacks.")
                 }
 
                 Section("What AI Threat Scan checks") {
@@ -213,5 +215,63 @@ struct SettingsView: View {
             Text(text).font(.caption).foregroundStyle(.secondary)
         }
         .padding(.vertical, 2)
+    }
+}
+
+/// Whether alerts can actually reach the customer, with a way to fix it and a test alert.
+/// The toggle above alone can't tell: iOS permission may never have been given, or was turned off.
+private struct AlertStatusRow: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
+    @State private var status: UNAuthorizationStatus?
+    @State private var testResult: String?
+
+    var body: some View {
+        Group {
+            switch status {
+            case .none:
+                ProgressView()
+            case .notDetermined?:
+                Button("Turn On Alerts", systemImage: "bell") {
+                    Task {
+                        _ = await AlertService.shared.requestAuthorization()
+                        await refresh()
+                    }
+                }
+                .accessibilityIdentifier("alerts.turnOn")
+            case .denied?:
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Alerts are blocked in iOS Settings", systemImage: "bell.slash")
+                        .foregroundStyle(.orange)
+                        .accessibilityIdentifier("alerts.blocked")
+                    Button("Open Settings") {
+                        if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                    }
+                }
+            default:
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Alerts are on", systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                        .accessibilityIdentifier("alerts.on")
+                    Button("Send Test Alert", systemImage: "bell.and.waves.left.and.right") {
+                        Task {
+                            testResult = await AlertService.shared.sendTestAlert()
+                                ? "Sent. It should appear at the top of the screen."
+                                : "iOS didn't accept the alert. Check Settings > Notifications > AI Threat Scan."
+                        }
+                    }
+                    .accessibilityIdentifier("alerts.test")
+                    if let testResult { Text(testResult).font(.caption).foregroundStyle(.secondary) }
+                }
+            }
+        }
+        .task { await refresh() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await refresh() } }
+        }
+    }
+
+    private func refresh() async {
+        status = await AlertService.shared.authorizationStatus()
     }
 }

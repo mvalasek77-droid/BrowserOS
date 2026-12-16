@@ -132,6 +132,59 @@ final class AIShieldUITests: XCTestCase {
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Grok' AND NOT (label CONTAINS 'Key saved')")).firstMatch.waitForExistence(timeout: 5))
     }
 
+    /// Alerts must be able to reach the customer: Settings shows the real iOS permission, and
+    /// Send Test Alert puts a banner on screen while the app is open (no foreground delegate
+    /// used to mean no banner at all).
+    func testTestAlertShowsABannerWhileTheAppIsOpen() {
+        skipOnboarding()
+        app.tabBars.buttons["Settings"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        let on = app.descendants(matching: .any)["alerts.on"]
+        let turnOn = app.buttons["alerts.turnOn"]
+        let blocked = app.descendants(matching: .any)["alerts.blocked"]
+        for _ in 0..<8 where !(on.exists || turnOn.exists || blocked.exists) { app.swipeUp() }
+        XCTAssertTrue(on.exists || turnOn.exists || blocked.exists, "Settings doesn't show whether alerts can arrive")
+        if blocked.exists {
+            // Permission was turned off on this phone: the app says so; nothing else to test here.
+            XCTAssertTrue(app.buttons["Open Settings"].exists)
+            return
+        }
+        if turnOn.exists {
+            let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            turnOn.tap()
+            let allow = springboard.buttons["Allow"]
+            if allow.waitForExistence(timeout: 5) { allow.tap() }
+            XCTAssertTrue(on.waitForExistence(timeout: 5), "turning on alerts didn't take")
+        }
+        let send = app.buttons["alerts.test"]
+        for _ in 0..<4 where !(send.exists && send.isHittable) { app.swipeUp() }
+        tapWhenReady(send)
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let banner = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Test alert' OR label CONTAINS 'Alerts from AI Threat Scan are working'")).firstMatch
+        XCTAssertTrue(banner.waitForExistence(timeout: 8), "the test alert never appeared on screen")
+    }
+
+    /// On a paid plan the summary lists what that plan added (in red) above the free checks.
+    func testPaidPlanSummaryListsItsChecksFirst() {
+        app.terminate()
+        app.launchArguments = ["-UITestReset", "-UITestPlan", "max"]
+        app.launch()
+        skipOnboarding()
+        let scanNow = app.buttons["Scan Now"]
+        XCTAssertTrue(scanNow.waitForExistence(timeout: 60), "the first scan did not finish")
+        scanNow.tap()
+        let summary = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'What we checked'")).firstMatch
+        XCTAssertTrue(summary.waitForExistence(timeout: 60))
+        summary.tap()
+        // Each row is one combined accessibility element; match on text inside it.
+        let sweep = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Full banking sweep'")).firstMatch
+        XCTAssertTrue(sweep.waitForExistence(timeout: 5), "the Ultra banking sweep isn't listed")
+        let https = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Whether anyone is decrypting your secure connections'")).firstMatch
+        for _ in 0..<4 where !https.exists { app.swipeUp() }
+        XCTAssertTrue(https.exists)
+        XCTAssertLessThan(sweep.frame.minY, https.frame.minY, "paid checks must come before the free ones")
+    }
+
     private func openAIInvestigator() {
         app.tabBars.buttons["Settings"].tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))

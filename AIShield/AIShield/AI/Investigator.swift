@@ -15,6 +15,17 @@ struct InvestigationReport: Equatable {
     var provider: AIProviderKind
     /// Estimated provider charge in USD, when the provider reports usage.
     var estimatedCostUSD: Double? = nil
+    /// The model that was asked, and the one the provider says answered.
+    var requestedModel: String? = nil
+    var answeredBy: String? = nil
+
+    /// True when the provider answered with a different model than the one chosen, such as
+    /// Anthropic's fallback after a refusal. Dated versions of the same model don't count.
+    var answeredByFallback: Bool {
+        guard let requestedModel, let answeredBy, !requestedModel.isEmpty else { return false }
+        return !answeredBy.lowercased().hasPrefix(requestedModel.lowercased())
+            && !requestedModel.lowercased().hasPrefix(answeredBy.lowercased())
+    }
 }
 
 /// Runs one investigation at a time and publishes its live timeline.
@@ -60,6 +71,7 @@ final class Investigator: ObservableObject {
             huntDepth: kind.huntDepth)
         let system = Self.systemPrompt(depth: kind.huntDepth, webSearch: kind.supportsWebSearch)
         let prompt = Self.prompt(for: investigationCase, compact: kind.isOnDevice)
+        let requestedModel = kind.isOnDevice ? nil : settings.model(kind)
 
         task = Task { [weak self] in
             do {
@@ -67,6 +79,8 @@ final class Investigator: ObservableObject {
                 try Task.checkCancellation()
                 var report = Self.parse(text, provider: kind)
                 report.estimatedCostUSD = toolbox.reportedCost
+                report.requestedModel = requestedModel
+                report.answeredBy = kind.isOnDevice ? nil : (toolbox.reportedModel ?? requestedModel)
                 self?.finish(.finished(report))
             } catch is CancellationError {
                 // cancelled by the user; phase already reset

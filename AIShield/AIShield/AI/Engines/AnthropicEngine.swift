@@ -65,6 +65,7 @@ struct AnthropicEngine: InvestigationEngine {
             let response = try await HTTPJSON.post(endpoint, headers: headers, body: body, provider: providerName)
             meter.add(usage: response["usage"] as? [String: Any], model: (response["model"] as? String) ?? model)
             toolbox.reportCost(meter.estimatedUSD)
+            toolbox.reportModel(response["model"] as? String)
 
             let content = response["content"] as? [[String: Any]] ?? []
             messages.append(["role": "assistant", "content": content])

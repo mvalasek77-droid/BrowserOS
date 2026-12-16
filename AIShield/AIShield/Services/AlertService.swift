@@ -9,6 +9,26 @@ final class AlertService: @unchecked Sendable {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
+    /// Whether iOS lets the app show notifications at all.
+    func authorizationStatus() async -> UNAuthorizationStatus {
+        await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+    }
+
+    /// A sample alert so customers can see alerts arrive. Returns false if iOS refused it.
+    func sendTestAlert() async -> Bool {
+        let content = UNMutableNotificationContent()
+        content.title = "Test alert"
+        content.body = "Alerts from AI Threat Scan are working. You'll get one like this when a scan finds a new threat."
+        content.sound = .default
+        let request = UNNotificationRequest(identifier: "test-alert", content: content, trigger: nil)
+        do {
+            try await UNUserNotificationCenter.current().add(request)
+            return true
+        } catch {
+            return false
+        }
+    }
+
     var alertsEnabled: Bool {
         UserDefaults.standard.object(forKey: AppSettings.alertsEnabled) as? Bool ?? true
     }
@@ -27,6 +47,17 @@ final class AlertService: @unchecked Sendable {
         content.interruptionLevel = worst.severity == .critical ? .timeSensitive : .active
         let request = UNNotificationRequest(identifier: report.id.uuidString, content: content, trigger: nil)
         try? await UNUserNotificationCenter.current().add(request)
+    }
+}
+
+/// Shows alerts as banners while AI Threat Scan is open. Without a delegate iOS hides an app's
+/// notifications while it's in the foreground, and rescans on network changes only run then.
+final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
+    static let shared = NotificationPresenter()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }
 

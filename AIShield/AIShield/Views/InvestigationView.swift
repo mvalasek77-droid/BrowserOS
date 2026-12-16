@@ -182,6 +182,19 @@ struct InvestigationCard: View {
             Text(markdown(report.body))
                 .font(.subheadline)
                 .textSelection(.enabled)
+            Label(report.provider.isOnDevice
+                  ? "Answered by Apple Intelligence on this iPhone"
+                  : "Answered by \(report.provider.displayName) · \(report.answeredBy ?? report.requestedModel ?? "")",
+                  systemImage: report.provider.isOnDevice ? "lock.fill" : "cpu")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("investigation.answeredBy")
+            if report.answeredByFallback {
+                Label("\(report.provider.companyName) answered with a different model than \(report.requestedModel ?? "the one you chose"), usually because the chosen model declined this content.",
+                      systemImage: "arrow.triangle.branch")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
             if let cost = report.estimatedCostUSD {
                 Label("Estimated cost: \(cost.formatted(.currency(code: "USD"))), billed by \(report.provider.companyName) to your account.",
                       systemImage: "dollarsign.circle")

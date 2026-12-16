@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct AIShieldApp: App {
@@ -19,6 +20,7 @@ struct AIShieldApp: App {
         _history = StateObject(wrappedValue: store)
         _engine = StateObject(wrappedValue: ScanEngine(history: store))
         BackgroundScanner.register()
+        UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
     }
 
     var body: some Scene {
