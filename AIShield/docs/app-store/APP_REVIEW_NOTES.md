@@ -18,6 +18,8 @@ If the paywall shows Apple's "Subscription Unavailable" screen, the products are
 
 Cloud AI (guideline 5.1.2): no personal data goes to a third-party AI unless the user adds their own API key for that provider and accepts a per-provider consent screen that names the provider and what will be sent. Requests go directly from the device to the provider under the user's own account. We operate no servers. Reviewers don't need an API key: the app works fully without one.
 
+VPN (answering App Review's automated VPN question): AI Threat Scan has no VPN functionality. It does not use the NetworkExtension framework, has no VPN or network-extension entitlement, creates no VPN tunnel or profile, and does not route, filter, inspect or modify any traffic. As one of its security checks, it only detects whether a VPN from another app is already active, by reading the device's network interface list (getifaddrs) and the system proxy settings. When it finds one, it asks the user whether that VPN is theirs, so a rogue VPN or configuration profile can be flagged. No user information is collected through this check. Its result stays on the device, and nothing is sent to us or to any third party.
+
 Permissions:
 - Local Network: requested only when the user starts a DNS Deep Dive, to ask the Wi-Fi router which DNS software it runs.
 - Notifications: to alert the user when a background scan finds a problem.
