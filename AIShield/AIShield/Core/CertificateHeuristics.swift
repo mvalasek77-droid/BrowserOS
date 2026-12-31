@@ -89,7 +89,14 @@ enum CertificateHeuristics {
         return probeHosts(sample: sample, using: &rng)
     }
 
-    static func evaluate(_ observations: [TLSObservation]) -> [Finding] {
+    /// The chain's root, as iOS summarizes it: what "This change is expected" remembers.
+    static func anchor(_ obs: TLSObservation) -> String? {
+        guard obs.chainSubjects.count > 1, let last = obs.chainSubjects.last, last != "?" else { return nil }
+        return last
+    }
+
+    /// - Parameter accepted: host → root the user confirmed as expected for that host.
+    static func evaluate(_ observations: [TLSObservation], accepted: [String: String] = [:]) -> [Finding] {
         var findings: [Finding] = []
         var reachable = 0
         // Hosts whose certificates iOS confirmed in Certificate Transparency logs. Comparing
@@ -160,15 +167,30 @@ enum CertificateHeuristics {
                 let matches = expected.contains { family in
                     lowered.contains { $0.contains(family.lowercased()) }
                 }
-                if !matches {
+                if !matches, let root = anchor(obs), accepted[obs.host] == root {
+                    // The user confirmed this exact site and root as expected. A different root
+                    // (or a missing one) still raises the warning below.
+                } else if !matches, obs.certificateTransparency == true, issuers.contains(where: isKnownPublicCA) {
+                    // iOS verified the certificate in public Certificate Transparency logs, which
+                    // certificates from a root installed on the phone never are: the site itself
+                    // moved to another public authority.
+                    findings.append(Finding(
+                        id: "\(checkID).changedca.\(obs.host)",
+                        category: .network,
+                        title: "\(obs.host) changed certificate authority",
+                        detail: "\(obs.host) now uses \(issuers.first ?? "a different authority") (chain: \(obs.chainSubjects.joined(separator: " → "))) instead of the authorities it normally uses (\(expected.joined(separator: ", "))). iOS confirmed this certificate is published in public Certificate Transparency logs, as every genuine certificate must be. Certificates from a root installed on this iPhone are not, so this is the site's own change, not interception.",
+                        severity: .info,
+                        aiContext: "Verified genuine: publicly logged and issued by a public certificate authority. Sites switch authorities routinely. This is not evidence of interception."
+                    ))
+                } else if !matches {
                     findings.append(Finding(
                         id: "\(checkID).unexpected.\(obs.host)",
                         category: .network,
                         title: "Unexpected certificate authority for \(obs.host)",
                         detail: "The chain for \(obs.host) is \(obs.chainSubjects.joined(separator: " → ")). It is trusted by this device but is not from the authorities this site normally uses (\(expected.joined(separator: ", "))). A custom root certificate may be installed.",
                         severity: .warning,
-                        recommendation: "Check Settings > General > About > Certificate Trust Settings for root certificates you didn't install.",
-                        aiContext: "Installed root certificates are how stealthy interception avoids browser warnings."
+                        recommendation: "Check Settings > General > About > Certificate Trust Settings for root certificates you didn't install. If this device is managed by your work or school, or you know the site changed its certificate, open this warning and tap \"This change is expected\".",
+                        aiContext: "Installed root certificates are how stealthy interception avoids browser warnings. iOS could not confirm this certificate in public Certificate Transparency logs."
                     ))
                 }
             }

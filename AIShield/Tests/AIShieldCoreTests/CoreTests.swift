@@ -394,6 +394,51 @@ final class HardenedTLSTests: XCTestCase {
                        certificateTransparency: ct, leafValidityDays: days)
     }
 
+    /// GitHub's real chain after its Dec 2026 move to Let's Encrypt, as seen on a tester's iPhone.
+    private let githubLetsEncrypt = ["github.com", "YE2", "Root YE", "ISRG Root X2"]
+
+    /// A logged certificate from a public authority is the site's own change: noted, not warned.
+    func testLoggedSwitchToPublicAuthorityIsInfo() {
+        let f = CertificateHeuristics.evaluate([obs("github.com", githubLetsEncrypt)])
+        XCTAssertEqual(f.map(\.id), ["network.tls.changedca.github.com"])
+        XCTAssertEqual(f.first?.severity, .info)
+        XCTAssertTrue(f.first?.detail.contains("Certificate Transparency") == true)
+    }
+
+    /// Without CT confirmation the same chain still warns: better safe than sorry.
+    func testUnconfirmedSwitchStillWarns() {
+        for ct in [nil, false] as [Bool?] {
+            let f = CertificateHeuristics.evaluate([obs("github.com", githubLetsEncrypt, ct: ct)])
+            XCTAssertTrue(f.contains { $0.id == "network.tls.unexpected.github.com" && $0.severity == .warning }, "ct: \(String(describing: ct))")
+        }
+    }
+
+    /// A private root never counts as a public authority, logged flag or not.
+    func testPrivateRootStillWarnsEvenIfFlaggedLogged() {
+        let f = CertificateHeuristics.evaluate([obs("github.com", ["github.com", "Totally Legit Root CA"])])
+        XCTAssertTrue(f.contains { $0.id == "network.tls.unexpected.github.com" && $0.severity == .warning })
+    }
+
+    /// "This change is expected" excuses that site with that root only.
+    func testAcceptedRootIsExcusedOnlyForThatRoot() {
+        let accepted = ["github.com": "ISRG Root X2"]
+        let same = CertificateHeuristics.evaluate([obs("github.com", githubLetsEncrypt, ct: false)], accepted: accepted)
+        XCTAssertEqual(same.map(\.severity), [.pass])
+        let other = CertificateHeuristics.evaluate([obs("github.com", ["github.com", "Corp Inspection CA", "Corp Root"], ct: false)], accepted: accepted)
+        XCTAssertTrue(other.contains { $0.id == "network.tls.unexpected.github.com" && $0.severity == .warning })
+        let otherSite = CertificateHeuristics.evaluate([obs("www.apple.com", ["www.apple.com", "YE2", "ISRG Root X2"], ct: false)], accepted: accepted)
+        XCTAssertTrue(otherSite.contains { $0.id == "network.tls.unexpected.www.apple.com" })
+    }
+
+    /// Acceptance can't hide interception: an unlogged certificate is still critical.
+    func testAcceptedRootDoesNotHideUnloggedCertificate() {
+        let f = CertificateHeuristics.evaluate([
+            obs("www.google.com", ["www.google.com", "WR2", "GTS Root R1"]),
+            obs("github.com", githubLetsEncrypt, ct: false),
+        ], accepted: ["github.com": "ISRG Root X2"])
+        XCTAssertTrue(f.contains { $0.id == "network.tls.unlogged.github.com" && $0.severity == .critical })
+    }
+
     func testLongLivedCertificateIsForged() {
         let f = CertificateHeuristics.evaluate([obs("www.chase.com", ["www.chase.com", "DigiCert EV RSA CA G2"], days: 825)])
         XCTAssertEqual(f.first?.severity, .critical)

@@ -385,6 +385,9 @@ struct FindingDetailView: View {
                     if finding.id == DNSWatch.findingID + ".changed" {
                         DNSChangeConfirmation()
                     }
+                    if finding.id.hasPrefix(CertificateHeuristics.checkID + ".unexpected.") {
+                        CertificateChangeConfirmation(host: String(finding.id.dropFirst((CertificateHeuristics.checkID + ".unexpected.").count)))
+                    }
                     if finding.id.hasPrefix("network.dns") || finding.id.hasPrefix(DNSWatch.findingID) {
                         NavigationLink {
                             DNSDeepDiveView()
@@ -430,6 +433,40 @@ struct FindingDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             Label(title, systemImage: symbol).font(.headline).accessibilityAddTraits(.isHeader)
             Text(text).font(.body).foregroundStyle(.secondary).textSelection(.enabled)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassSurface(cornerRadius: Metrics.rowRadius)
+    }
+}
+
+/// Lets the user accept a site's new certificate authority (the site switched authorities, or a
+/// work or school device inspects traffic). Only that site with that exact root is excused.
+struct CertificateChangeConfirmation: View {
+    let host: String
+    @EnvironmentObject private var engine: ScanEngine
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmed = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Is this change expected?", systemImage: "person.fill.questionmark").font(.headline)
+            Text("For example: \(host) announced a new certificate authority, or this iPhone is managed by your work or school. If so, AI Threat Scan will accept this authority for \(host) only. If the certificate for \(host) ever changes to a different authority, you'll be warned again. If you're not sure, leave this warning in place.")
+                .font(.subheadline).foregroundStyle(.secondary)
+            Button {
+                guard CertificateAuthorityStore.acceptLastSeen(for: host) else { return }
+                confirmed = true
+                Task {
+                    await engine.runNetworkScan()
+                    dismiss()
+                }
+            } label: {
+                Label(confirmed ? "Re-checking…" : "This change is expected", systemImage: confirmed ? "hourglass" : "checkmark")
+                    .frame(maxWidth: .infinity)
+            }
+            .secondaryGlassButton()
+            .disabled(confirmed || CertificateAuthorityStore.lastSeenRoot(for: host) == nil)
+            .accessibilityIdentifier("certificate.expected")
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)

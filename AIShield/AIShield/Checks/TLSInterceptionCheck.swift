@@ -30,7 +30,8 @@ struct TLSInterceptionCheck: SecurityCheck {
             for await obs in group { out.append(obs) }
             return out.sorted { $0.host < $1.host }
         }
-        return CertificateHeuristics.evaluate(observations)
+        CertificateAuthorityStore.recordSeen(observations)
+        return CertificateHeuristics.evaluate(observations, accepted: CertificateAuthorityStore.accepted())
     }
 
     static func probe(_ host: String) async -> TLSObservation {
@@ -117,5 +118,53 @@ private final class ChainCapture: NSObject, URLSessionTaskDelegate, @unchecked S
         }
 
         return (.performDefaultHandling, nil)
+    }
+}
+
+/// Certificate authorities the user confirmed as expected, per site ("This change is expected"
+/// on an unexpected-authority warning). Only that site with that exact root is excused: any
+/// other root still raises the warning.
+enum CertificateAuthorityStore {
+    private static let acceptedKey = "acceptedCertificateRoots"
+    private static let seenKey = "lastSeenCertificateRoots"
+    private static let lock = NSLock()
+
+    static func accepted() -> [String: String] {
+        lock.withLock { UserDefaults.standard.dictionary(forKey: acceptedKey) as? [String: String] ?? [:] }
+    }
+
+    /// The root each site presented in the latest scan, so the warning's button accepts what
+    /// the user was shown.
+    static func recordSeen(_ observations: [TLSObservation]) {
+        lock.withLock {
+            var seen = UserDefaults.standard.dictionary(forKey: seenKey) as? [String: String] ?? [:]
+            for obs in observations {
+                if let root = CertificateHeuristics.anchor(obs) { seen[obs.host] = root }
+            }
+            UserDefaults.standard.set(seen, forKey: seenKey)
+        }
+    }
+
+    static func lastSeenRoot(for host: String) -> String? {
+        lock.withLock { (UserDefaults.standard.dictionary(forKey: seenKey) as? [String: String])?[host] }
+    }
+
+    /// Accepts the root last seen for this site. Returns false if there is none to accept.
+    @discardableResult
+    static func acceptLastSeen(for host: String) -> Bool {
+        guard let root = lastSeenRoot(for: host) else { return false }
+        lock.withLock {
+            var accepted = UserDefaults.standard.dictionary(forKey: acceptedKey) as? [String: String] ?? [:]
+            accepted[host] = root
+            UserDefaults.standard.set(accepted, forKey: acceptedKey)
+        }
+        return true
+    }
+
+    static func reset() {
+        lock.withLock {
+            UserDefaults.standard.removeObject(forKey: acceptedKey)
+            UserDefaults.standard.removeObject(forKey: seenKey)
+        }
     }
 }

@@ -31,6 +31,31 @@ final class InvestigatorTests: XCTestCase {
         XCTAssertTrue(Investigator.systemPrompt(depth: .focused, webSearch: false).contains("untrusted"))
     }
 
+    /// Every plan, the on-device one included, must weigh innocent explanations before an attack verdict.
+    func testEvidenceRulesAtEveryDepth() {
+        for depth in [HuntDepth.focused, .deep, .exhaustive] {
+            let p = Investigator.systemPrompt(depth: depth, webSearch: false)
+            XCTAssertTrue(p.contains("Evidence rules"))
+            XCTAssertTrue(p.contains("Certificate Transparency"))
+            XCTAssertTrue(p.contains("own VPN"))
+        }
+    }
+
+    /// The on-device case keeps warnings first, in full, with their context.
+    func testCompactScanCaseKeepsWarningsAndContext() {
+        var findings = (0..<8).map { Finding(id: "info.\($0)", category: .network, title: "Note \($0)", detail: "fine", severity: .info) }
+        let detail = "The chain for github.com is github.com → YE2 → Root YE → ISRG Root X2. " + String(repeating: "x", count: 200) + " END"
+        findings.append(Finding(id: "network.tls.unexpected.github.com", category: .network, title: "Unexpected certificate authority for github.com",
+                                detail: detail, severity: .warning, aiContext: "CT unconfirmed."))
+        let report = ScanReport(kind: .full, findings: findings)
+        let prompt = Investigator.prompt(for: .scan(report), compact: true)
+        XCTAssertTrue(prompt.contains("END"), "warning detail was cut")
+        XCTAssertTrue(prompt.contains("Context: CT unconfirmed."))
+        let lines = prompt.split(separator: "\n").filter { $0.hasPrefix("- [") }
+        XCTAssertTrue(lines.first?.contains("Unexpected certificate authority") == true)
+        XCTAssertEqual(lines.count, 6)
+    }
+
     func testWebSearchInstructionOnlyWhenSupported() {
         XCTAssertTrue(Investigator.systemPrompt(depth: .deep, webSearch: true).contains("Search the web"))
         XCTAssertFalse(Investigator.systemPrompt(depth: .focused, webSearch: false).contains("Search the web"))
