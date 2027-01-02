@@ -43,7 +43,7 @@ class ToolPackTest {
         assertNotNull(runway)
 
         assertEquals(0.25, runway.ratePerSecond, 1e-9)
-        assertEquals(5.0, runway.minBillableSeconds, 1e-9)
+        assertEquals(5.0, runway.minBillableUnits, 1e-9)
         assertEquals(1.0, runway.billingGranularity, 1e-9)
         assertEquals(10.0, runway.maxShotSeconds!!, 1e-9)
         assertEquals(3, runway.maxConcurrency)

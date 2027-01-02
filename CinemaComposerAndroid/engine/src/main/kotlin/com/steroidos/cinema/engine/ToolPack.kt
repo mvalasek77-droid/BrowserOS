@@ -15,14 +15,54 @@ import kotlinx.serialization.json.Json
  * job id and status live in the reply, and how the vendor bills.
  */
 
+/**
+ * What a vendor charges *for*.
+ *
+ * A video generator bills by the second, a language model by the thousand
+ * tokens, an image model by the picture. Pricing a screenplay as if its tokens
+ * were seconds of footage is wrong by orders of magnitude, so the unit travels
+ * with the rate.
+ */
+enum class PricingModel(val wire: String, val unitLabel: String) {
+    PER_SECOND("per_second", "video seconds"),
+    PER_MINUTE_AUDIO("per_minute_audio", "audio minutes"),
+    PER_IMAGE("per_image", "images"),
+    PER_1K_TOKENS("per_1k_tokens", "tokens"),
+    PER_CALL("per_call", "calls"),
+    PER_GPU_MINUTE("per_gpu_minute", "GPU minutes"),
+    FLAT("flat", "flat fee");
+
+    companion object {
+        /**
+         * An unrecognised pricing model falls back to per-second rather than
+         * rejecting the tool, so a pack written against a later build still
+         * loads. It is reported as a validation problem, not hidden.
+         */
+        fun from(wire: String): PricingModel =
+            entries.firstOrNull { it.wire.equals(wire, ignoreCase = true) } ?: PER_SECOND
+
+        fun isKnown(wire: String): Boolean = entries.any { it.wire.equals(wire, ignoreCase = true) }
+    }
+}
+
 @Serializable
 data class PricingSpec(
     val model: String = "per_second",
     val rate: Double = 0.0,
-    /** Shortest billable clip. Runway's is 5 seconds. */
+    /** Shortest billable quantity, in this tool's units. Runway's is 5 seconds. */
     val minUnit: Double = 0.0,
-    /** Billing step in seconds. */
+    /** Billing step, in this tool's units. */
     val granularity: Double = 0.0,
+) {
+    val pricingModel: PricingModel get() = PricingModel.from(model)
+}
+
+@Serializable
+data class SpeedSpec(
+    /** Wall-clock seconds of generation per second of finished media. */
+    val secondsPerOutputSecond: Double? = null,
+    /** …or throughput, for output not measured in time. */
+    val unitsPerHour: Double? = null,
 )
 
 @Serializable
@@ -72,7 +112,14 @@ data class ToolSpec(
     val capabilities: List<String> = emptyList(),
     val pricing: PricingSpec = PricingSpec(),
     val quality: Double = 0.8,
+    val speed: SpeedSpec = SpeedSpec(),
     val limits: LimitsSpec = LimitsSpec(),
+    /** Tiers this tool is good enough for. Empty means every tier. */
+    val tiers: List<String> = emptyList(),
+    /** Free text for the rack screen — where a rate came from, what to replace. */
+    val notes: String? = null,
+    /** When the rate was last checked, so a stale quote is visibly stale. */
+    val ratesAsOf: String? = null,
     val keyRef: String? = null,
     val endpoint: String? = null,
     val method: String = "POST",
@@ -93,12 +140,20 @@ data class ToolSpec(
         maxShotSeconds = limits.maxShotSeconds,
         maxConcurrency = limits.maxConcurrency.coerceAtLeast(1),
         ratePerSecond = pricing.rate,
-        minBillableSeconds = pricing.minUnit,
+        minBillableUnits = pricing.minUnit,
         billingGranularity = pricing.granularity,
         quality = quality,
         capabilities = capabilities,
         status = status,
         version = version,
+        pricingModel = pricing.pricingModel,
+        secondsPerOutputSecond = speed.secondsPerOutputSecond,
+        unitsPerHour = speed.unitsPerHour,
+        tiers = tiers.mapNotNull { name ->
+            ProductionTier.entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
+        }.toSet(),
+        notes = notes,
+        ratesAsOf = ratesAsOf,
     )
 
     /**
@@ -115,6 +170,21 @@ data class ToolSpec(
         if (id.isBlank()) problems += "no id"
         if (vendor.isBlank()) problems += "no vendor"
         if (pricing.rate < 0) problems += "negative rate"
+        if (!PricingModel.isKnown(pricing.model)) {
+            // Priced as per-second so the tool still loads, but say so: a token
+            // rate read as a per-second rate is off by a factor of a thousand.
+            problems += "unknown pricing model \"${pricing.model}\""
+        }
+        for (name in tiers) {
+            if (ProductionTier.entries.none { it.name.equals(name, ignoreCase = true) }) {
+                problems += "unknown tier \"$name\""
+            }
+        }
+        for (capability in capabilities) {
+            if (!Capability.isWellFormed(capability)) {
+                problems += "capability \"$capability\" must look like \"domain.op\""
+            }
+        }
         if (pricing.minUnit < 0) problems += "negative minimum billable unit"
         if (pricing.granularity < 0) problems += "negative billing granularity"
         if (quality !in 0.0..1.0) problems += "quality must be between 0 and 1"
@@ -177,7 +247,7 @@ data class ToolPack(
             parse(text).getOrNull()
         }
 
-        private val BUNDLED = listOf("async-video-vendors.json")
+        private val BUNDLED = listOf("async-video-vendors.json", "production-planning.json")
     }
 }
 
@@ -207,16 +277,21 @@ data class ToolRegistry(val tools: List<VendorTool> = emptyList()) {
      */
     fun candidates(
         capability: String,
-        availableKeys: Set<String> = emptySet(),
+        availableKeys: Set<String>? = emptySet(),
         includeExperimental: Boolean = true,
         requireCallable: Boolean = true,
+        tier: ProductionTier? = null,
     ): List<VendorTool> = tools
         .filter { it.supports(capability) }
         .filter { includeExperimental || !it.isExperimental }
         .filter { !requireCallable || it.canCallLive }
+        .filter { tier == null || it.servesTier(tier) }
         .filter { tool ->
+            // A null key set means "do not filter by keys" — the planner uses
+            // that to quote the whole rack, which is a different question from
+            // what this device can run right now.
             val ref = tool.keyRef
-            ref.isNullOrBlank() || availableKeys.contains(ref)
+            availableKeys == null || ref.isNullOrBlank() || availableKeys.contains(ref)
         }
         .sortedWith(compareByDescending<VendorTool> { it.quality }.thenBy { it.ratePerSecond })
 

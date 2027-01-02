@@ -35,17 +35,33 @@ data class VendorTool(
     val maxConcurrency: Int = 1,
     val ratePerSecond: Double = 0.0,
     /**
-     * The shortest clip the vendor will bill for. Runway charges a five-second
-     * minimum, so a two-second cutaway costs five seconds — ignoring this
-     * under-estimates every short shot, and a film is mostly short shots.
+     * The smallest quantity the vendor will bill for, in this tool's own units.
+     * Runway charges a five-second minimum, so a two-second cutaway costs five
+     * seconds — ignoring this under-estimates every short shot, and a film is
+     * mostly short shots.
      */
-    val minBillableSeconds: Double = 0.0,
+    val minBillableUnits: Double = 0.0,
     /** Billing step. 1.0 means whole seconds, rounded up. */
     val billingGranularity: Double = 0.0,
     val quality: Double = 0.8,
     val capabilities: List<String> = emptyList(),
     val status: String = "stable",
     val version: String = "1.0.0",
+    /**
+     * What a unit *is* for this tool. Video generators bill per second, but the
+     * planning layer also has to price screenplay tokens, storyboard images and
+     * minutes of dialogue, and those are not seconds — pricing a token per
+     * second would be wrong by three orders of magnitude.
+     */
+    val pricingModel: PricingModel = PricingModel.PER_SECOND,
+    /** Wall-clock seconds of generation per second of finished media. */
+    val secondsPerOutputSecond: Double? = null,
+    /** …or throughput, for tools whose output is not measured in time. */
+    val unitsPerHour: Double? = null,
+    /** Tiers this tool is good enough for. Empty means every tier. */
+    val tiers: Set<ProductionTier> = emptySet(),
+    val notes: String? = null,
+    val ratesAsOf: String? = null,
 ) {
     val canCallLive: Boolean get() = !endpoint.isNullOrEmpty()
     val requiresKey: Boolean get() = !keyRef.isNullOrEmpty()
@@ -54,20 +70,43 @@ data class VendorTool(
     fun supports(capability: String): Boolean =
         capabilities.any { it.equals(capability, ignoreCase = true) }
 
+    fun servesTier(tier: ProductionTier): Boolean = tiers.isEmpty() || tiers.contains(tier)
+
     /**
-     * What the vendor will actually bill for a clip of this length, which is
-     * not its length: it is rounded up to the billing step and then floored at
-     * the minimum.
+     * What the vendor will actually bill for [units] of work, which is not
+     * [units]: it is rounded up to the billing step and then floored at the
+     * vendor's minimum.
      */
-    fun billableSeconds(seconds: Double): Double {
-        if (!seconds.isFinite() || seconds <= 0.0) return 0.0
+    fun billableUnits(units: Double): Double {
+        if (!units.isFinite() || units <= 0.0) return 0.0
         val stepped = if (billingGranularity > 0.0) {
-            kotlin.math.ceil(seconds / billingGranularity) * billingGranularity
-        } else seconds
-        return kotlin.math.max(stepped, minBillableSeconds)
+            kotlin.math.ceil(units / billingGranularity) * billingGranularity
+        } else units
+        return kotlin.math.max(stepped, minBillableUnits)
     }
 
-    fun estimatedCost(seconds: Double): Double = billableSeconds(seconds) * ratePerSecond
+    /** The video-facing name for [billableUnits]; a unit here is a second. */
+    fun billableSeconds(seconds: Double): Double = billableUnits(seconds)
+
+    fun estimatedCost(units: Double): Double {
+        val billable = billableUnits(units)
+        return when (pricingModel) {
+            // The rate is per thousand tokens, and a feature's screenplay runs
+            // to hundreds of thousands of them.
+            PricingModel.PER_1K_TOKENS -> billable / 1000.0 * ratePerSecond
+            // A flat fee is owed once the tool is used at all, and not at all
+            // if it isn't — otherwise an unused tool quietly joins the invoice.
+            PricingModel.FLAT -> if (billable > 0.0) ratePerSecond else 0.0
+            else -> billable * ratePerSecond
+        }
+    }
+
+    /** Wall-clock seconds one worker needs to produce [units] of output. */
+    fun estimatedSeconds(units: Double): Double {
+        secondsPerOutputSecond?.let { return units * it }
+        unitsPerHour?.let { if (it > 0.0) return units / it * 3600.0 }
+        return units * 2.0
+    }
 
     /** How many calls a shot of this length needs, given the vendor's ceiling. */
     fun callsFor(seconds: Double): Int {

@@ -115,7 +115,7 @@ class ConductorTest {
         maxShotSeconds = ceiling,
         maxConcurrency = concurrency,
         ratePerSecond = rate,
-        minBillableSeconds = min,
+        minBillableUnits = min,
         billingGranularity = 1.0,
         capabilities = listOf("video.t2v"),
     )
