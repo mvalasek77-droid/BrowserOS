@@ -87,7 +87,7 @@ fun GeneratePanel(model: EditorViewModel, modifier: Modifier = Modifier) {
             Spacer(Modifier.size(6.dp))
             Text(
                 "${money(it.ratePerSecond)}/s" +
-                    (if (it.minBillableSeconds > 0) " · ${it.minBillableSeconds.toInt()}s minimum" else "") +
+                    (if (it.minBillableUnits > 0) " · ${it.minBillableUnits.toInt()}s minimum" else "") +
                     (it.maxShotSeconds?.let { c -> " · ${c.toInt()}s per call" } ?: "") +
                     " · up to ${it.maxConcurrency} at once",
                 color = Ink.TextDim, fontSize = 11.sp,

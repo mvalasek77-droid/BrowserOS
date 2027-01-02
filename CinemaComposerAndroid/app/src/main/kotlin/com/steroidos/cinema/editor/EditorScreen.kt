@@ -236,13 +236,14 @@ private fun EditTools(model: EditorViewModel) {
 }
 
 private enum class Side(val label: String) {
-    INSPECTOR("Clip"), GENERATE("Generate"), TAKES("Takes"), KEYS("Keys")
+    INSPECTOR("Clip"), PLAN("Plan"), GENERATE("Generate"), TAKES("Takes"), KEYS("Keys")
 }
 
 /**
- * One column, four jobs. A tablet in landscape has room for the viewer and one
- * panel, not for four, and an editor switching between "what is this clip" and
- * "generate it" wants them in the same place rather than on separate screens.
+ * One column, five jobs. A tablet in landscape has room for the viewer and one
+ * panel, not for five, and an editor switching between "what is this clip",
+ * "what does the whole film cost" and "generate it" wants them in the same place
+ * rather than on separate screens.
  */
 @Composable
 private fun SidePanel(model: EditorViewModel, modifier: Modifier) {
@@ -273,6 +274,7 @@ private fun SidePanel(model: EditorViewModel, modifier: Modifier) {
 
         when (side) {
             Side.INSPECTOR -> Inspector(model, Modifier.fillMaxWidth().weight(1f))
+            Side.PLAN -> PlanPanel(model, Modifier.fillMaxWidth().weight(1f))
             Side.GENERATE -> GeneratePanel(model, Modifier.fillMaxWidth().weight(1f))
             Side.TAKES -> TakesPanel(model, Modifier.fillMaxWidth().weight(1f))
             Side.KEYS -> KeysPanel(model, Modifier.fillMaxWidth().weight(1f))

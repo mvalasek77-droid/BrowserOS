@@ -102,7 +102,7 @@ class AiGenerationTest {
         ),
         keyRef = id,
         maxShotSeconds = 10.0, maxConcurrency = 2,
-        ratePerSecond = rate, minBillableSeconds = 5.0, billingGranularity = 1.0,
+        ratePerSecond = rate, minBillableUnits = 5.0, billingGranularity = 1.0,
         quality = quality, capabilities = listOf("video.t2v"),
         status = "stable",
     )

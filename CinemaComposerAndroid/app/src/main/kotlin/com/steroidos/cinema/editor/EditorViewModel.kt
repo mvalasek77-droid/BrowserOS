@@ -6,10 +6,28 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
 import com.steroidos.cinema.ai.AiStudio
+import com.steroidos.cinema.engine.Advisor
+import com.steroidos.cinema.engine.AdvisorAction
+import com.steroidos.cinema.engine.Assembly
+import com.steroidos.cinema.engine.Breakdown
+import com.steroidos.cinema.engine.Budget
+import com.steroidos.cinema.engine.BudgetEngine
 import com.steroidos.cinema.engine.Conductor
+import com.steroidos.cinema.engine.EfficiencyPass
+import com.steroidos.cinema.engine.EfficiencySettings
 import com.steroidos.cinema.engine.Estimate
+import com.steroidos.cinema.engine.FilmSpec
+import com.steroidos.cinema.engine.OverheadRates
+import com.steroidos.cinema.engine.Planner
+import com.steroidos.cinema.engine.PlanningStrategy
+import com.steroidos.cinema.engine.ProductionPlan
+import com.steroidos.cinema.engine.Recommendation
 import com.steroidos.cinema.engine.ItemContent
 import com.steroidos.cinema.engine.RenderRequest
 import com.steroidos.cinema.engine.RenderTarget
@@ -39,6 +57,13 @@ class EditorViewModel(
      * the cutting half of the app testable without a key store or a filesystem.
      */
     private val studio: AiStudio? = null,
+    /**
+     * Where planning arithmetic runs. A feature is a thousand shots and the
+     * advisor prices a dozen variants of it, so in the app this is a background
+     * dispatcher and the UI stays responsive while the number lands. Tests pass
+     * an immediate one so a replan has finished by the time the call returns.
+     */
+    private val planningContext: CoroutineContext = Dispatchers.Default,
 ) : ViewModel() {
 
     var timeline by mutableStateOf(demoCut())
@@ -297,22 +322,36 @@ class EditorViewModel(
      * its way back onto the clip that asked for it, and timeline ids change
      * when a clip is bladed.
      */
+    /**
+     * The calls a run would make, one per *asset* rather than one per clip.
+     *
+     * Two clips can share an asset — that is exactly what the planner's shot
+     * reuse does, and what a bladed clip leaves behind — and a render fetched
+     * once fills both. Building a request per clip would buy the same footage
+     * twice and bill for it twice, which is the kind of mistake a budget tool
+     * has no business making. Where clips of different lengths share an asset,
+     * the longest wins, because a shorter clip can be served from a longer
+     * render but not the other way round.
+     */
     fun requests(): List<RenderRequest> {
         val toolId = chosenToolId ?: return emptyList()
-        return generatable
-            .filter { it.id in generationPicks }
-            .mapNotNull { item ->
-                val ref = item.content.mediaRef ?: return@mapNotNull null
-                RenderRequest(
-                    target = RenderTarget(
-                        id = ref.assetId,
-                        seconds = item.duration.seconds,
-                        prompt = promptFor(item),
-                        take = (item.audition?.alternatives?.size ?: 0) + 1,
-                    ),
-                    toolId = toolId,
-                )
-            }
+        val byAsset = LinkedHashMap<String, RenderRequest>()
+        for (item in generatable) {
+            if (item.id !in generationPicks) continue
+            val ref = item.content.mediaRef ?: continue
+            val existing = byAsset[ref.assetId]
+            if (existing != null && existing.target.seconds >= item.duration.seconds) continue
+            byAsset[ref.assetId] = RenderRequest(
+                target = RenderTarget(
+                    id = ref.assetId,
+                    seconds = item.duration.seconds,
+                    prompt = promptFor(item),
+                    take = (item.audition?.alternatives?.size ?: 0) + 1,
+                ),
+                toolId = toolId,
+            )
+        }
+        return byAsset.values.toList()
     }
 
     fun estimate(): Estimate? = studio?.estimate(requests())
@@ -408,6 +447,164 @@ class EditorViewModel(
     fun chooseTake(takeId: String) {
         val id = selectedId ?: return notice("Select a clip first")
         edit("Choose take") { it.selectTake(takeId, id) }
+    }
+
+    // ── planning ───────────────────────────────────────────────────────────
+
+    /**
+     * The picture as described, before any of it exists.
+     *
+     * Editing any of these replans the whole film. That is a real amount of
+     * arithmetic — a 96-minute thriller is a thousand shots, and the advisor
+     * prices a dozen variants of it to measure its own advice — so it runs off
+     * the main thread and publishes in two stages: the budget first, because
+     * that is the number the producer is waiting for, then the advice.
+     */
+    var spec by mutableStateOf(FilmSpec())
+        private set
+    var strategy by mutableStateOf(PlanningStrategy.BALANCED)
+        private set
+    var passes by mutableStateOf(EfficiencySettings.ALL)
+        private set
+    var overhead by mutableStateOf(OverheadRates())
+        private set
+    var maxConcurrency by mutableStateOf(8)
+        private set
+
+    /**
+     * Whether to quote the whole rack or only what this device can run.
+     *
+     * Two different questions. A producer writing a quote prices every tool on
+     * the rack; a producer about to press Generate needs to know what they hold
+     * a key for. Conflating them either invents a budget you cannot execute or
+     * reports an empty film on a device with no keys yet.
+     */
+    var quoteWholeRack by mutableStateOf(true)
+        private set
+
+    var plan by mutableStateOf<ProductionPlan?>(null)
+        private set
+    var budget by mutableStateOf<Budget?>(null)
+        private set
+    var advice by mutableStateOf<List<Recommendation>>(emptyList())
+        private set
+    var isPlanning by mutableStateOf(false)
+        private set
+
+    private var breakdown: Breakdown? = null
+    private var planJob: Job? = null
+
+    private val planningKeys: Set<String>?
+        get() = if (quoteWholeRack) null else studio?.availableKeys.orEmpty()
+
+    fun describe(next: FilmSpec) { spec = next; replan() }
+    fun chooseStrategy(next: PlanningStrategy) { strategy = next; replan() }
+    fun choosePasses(next: EfficiencySettings) { passes = next; replan() }
+    fun chooseOverhead(next: OverheadRates) { overhead = next; replan() }
+    fun chooseConcurrency(next: Int) { maxConcurrency = next.coerceAtLeast(1); replan() }
+    fun quoteAgainstWholeRack(next: Boolean) { quoteWholeRack = next; replan() }
+
+    fun togglePass(pass: EfficiencyPass) {
+        choosePasses(passes.with(pass, !passes.isEnabled(pass)))
+    }
+
+    /** One tap on a recommendation. The advisor measured it; this applies it. */
+    fun apply(action: AdvisorAction) {
+        when (action) {
+            is AdvisorAction.SetStrategy -> chooseStrategy(action.strategy)
+            is AdvisorAction.SetTier -> describe(spec.copy(tier = action.tier))
+            is AdvisorAction.SetTakesPerKeeper ->
+                describe(spec.copy(takesPerKeeperOverride = action.takes))
+            is AdvisorAction.SetRuntime -> describe(spec.copy(runtimeMinutes = action.minutes))
+            is AdvisorAction.SetVfxRatio -> describe(spec.copy(vfxRatio = action.ratio))
+            is AdvisorAction.EnablePass -> choosePasses(passes.with(action.pass, true))
+            is AdvisorAction.SetSupervisorHourly ->
+                chooseOverhead(overhead.copy(supervisorHourly = action.rate))
+            is AdvisorAction.SetConcurrency -> chooseConcurrency(action.jobs)
+            // Both of these are for the user to act on, not for the app to do
+            // on their behalf: one needs a key only they have, and the other is
+            // a statement about where to spend attention.
+            AdvisorAction.OpenKeys, AdvisorAction.Noted -> Unit
+        }
+    }
+
+    /**
+     * Replace the cut with the shot list that was just priced.
+     *
+     * Defaults to one scene. A thousand clips is the true size of a feature and
+     * the engine holds it without complaint, but it is not what anybody wants to
+     * be looking at when they tap "assemble", and drawing it costs real frames.
+     */
+    fun assemble(sceneRange: IntRange? = null) {
+        val source = breakdown ?: return notice("Nothing planned yet")
+        if (source.shots.isEmpty()) return notice("This runtime has no shots in it")
+        val scenes = if (sceneRange != null) sceneRange else {
+            val first = source.shots.first().scene
+            first..first
+        }
+        val built = Assembly.cut(source, rate = timeline.rate, sceneRange = scenes, plan = plan)
+        if (built.spine.isEmpty()) return notice("No shots in those scenes")
+        edit("Assemble") { built }
+        selectedId = built.spine.first().id
+        playhead = RationalTime.ZERO
+    }
+
+    /** The scenes available to assemble, with how long each runs. */
+    fun plannedScenes(): List<Pair<Int, Double>> {
+        val source = breakdown ?: return emptyList()
+        return Assembly.scenes(source).map { it to Assembly.sceneSeconds(source, it) }
+    }
+
+    private fun replan() {
+        val registry = studio?.registry ?: run {
+            // No rack at all: say so rather than reporting a film that costs
+            // nothing, which is the one answer guaranteed to be wrong.
+            plan = null
+            budget = null
+            advice = emptyList()
+            return
+        }
+        planJob?.cancel()
+        isPlanning = true
+        planJob = viewModelScope.launch {
+            try {
+                val computed = withContext(planningContext) {
+                    val made = Breakdown.make(spec)
+                    val planned = Planner.plan(
+                        breakdown = made, registry = registry, strategy = strategy,
+                        availableKeys = planningKeys, passes = passes,
+                        maxConcurrency = maxConcurrency,
+                    )
+                    Triple(
+                        made, planned,
+                        BudgetEngine.build(made, planned, registry, overhead),
+                    )
+                }
+                breakdown = computed.first
+                plan = computed.second
+                budget = computed.third
+                isPlanning = false
+
+                // The advice costs another dozen plans, so it lands second
+                // rather than holding up the number the producer asked for.
+                advice = withContext(planningContext) {
+                    Advisor.recommendations(
+                        spec = spec, registry = registry, strategy = strategy,
+                        passes = passes, overhead = overhead,
+                        availableKeys = planningKeys, maxConcurrency = maxConcurrency,
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Throwable) {
+                isPlanning = false
+                notice("Could not plan this picture: ${failure.message}")
+            }
+        }
+    }
+
+    init {
+        replan()
     }
 
     private companion object {

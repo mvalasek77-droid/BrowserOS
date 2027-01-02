@@ -11,13 +11,13 @@ editor needs and what a cross-platform core could never touch.
 
 | Part | State |
 |---|---|
-| `engine/` — timeline, exact time, render path, AI orchestration | **123 tests, 0 failures** |
-| `app/` — Compose editor, keys, generation, takes | **45 tests, 0 failures; builds a debug APK** |
+| `engine/` — timeline, exact time, render path, AI orchestration, planning | **216 tests, 0 failures** |
+| `app/` — Compose editor, keys, generation, takes, producer's room | **65 tests, 0 failures; builds a debug APK** |
 | Playback and export | **Not built.** See *The media layer*, below |
 
 ```bash
 cd CinemaComposerAndroid
-gradle :engine:test :app:testDebugUnitTest   # 168 tests
+gradle :engine:test :app:testDebugUnitTest   # 281 tests
 gradle :app:assembleDebug                    # → app/build/outputs/apk/debug/
 ```
 
@@ -86,6 +86,43 @@ prompt the way you meant, so a second pass against a different vendor adds a
 take rather than overwriting the first, and choosing a take swaps the picture on
 the cut.
 
+**The producer's room.** Describe a film — ninety-six minutes, thriller,
+festival finish — and the app breaks it down into scenes and shots, assigns a
+tool to every department, schedules it, prices it, and then lays the shot list
+into the timeline as clips of the right length with the prompt each one will be
+generated from already attached. Budget and cut are the same object seen twice;
+the budget cannot go stale against the film because it *is* the film.
+
+*The breakdown is deterministic.* The same spec always yields the same thousand
+shots, because a budget that changes every time you open it is not a budget. The
+shot lengths vary like a real cut but are normalised against the runtime, so
+they add up to the film you asked for — drawing each length independently and
+subtracting as you go systematically loses the tail of the picture.
+
+*Every department, not just picture.* Script, previs, photography, sound, QC,
+finishing, delivery, storage, egress, the generations that failed and were
+billed anyway, and the person who has to watch all of it. A department the rack
+cannot staff is reported as a gap and the total is labelled a floor rather than
+a quote — a budget that silently omits Photography is worse than no budget,
+because it looks like an answer.
+
+*Savings are measured, not claimed.* Each efficiency pass — draft ladder, shot
+reuse, billing fit, QC gate, prompt cache — is priced by replanning the whole
+film without it. The baseline is "best model for every job, nothing optimised",
+so the headline saving is a number you can audit rather than one someone liked.
+
+*Shot reuse is executable.* Coverage an editor would reuse anyway is served from
+a render you already paid for, and the reused clip points at that render — so
+one generation fills every clip sharing it, and the run asks for it once. Render
+requests are keyed by asset rather than by clip for exactly this reason: a
+request per clip would buy the same footage twice and bill for it twice.
+
+*The advisor replans before it advises.* Every recommendation reports the real
+delta from replanning the picture with the change applied, and states what
+taking it costs you, because a saving with no tradeoff is a lie. One tap applies
+it. It also names where the money actually is — which, on a realistic feature,
+is human review rather than any vendor.
+
 ## What is honestly not there
 
 **The viewer does not decode frames.** It names the clip under the playhead and
@@ -111,12 +148,9 @@ engine's tests stay on the JVM and fast:
 - **Audio** — `AudioTrack` or Oboe for the mix, with real waveform analysis.
 - **Export** — `MediaCodec` encode plus `MediaMuxer`.
 
-Also unported from the earlier Swift work: `BreakdownEngine` (a runtime and a
-genre into a deterministic shot list), the full `Planner` and `BudgetEngine`
-(whole-production budgets across every department, not just picture), `Advisor`,
-and the FCPXML / EDL / OTIO exporters. The exporters are the cheapest
-high-value items left, since they are pure string output and testable without a
-device.
+Still unported from the earlier Swift work: the FCPXML / EDL / OTIO exporters.
+They are the cheapest high-value items left, since they are pure string output
+and testable without a device.
 
 ## Layout
 
@@ -139,8 +173,17 @@ pointing at the app rather than at the engine.
 
 ## A note on Maven rate limiting
 
-Dependency fetches here intermittently fail with `429 Too Many Requests` from
-`repo1.maven.org`. It is transient — Gradle caches partial progress, so retrying
-with a short backoff accumulates and succeeds. A failed resolve leaves **stale**
-files in `build/test-results`, so delete that directory before trusting a run
-that followed a 429.
+Maven Central rate-limits by IP, and a shared build container hits it often.
+When it does, it answers `429` — but for some requests it answers **HTTP 200
+with a plain-text rate-limit notice as the body**. Gradle then caches that
+notice where a POM should be and afterwards reports the artifact as simply
+*missing*, which sends you looking for a dependency problem that does not exist
+and which `--refresh-dependencies` does not clear.
+
+`settings.gradle.kts` therefore lists Google's GCS mirror of Central ahead of
+Central itself. If resolution still breaks in a way that makes no sense, the
+cache is poisoned: `rm -rf ~/.gradle/caches/modules-2/metadata-*` discards the
+resolution results while keeping the downloaded artifacts.
+
+A failed resolve also leaves **stale** files in `build/test-results`, so delete
+that directory before trusting a run that followed a failure.
